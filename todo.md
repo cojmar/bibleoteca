@@ -406,11 +406,14 @@ that reads as a **library**, not a flat colour. Fix the layer, not the theme.
   - Acceptance: the shared PNG is an aligned, readable list (no tilt, no dead
     margin); `node --check` clean.
 
-## Round 11 — Bugs first, then filter, then 3D · modes · stats
+## Round 11 — bugs · filter · visual · 3D · auto-detect
 
 > User-directed. Guiding principle: **very advanced but simple** — hide the
 > machinery; the user only sees books, filters and modes.
-> *(Draft — the user is still adding. Order: **bugs → filter → 3D**.)*
+> *(Draft — the user is still adding.)*
+>
+> **Do the tasks IN ORDER, one at a time — not in any other order.**
+> Sequence: **bugs → filter → visual → 3D → auto-detect.**
 
 ### Bug fixes — do these first
 
@@ -430,20 +433,22 @@ that reads as a **library**, not a flat colour. Fix the layer, not the theme.
     (*"cărți citi…"*) and a horizontal scrollbar appears. Make the grid collapse
     (to 1 column) / elements shrink + wrap — never a sideways scroll.
 
-### Then, in order
+### Then the filter
 
 - [ ] **T43 — Filter: read / unread / all**
   - A visible filter to list only **read**, only **unread**, or **all** books.
   - A read/unread filter already exists in the search filter bar — surface it
     properly and make it apply to the library, the group views and the share.
 
-- [ ] **T44 — 3D carousel mode (three.js)**
-  - Books shown **in 3D with three.js** as a **carousel gallery** you slide
-    through (swipe / drag). three.js joins the import map as a local dep (no CDN).
+### Then the visual / listing work
 
-- [ ] **T45 — Multiple listing modes + a switcher**
+- [ ] **T44 — Multiple listing modes + a switcher**
   - The user picks how books are listed; a switcher makes every mode reachable.
   - **List mode** (the poster-style list) is accepted as one mode.
+
+- [ ] **T45 — 3D carousel mode (three.js)**
+  - Books shown **in 3D with three.js** as a **carousel gallery** you slide
+    through (swipe / drag). three.js joins the import map as a local dep (no CDN).
 
 - [ ] **T46 — Share = a photo of the books, nothing else**
   - The shared PNG lists the books of the **current group and its subgroups**,
@@ -457,6 +462,20 @@ that reads as a **library**, not a flat colour. Fix the layer, not the theme.
 - [ ] **T48 — Menu buttons for the new powers**
   - Buttons in the menu (top bar / menu) to reach the listing modes, the filter
     and the statistics.
+
+### Auto-detect — LAST (the model bugs belong here, not up front)
+
+- [ ] **T49 — Re-think auto-detect (it has never worked; it floods the console)**
+  - The user has **never** seen it work, and the console fills with ORT warnings
+    (`VerifyEachNodesAssignedToAnEp` …) plus
+    `InvalidStateError: The source image could not be decoded`.
+  - It must work in **more scenarios** and actually be functional now:
+    - **no cover but has metadata** (at least a title, or an author) → search a
+      cover for the book;
+    - **has a cover but no metadata** → extract the metadata from the cover.
+  - Re-design the flow so both directions work; quiet the console noise.
+  - *The ORT / model warnings are part of this task — leave them alone until you
+    reach auto-detect; don't fix them up front.*
 
 ## Appendix — v1 spec (archived, verbatim)
 
