@@ -395,6 +395,17 @@ that reads as a **library**, not a flat colour. Fix the layer, not the theme.
   - Acceptance: the field reads as a lit library surface (texture + vignette +
     directional light), not a flat fill, on every theme and at every width.
 
+- [x] **T39 — Share poster: a reading list, not tilted postcards** (2026-12-30)
+  - User feedback on the generated PNG: the covers came out **tilted** ("strâmbe")
+    and there was no readable list of books. `buildSharePoster()` now draws a
+    **list**: the library's month/year grouping, each book a row — a straight
+    cover thumbnail (photo, or the generated cloth so nothing is ever blank)
+    beside its **title + author/year**, a read-check on the right, hairline
+    separators between books, then the stats panel. Full width, every title
+    legible (`ellipsize` truncates long titles).
+  - Acceptance: the shared PNG is an aligned, readable list (no tilt, no dead
+    margin); `node --check` clean.
+
 ## Appendix — v1 spec (archived, verbatim)
 
 ````markdown

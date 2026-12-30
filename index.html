@@ -2547,6 +2547,22 @@ function drawBookGlyph(ctx, x, y, s, color) {
   ctx.restore();
 }
 
+// Truncate text to maxW with a trailing ellipsis (canvas has no text-overflow).
+function ellipsize(ctx, text, maxW) {
+  const s = String(text || '');
+  if (!s || ctx.measureText(s).width <= maxW) return s;
+  let lo = 0, hi = s.length;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (ctx.measureText(s.slice(0, mid) + '…').width <= maxW) lo = mid; else hi = mid - 1;
+  }
+  return s.slice(0, Math.max(lo, 1)).replace(/[\s·,;:]+$/, '') + '…';
+}
+
+// The share poster is a reading LIST: the library's month/year grouping, but each
+// book is a row — a straight cover thumbnail (photo, or the generated cloth so
+// nothing is ever blank) beside its title + author. No tilted postcards, no dead
+// margin: the list fills the width and every title is legible.
 async function buildSharePoster() {
   const curYear = String(new Date().getFullYear());
   // same grouping as the library view: current-year months (newest first),
@@ -2566,11 +2582,14 @@ async function buildSharePoster() {
   const read = books.filter(b => b.readOn && String(b.readOn).startsWith(curYear)).length;
   const added = books.filter(b => (b.createdAt || '').startsWith(curYear)).length;
 
-  const W = 1080, M = 56;
-  const CW = 146, CH = 219, GAP = 14, PER_ROW = 6;
-  const LABEL_H = 58, ROW_H = LABEL_H + 16 + CH, ROW_GAP = 48;
-  const HEADER_H = 316, PANEL_H = 250, FOOT_PAD = 64;
-  const H = HEADER_H + groups.length * (ROW_H + ROW_GAP) + PANEL_H + FOOT_PAD;
+  const W = 1080, M = 64;
+  const TH_W = 88, TH_H = 132;                 // cover thumbnail (2:3), straight
+  const ROW_H = 156, ROW_GAP = 14;             // one book row
+  const LABEL_H = 58, LABEL_GAP = 20, GROUP_GAP = 34;
+  const HEADER_H = 316, PANEL_H = 224, FOOT_PAD = 64;
+  let bodyH = 0;
+  for (const grp of groups) bodyH += LABEL_H + LABEL_GAP + grp.books.length * (ROW_H + ROW_GAP) + GROUP_GAP;
+  const H = HEADER_H + bodyH + PANEL_H + FOOT_PAD;
 
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
@@ -2610,7 +2629,7 @@ async function buildSharePoster() {
     y: yearRange ? ' · ' + yearRange : '',
   }), W / 2, 286);
 
-  // ---- one collage row per group: label chip + tilted postcard covers
+  // ---- the list: one section per group, each book a readable row
   let y = HEADER_H;
   for (const grp of groups) {
     ctx.font = '700 29px ' + POSTER_SANS;
@@ -2620,47 +2639,75 @@ async function buildSharePoster() {
     ctx.fillStyle = '#1f6fd0'; ctx.fill();
     ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
     ctx.fillText(txt, M + 22, y + LABEL_H / 2 + 2, chipW - 44);
+    y += LABEL_H + LABEL_GAP;
 
-    const shown = applySort(grp.books).slice(0, PER_ROW);
-    let x = M;
-    const ty = y + LABEL_H + 16;
-    for (let i = 0; i < shown.length; i++) {
-      const b = shown[i];
-      ctx.save();
-      ctx.translate(x + CW / 2, ty + CH / 2);
-      ctx.rotate((i % 2 ? 1.6 : -1.6) * Math.PI / 180);   // postcards sit a hair off-axis
-      rrPath(ctx, -CW / 2 - 5, -CH / 2 - 5, CW + 10, CH + 10, 12);
+    const list = applySort(grp.books);
+    for (let bi = 0; bi < list.length; bi++) {
+      const b = list[bi];
+      const cy = y + ROW_H / 2;
+      // cover thumbnail — straight, photo or generated cloth (never blank)
+      const thX = M, thY = cy - TH_H / 2;
+      rrPath(ctx, thX - 4, thY - 4, TH_W + 8, TH_H + 8, 12);
       ctx.fillStyle = '#fff';
-      ctx.shadowColor = 'rgba(20,45,70,.28)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 5;
+      ctx.shadowColor = 'rgba(20,45,70,.20)'; ctx.shadowBlur = 12; ctx.shadowOffsetY = 4;
       ctx.fill();
       ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-      rrPath(ctx, -CW / 2, -CH / 2, CW, CH, 8);
+      rrPath(ctx, thX, thY, TH_W, TH_H, 9);
       ctx.save(); ctx.clip();
       let drew = false;
       if (b.cover) {
         try {
           const im = await loadImgEl(b.cover);
-          const s = Math.max(CW / im.width, CH / im.height);   // cover-fit
+          const s = Math.max(TH_W / im.width, TH_H / im.height);   // cover-fit
           const iw = im.width * s, ih = im.height * s;
-          ctx.drawImage(im, -iw / 2, -ih / 2, iw, ih);
+          ctx.drawImage(im, thX + (TH_W - iw) / 2, thY + (TH_H - ih) / 2, iw, ih);
           drew = true;
         } catch (e) { console.warn('[bibleoteca] poster cover skipped', e); }
       }
-      if (!drew) { ctx.fillStyle = '#d9e7f4'; ctx.fillRect(-CW / 2, -CH / 2, CW, CH); }
+      if (!drew) {
+        const hue = genHue((b.title || '') + '|' + (b.author || '') + '|' + (b.id || ''));
+        const cg = ctx.createLinearGradient(thX, thY, thX + TH_W, thY + TH_H);
+        cg.addColorStop(0, 'hsl(' + hue + ', 52%, 40%)');
+        cg.addColorStop(1, 'hsl(' + hue + ', 56%, 26%)');
+        ctx.fillStyle = cg; ctx.fillRect(thX, thY, TH_W, TH_H);
+      }
       ctx.restore();
-      ctx.restore();
-      x += CW + GAP;
+
+      // title + author/year — the legible list itself
+      const tx = thX + TH_W + 30;
+      const maxTw = W - M - tx - 64;                 // room for the read check
+      const title = b.title || t('untitled');
+      const sub = [b.author, b.year].filter(Boolean).join(' · ');
+      ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      if (sub) {
+        ctx.font = '600 40px ' + POSTER_SERIF; ctx.fillStyle = '#22384e';
+        ctx.fillText(ellipsize(ctx, title, maxTw), tx, cy - 4);
+        ctx.font = '400 29px ' + POSTER_SANS; ctx.fillStyle = '#5a7184';
+        ctx.fillText(ellipsize(ctx, sub, maxTw), tx, cy + 40);
+      } else {
+        ctx.font = '600 40px ' + POSTER_SERIF; ctx.fillStyle = '#22384e';
+        ctx.fillText(ellipsize(ctx, title, maxTw), tx, cy + 14);
+      }
+      // read check — a reading log shows progress
+      if (b.readOn) {
+        const chX = W - M - 24;
+        ctx.save();
+        ctx.strokeStyle = '#1f6fd0'; ctx.lineWidth = 3.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.arc(chX, cy, 21, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(chX - 9, cy + 1); ctx.lineTo(chX - 2, cy + 8); ctx.lineTo(chX + 10, cy - 8);
+        ctx.stroke();
+        ctx.restore();
+      }
+      y += ROW_H + ROW_GAP;
+      if (bi < list.length - 1) {          // hairline between books — ledger feel
+        ctx.strokeStyle = 'rgba(34, 56, 78, .10)'; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(M, y - ROW_GAP / 2); ctx.lineTo(W - M, y - ROW_GAP / 2);
+        ctx.stroke();
+      }
     }
-    if (grp.books.length > PER_ROW) {                   // "+N" pill for the overflow
-      const more = '+' + (grp.books.length - PER_ROW);
-      ctx.font = '700 28px ' + POSTER_SANS;
-      const mw = ctx.measureText(more).width + 30;
-      rrPath(ctx, x, ty + CH / 2 - 24, mw, 48, 24);
-      ctx.fillStyle = '#22384e'; ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(more, x + mw / 2, ty + CH / 2 + 2);
-    }
-    y = ty + CH + ROW_GAP;
+    y += GROUP_GAP;
   }
 
   // ---- footer: the year-stats panel (navy, like the app's stat tile)
@@ -2672,23 +2719,20 @@ async function buildSharePoster() {
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = '#fff';
   ctx.font = '600 46px ' + POSTER_SERIF;
-  ctx.fillText(curYear, M + 44, py + 84);
+  ctx.fillText(curYear, M + 44, py + 76);
   ctx.font = '600 30px ' + POSTER_SANS;
-  drawBookGlyph(ctx, M + 44, py + 112, 36, '#cfe2f5');
-  ctx.fillText(read + ' ' + (read === 1 ? t('bookRead') : t('booksRead')), M + 98, py + 140);
+  drawBookGlyph(ctx, M + 44, py + 104, 36, '#cfe2f5');
+  ctx.fillText(read + ' ' + (read === 1 ? t('bookRead') : t('booksRead')), M + 98, py + 132);
   ctx.save();   // plus-circle glyph for "added"
   ctx.strokeStyle = '#cfe2f5'; ctx.lineWidth = 3.4; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.arc(M + 62, py + 188, 18, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(M + 62, py + 176, 18, 0, Math.PI * 2); ctx.stroke();
   ctx.beginPath();
-  ctx.moveTo(M + 53, py + 188); ctx.lineTo(M + 71, py + 188);
-  ctx.moveTo(M + 62, py + 179); ctx.lineTo(M + 62, py + 197);
+  ctx.moveTo(M + 53, py + 176); ctx.lineTo(M + 71, py + 176);
+  ctx.moveTo(M + 62, py + 167); ctx.lineTo(M + 62, py + 185);
   ctx.stroke();
   ctx.restore();
   ctx.fillStyle = '#fff';
-  ctx.fillText(added + ' ' + (added === 1 ? t('bookAdded') : t('booksAdded')), M + 98, py + 198);
-  for (let i = 0; i < 6; i++) {   // tiny book glyphs along the bottom — our trophy row
-    drawBookGlyph(ctx, W - M - 64 - i * 40, py + PANEL_H - 58, 30, 'rgba(255,255,255,.55)');
-  }
+  ctx.fillText(added + ' ' + (added === 1 ? t('bookAdded') : t('booksAdded')), M + 98, py + 186);
   return canvas;
 }
 
