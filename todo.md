@@ -417,18 +417,18 @@ that reads as a **library**, not a flat colour. Fix the layer, not the theme.
 
 ### Bug fixes — do these first
 
-- [ ] **T40 — Bug: the add-book modal is cluttered and ugly**
+- [x] **T40 — Bug: the add-book modal is cluttered and ugly** (2026-12-30)
   - Remove the unwanted helper texts inside it (e.g. *"Poză opțională — din
     cameră sau din galerie"*) — nobody reads them. Clean the modal up so it
     looks good.
 
-- [ ] **T41 — Bug: the modal scrolls the site + shifts elements**
+- [x] **T41 — Bug: the modal scrolls the site + shifts elements** (2026-12-30)
   - Opening then closing the add-book modal creates a scrollbar; after closing,
     elements jump/shift weirdly in some resolutions even though there's nothing
     to scroll (body scroll-lock / scrollbar gutter). Fix the lock so the page
     neither scrolls nor shifts — it must behave in **all** resolutions.
 
-- [ ] **T42 — Bug: horizontal overflow when narrow + tall**
+- [x] **T42 — Bug: horizontal overflow when narrow + tall** (2026-12-30)
   - At a very small width the grid + stats card don't fit: letters clip
     (*"cărți citi…"*) and a horizontal scrollbar appears. Make the grid collapse
     (to 1 column) / elements shrink + wrap — never a sideways scroll.
