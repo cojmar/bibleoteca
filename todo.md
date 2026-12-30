@@ -435,14 +435,14 @@ that reads as a **library**, not a flat colour. Fix the layer, not the theme.
 
 ### Then the filter
 
-- [ ] **T43 — Filter: read / unread / all**
+- [x] **T43 — Filter: read / unread / all** (2026-12-30)
   - A visible filter to list only **read**, only **unread**, or **all** books.
   - A read/unread filter already exists in the search filter bar — surface it
     properly and make it apply to the library, the group views and the share.
 
 ### Then the visual / listing work
 
-- [ ] **T44 — Multiple listing modes + a switcher**
+- [x] **T44 — Multiple listing modes + a switcher** (2026-12-30)
   - The user picks how books are listed; a switcher makes every mode reachable.
   - **List mode** (the poster-style list) is accepted as one mode.
 

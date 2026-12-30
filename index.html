@@ -190,7 +190,18 @@
   .search-count { margin: 2px 0 12px; font-size: .9rem; color: var(--ink); }
 
   /* ---------------------------------------------------------------- sort tools */
-  .grid-tools { display: flex; justify-content: flex-end; margin: 0 0 10px; }
+  .grid-tools { display: flex; justify-content: flex-end; align-items: center;
+    gap: 12px; flex-wrap: wrap; margin: 0 0 10px; }
+  /* T44 · listing-mode switcher — segmented grid/list buttons, persisted in prefs */
+  .mode-switch { display: inline-flex; border: 1px solid var(--line);
+    border-radius: 999px; background: var(--card); overflow: hidden; flex: none;
+    box-shadow: var(--shadow-1); }
+  .mode-btn { border: none; background: none; color: var(--muted);
+    width: 40px; height: 36px; display: flex; align-items: center; justify-content: center;
+    transition: background .12s ease, color .12s ease; }
+  .mode-btn + .mode-btn { border-left: 1px solid var(--line); }
+  .mode-btn:hover:not(.active) { color: var(--ink); background: var(--accent-soft); }
+  .mode-btn.active { background: var(--primary-b); color: var(--primary-ink); }
   .sort-label { display: flex; align-items: center; gap: 8px; font-size: .86rem;
     color: var(--muted); }
   .sort-label select { font: inherit; font-size: .88rem; color: var(--ink);
@@ -405,6 +416,51 @@
   .book-card .cap span { color: var(--muted); display: block; font-size: .84rem;
     margin-top: 2px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ------------------------------------------------- T44 · list mode — the
+     poster-style reading list as a live view: straight thumbnail + title +
+     author/year + read-check, hairline-separated rows on white cards. */
+  .book-list { display: flex; flex-direction: column; gap: 10px; }
+  .book-row { display: flex; align-items: center; gap: 14px; width: 100%;
+    text-align: left; background: var(--card); border: 1px solid var(--card-line);
+    border-radius: 14px; padding: 10px 14px; color: inherit; cursor: pointer;
+    box-shadow: 0 1px 2px rgba(20, 45, 70, .06), 0 6px 18px -8px rgba(20, 45, 70, .22);
+    transition: transform .15s ease, box-shadow .15s ease;
+    animation: rise .32s ease backwards; animation-delay: calc(var(--i, 0) * 40ms); }
+  .book-row:hover { transform: translateY(-2px);
+    box-shadow: 0 2px 4px rgba(20, 45, 70, .08), 0 12px 26px -10px rgba(20, 45, 70, .3); }
+  .book-row:active { transform: scale(.99); }
+  .row-thumb { position: relative; width: 56px; flex: none; }
+  .row-thumb img, .row-thumb .gen-cover { width: 100%; aspect-ratio: 2/3;
+    object-fit: cover; border-radius: 8px; display: block;
+    box-shadow: 0 1px 3px rgba(20, 45, 70, .22); }
+  .row-info { flex: 1; min-width: 0; }
+  .row-info b { display: block; font-family: var(--serif); font-weight: 600;
+    font-size: 1.02rem; line-height: 1.25; color: var(--ink);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row-info span { display: block; color: var(--muted); font-size: .84rem;
+    margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row-check { flex: none; width: 30px; height: 30px; border-radius: 50%;
+    border: 2px solid var(--banner); color: var(--banner);
+    display: flex; align-items: center; justify-content: center; }
+  .row-check .ic { width: 15px; height: 15px; }
+
+  /* ------------------------------------------------- T45 · 3D carousel —
+     books stand on a ring you spin with a swipe/drag; the front cover is the
+     selection, a tap opens the book. Transparent canvas: the library field
+     shows through, so the carousel lives ON the theme, not over a box. */
+  .carousel3d { position: relative; }
+  .carousel3d canvas { display: block; width: 100%; height: min(56vh, 440px);
+    min-height: 300px; touch-action: pan-y; cursor: grab; border-radius: 18px; }
+  .carousel3d canvas:active { cursor: grabbing; }
+  .c3-caption { text-align: center; margin-top: 12px; min-height: 3.2em; }
+  .c3-caption b { display: block; font-family: var(--serif); font-weight: 600;
+    font-size: 1.15rem; color: var(--ink);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .c3-caption span { display: block; color: var(--muted); font-size: .86rem; margin-top: 2px; }
+  .c3-hint { text-align: center; color: var(--muted); font-size: .8rem; margin-top: 8px; }
+  .c3-loading { text-align: center; color: var(--muted); font-size: .9rem;
+    padding: 60px 0; }
 
   /* ---------------------------------------------------------------- group tiles (masonry) */
   .groups { columns: 2; column-gap: 22px;
@@ -704,7 +760,8 @@
   "imports": {
     "@huggingface/transformers": "./node_modules/@huggingface/transformers/dist/transformers.web.js",
     "onnxruntime-web": "./node_modules/onnxruntime-web/dist/ort.bundle.min.mjs",
-    "onnxruntime-common": "./node_modules/onnxruntime-common/dist/esm/index.js"
+    "onnxruntime-common": "./node_modules/onnxruntime-common/dist/esm/index.js",
+    "three": "./node_modules/three/build/three.module.js"
   }
 }
 </script>
@@ -778,6 +835,10 @@ const ICONS = {
   book: '<path d="M6.5 4.5h11a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5h-11z"/><path d="M6.5 4.5A2 2 0 0 0 4.5 6.5v11a2 2 0 0 0 2 2"/><path d="M6.5 16.5H19"/>',
   plusCircle: '<circle cx="12" cy="12" r="8.5"/><path d="M12 8.5v7M8.5 12h7"/>',
   x: '<path d="m6 6 12 12M18 6 6 18"/>',
+  grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+  list: '<path d="M8.5 6h11M8.5 12h11M8.5 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  cube: '<path d="M12 3 3.5 7.5v9L12 21l8.5-4.5v-9z"/><path d="m3.5 7.5 8.5 4.5 8.5-4.5M12 12v9"/>',
 };
 function icon(name) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -1569,10 +1630,317 @@ function bookCard(b) {
 
 function renderGrid(view, list) {
   view.appendChild(gridTools());
-  const grid = h('div', 'grid');
-  for (const b of applySort(list)) grid.appendChild(bookCard(b));
-  stagger(grid);
-  view.appendChild(grid);
+  renderBookBody(view, list);
+}
+
+// ---------------------------------------------------------------- T44 · listing modes
+// How books are presented: grid post-cards (default) / poster-style list rows /
+// 3D carousel (T45). Persisted in prefs (`listMode`); the switcher rides with
+// the sort tools on every book view.
+const LIST_MODES = ['grid', 'list', 'carousel3d'];
+function currentListMode() {
+  const m = loadPrefs().listMode;
+  return LIST_MODES.includes(m) ? m : 'grid';
+}
+function setListMode(m) {
+  if (!LIST_MODES.includes(m)) return;
+  savePrefs({ listMode: m });
+  render();
+}
+
+function modeSwitch() {
+  const wrap = h('div', 'mode-switch');
+  wrap.setAttribute('role', 'group');
+  wrap.setAttribute('aria-label', t('listModeAria'));
+  const mode = currentListMode();
+  for (const [m, ic, key] of [['grid', 'grid', 'modeGrid'], ['list', 'list', 'modeList'], ['carousel3d', 'cube', 'mode3d']]) {
+    const btn = h('button', 'mode-btn' + (mode === m ? ' active' : ''));
+    btn.type = 'button';
+    btn.title = t(key);
+    btn.setAttribute('aria-label', t(key));
+    btn.setAttribute('aria-pressed', String(mode === m));
+    btn.appendChild(icon(ic));
+    btn.onclick = () => setListMode(m);
+    wrap.appendChild(btn);
+  }
+  return wrap;
+}
+
+// T44 · one list row — the share-poster language as a live view: straight
+// thumbnail (photo or generated cloth, never blank) + title + meta + read-check.
+function bookRow(b) {
+  const row = h('button', 'book-row');
+  row.type = 'button';
+  const th = h('div', 'row-thumb');
+  if (b.cover) {
+    const img = document.createElement('img');
+    img.src = b.cover; img.alt = ''; img.loading = 'lazy';
+    img.onerror = () => img.replaceWith(generatedCover(b, 'mini'));
+    th.appendChild(img);
+  } else {
+    th.appendChild(generatedCover(b, 'mini'));
+  }
+  if (b.czu) th.appendChild(h('span', 'czu-tag', b.czu));
+  row.appendChild(th);
+  const info = h('div', 'row-info');
+  info.appendChild(h('b', null, b.title || t('untitled')));
+  const sub = [b.author, b.year].filter(Boolean).join(' · ');
+  if (sub) info.appendChild(h('span', null, sub));
+  row.appendChild(info);
+  if (b.readOn) {
+    const ck = h('span', 'row-check');
+    ck.setAttribute('aria-label', t('readFact'));
+    ck.appendChild(icon('check'));
+    row.appendChild(ck);
+  }
+  row.onclick = () => navigate('#/book/' + b.id);
+  return row;
+}
+
+// Dispatch the book body by the active listing mode.
+function renderBookBody(view, list) {
+  const sorted = applySort(list);
+  const mode = currentListMode();
+  if (mode === 'list') {
+    const wrap = h('div', 'book-list');
+    for (const b of sorted) wrap.appendChild(bookRow(b));
+    stagger(wrap);
+    view.appendChild(wrap);
+  } else if (mode === 'carousel3d') {
+    render3DCarousel(view, sorted);   // T45
+  } else {
+    const grid = h('div', 'grid');
+    for (const b of sorted) grid.appendChild(bookCard(b));
+    stagger(grid);
+    view.appendChild(grid);
+  }
+}
+
+// ---------------------------------------------------------------- T45 · 3D carousel (three.js)
+// Books stand on a ring the user spins with a swipe/drag; the cover facing the
+// camera is the selection and a tap opens the book. three.js is a LOCAL dep
+// (import map) loaded lazily — a missing build degrades to the grid, never a
+// crash (same philosophy as transformers.js, T28).
+let THREE = null;
+let threePromise = null;
+function loadThree() {
+  if (THREE) return Promise.resolve(THREE);
+  if (!threePromise) {
+    threePromise = import('three')
+      .then((m) => { THREE = m; return m; })
+      .catch((e) => { threePromise = null; throw e; });
+  }
+  return threePromise;
+}
+
+let c3 = null;   // live carousel state: { raf, renderer, cleanup? } — stopped on every re-render
+function stopCarousel3d() {
+  if (!c3) return;
+  cancelAnimationFrame(c3.raf);
+  if (c3.cleanup) c3.cleanup();
+  c3.renderer.dispose();
+  c3 = null;
+}
+
+// Cloth cover painted on a canvas (same language as the CSS/SVG generated
+// covers) — the texture for books without a photo, so the ring is never blank.
+function clothCanvas(b) {
+  const cv = document.createElement('canvas');
+  cv.width = 300; cv.height = 450;
+  const ctx = cv.getContext('2d');
+  const hue = genHue((b.title || '') + '|' + (b.author || '') + '|' + (b.id || ''));
+  const g = ctx.createLinearGradient(0, 0, 300, 450);
+  g.addColorStop(0, 'hsl(' + hue + ', 52%, 40%)');
+  g.addColorStop(1, 'hsl(' + hue + ', 56%, 26%)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 300, 450);
+  ctx.fillStyle = 'rgba(255,255,255,.035)';
+  for (let y = 0; y < 450; y += 3) ctx.fillRect(0, y, 300, 1);
+  ctx.fillStyle = 'rgba(0,0,0,.05)';
+  for (let x = 0; x < 300; x += 3) ctx.fillRect(x, 0, 1, 450);
+  ctx.fillStyle = 'rgba(0,0,0,.26)'; ctx.fillRect(0, 0, 13, 450);   // spine shading
+  // title — wrapped, centered, the hero (mirrors mockCover's proportions)
+  const words = String(b.title || t('untitled')).split(/\s+/);
+  const lines = [];
+  let cur = '';
+  for (const w of words) {
+    if (cur && (cur + ' ' + w).length > 12) { lines.push(cur); cur = w; }
+    else cur = cur ? cur + ' ' + w : w;
+  }
+  if (cur) lines.push(cur);
+  const shown = lines.slice(0, 4);
+  ctx.font = "600 40px Georgia, 'Times New Roman', serif";
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
+  ctx.fillStyle = '#fff';
+  const y0 = 225 - ((shown.length - 1) * 48) / 2;
+  shown.forEach((ln, i) => ctx.fillText(ln, 150, y0 + i * 48));
+  return { cv, hue };
+}
+
+function loadCoverTexture(loader, b) {
+  return new Promise((resolve) => {
+    if (!b.cover) { resolve(null); return; }
+    loader.load(b.cover,
+      (tex) => resolve(tex),
+      undefined,
+      () => resolve(null));    // a dead cover URL falls back to the cloth
+  });
+}
+
+async function render3DCarousel(view, list) {
+  const wrap = h('div', 'carousel3d');
+  const loading = h('div', 'c3-loading', t('carouselLoading'));
+  wrap.appendChild(loading);
+  view.appendChild(wrap);
+  if (!list.length) return;
+  let three;
+  try { three = await loadThree(); }
+  catch (e) {
+    console.warn('[bibleoteca] three.js unavailable — 3D mode falls back to the grid', e);
+    if (!wrap.isConnected) return;
+    wrap.replaceChildren();
+    const grid = h('div', 'grid');
+    for (const b of list) grid.appendChild(bookCard(b));
+    stagger(grid);
+    wrap.appendChild(grid);
+    return;
+  }
+  // textures: photo covers when they load, cloth canvases otherwise
+  const loader = new three.TextureLoader();
+  loader.setCrossOrigin('anonymous');
+  const covers = await Promise.all(list.map(b => loadCoverTexture(loader, b)));
+  if (!wrap.isConnected) return;   // a newer render replaced this view meanwhile
+
+  wrap.replaceChildren();
+  const canvas = document.createElement('canvas');
+  wrap.appendChild(canvas);
+  const caption = h('div', 'c3-caption');
+  const capB = h('b'); const capS = h('span');
+  caption.append(capB, capS);
+  wrap.appendChild(caption);
+  wrap.appendChild(h('div', 'c3-hint', t('carouselHint')));
+
+  const N = list.length;
+  const scene = new three.Scene();
+  const camera = new three.PerspectiveCamera(42, 16 / 9, 0.1, 100);
+  let renderer;
+  try {
+    renderer = new three.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  } catch (e) {
+    // no WebGL context (old devices / headless) — the grid is the graceful floor
+    console.warn('[bibleoteca] WebGL unavailable — 3D mode falls back to the grid', e);
+    if (!wrap.isConnected) return;
+    wrap.replaceChildren();
+    const grid = h('div', 'grid');
+    for (const b of list) grid.appendChild(bookCard(b));
+    stagger(grid);
+    wrap.appendChild(grid);
+    return;
+  }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+  const BW = 1.05, BH = 1.55, BD = 0.07;               // book box
+  const R = Math.max(2.6, (N * 1.4) / (2 * Math.PI));  // ring radius fits the books
+  camera.position.set(0, 1.15, R + 2.9);
+  camera.lookAt(0, 0.1, 0);
+
+  const ring = new three.Group();
+  scene.add(ring);
+  const meshes = [];
+  const step = (2 * Math.PI) / N;
+  list.forEach((b, i) => {
+    const a = i * step;
+    const { cv, hue } = clothCanvas(b);
+    const side = new three.MeshBasicMaterial({ color: new three.Color('hsl(' + hue + ', 45%, 22%)') });
+    const back = new three.MeshBasicMaterial({ color: new three.Color('hsl(' + hue + ', 48%, 30%)') });
+    const frontTex = new three.CanvasTexture(cv);
+    frontTex.colorSpace = three.SRGBColorSpace;
+    const front = new three.MeshBasicMaterial({ map: frontTex });
+    const mesh = new three.Mesh(
+      new three.BoxGeometry(BW, BH, BD),
+      [side, side, side, side, front, back]   // +z face = the cover
+    );
+    mesh.position.set(Math.sin(a) * R, 0, Math.cos(a) * R);
+    mesh.rotation.y = a;                        // cover faces outward
+    mesh.userData.book = b;
+    ring.add(mesh);
+    meshes.push(mesh);
+    const tex = covers[i];
+    if (tex) {
+      tex.colorSpace = three.SRGBColorSpace;
+      front.map = tex; front.needsUpdate = true; // swap cloth → photo when ready
+    }
+  });
+
+  // ---- interaction: drag spins, release glides + snaps, tap opens
+  let dragging = false, moved = 0, lastX = 0, vel = 0;
+  canvas.addEventListener('pointerdown', (e) => {
+    dragging = true; moved = 0; lastX = e.clientX; vel = 0;
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX;
+    lastX = e.clientX; moved += Math.abs(dx);
+    vel = dx;
+    ring.rotation.y += dx * 0.008;
+  });
+  const raycaster = new three.Raycaster();
+  const ndc = new three.Vector2();
+  canvas.addEventListener('pointerup', (e) => {
+    if (!dragging) return;
+    dragging = false;
+    if (moved < 6) {   // a tap — raycast the ring, open the hit book
+      const r = canvas.getBoundingClientRect();
+      ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+      raycaster.setFromCamera(ndc, camera);
+      const hit = raycaster.intersectObjects(meshes, false)[0];
+      if (hit) navigate('#/book/' + hit.object.userData.book.id);
+    }
+  });
+
+  const sizeIt = () => {
+    const w = canvas.clientWidth || wrap.clientWidth || 600;
+    const hh = canvas.clientHeight || 380;
+    renderer.setSize(w, hh, false);
+    camera.aspect = w / hh;
+    camera.updateProjectionMatrix();
+  };
+  sizeIt();
+  const onResize = () => { if (c3 && c3.renderer === renderer) sizeIt(); };
+  window.addEventListener('resize', onResize);
+
+  let frontIdx = -1;
+  const setCaption = (i) => {
+    if (i === frontIdx) return;
+    frontIdx = i;
+    const b = list[i];
+    capB.textContent = b.title || t('untitled');
+    capS.textContent = [b.author, b.year].filter(Boolean).join(' · ');
+  };
+
+  const tick = () => {
+    if (!dragging) {
+      if (Math.abs(vel) > 0.02) {           // inertia glide
+        ring.rotation.y += vel * 0.012;
+        vel *= 0.92;
+      } else {                              // snap to the nearest book
+        vel = 0;
+        const target = Math.round(ring.rotation.y / step) * step;
+        ring.rotation.y += (target - ring.rotation.y) * 0.14;
+        if (Math.abs(target - ring.rotation.y) < 0.002) ring.rotation.y = target;
+      }
+    }
+    const fi = ((Math.round(-ring.rotation.y / step) % N) + N) % N;
+    setCaption(fi);
+    renderer.render(scene, camera);
+    if (c3 === state) state.raf = requestAnimationFrame(tick);   // a newer render owns c3 now → stop
+  };
+  const state = { raf: 0, renderer,
+    cleanup: () => window.removeEventListener('resize', onResize) };
+  c3 = state;
+  state.raf = requestAnimationFrame(tick);
+  loading.remove();
 }
 
 // T25 · page heading — a real title + book count for month/year views, with the
@@ -1764,10 +2132,7 @@ function renderMonth(view, year, month) {
   if (!inMonth.length) { view.appendChild(h('p', null, t('noBooksIn', { m: mName, y: year }))); return; }
   view.appendChild(viewHead(mName + ' ' + year, booksCountText(inMonth.length), gridTools()));
   view.appendChild(readFilterBar());   // T43 — filter visible in every group view
-  const grid = h('div', 'grid');
-  for (const b of applySort(inMonth)) grid.appendChild(bookCard(b));
-  stagger(grid);
-  view.appendChild(grid);
+  renderBookBody(view, inMonth);       // T44 — honours the listing mode
 }
 
 // ---------------------------------------------------------------- T12 · search
@@ -1872,6 +2237,9 @@ const STRINGS = {
     sortCzuAsc: 'CZU ascending', sortCzuDesc: 'CZU descending',
     readChip: 'Read', unreadChip: 'Unread', clearAll: 'Clear all', filterAll: 'All',
     noMatchFilter: 'No books match the filter.',
+    listModeAria: 'Listing mode', modeGrid: 'Grid', modeList: 'List', mode3d: '3D carousel',
+    carouselLoading: 'Setting up the 3D shelf…',
+    carouselHint: 'Drag to spin the shelf · tap a cover to open the book',
     searchCrumb: 'Search', searchCrumbQ: 'Search “{q}”',
     shareAria: 'Share my library', shareCaption: 'My reading collection — Bibleoteca',
     sharePosterSub: '{n} {b}{y}',
@@ -1925,6 +2293,9 @@ const STRINGS = {
     sortCzuAsc: 'CZU crescător', sortCzuDesc: 'CZU descrescător',
     readChip: 'Citite', unreadChip: 'Necitite', clearAll: 'Curăță tot', filterAll: 'Toate',
     noMatchFilter: 'Nicio carte nu corespunde filtrului.',
+    listModeAria: 'Mod de afișare', modeGrid: 'Grilă', modeList: 'Listă', mode3d: 'Carusel 3D',
+    carouselLoading: 'Pregătesc raftul 3D…',
+    carouselHint: 'Trage pentru a învârti raftul · atinge o copertă s-o deschizi',
     searchCrumb: 'Căutare', searchCrumbQ: 'Căutare „{q}”',
     shareAria: 'Partajează biblioteca mea', shareCaption: 'Colecția mea de lectură — Bibleoteca',
     sharePosterSub: '{n} {b}{y}',
@@ -2043,9 +2414,11 @@ function currentSort() { return loadPrefs().sort || DEFAULT_SORT; }
 
 function applySort(list) { return list.slice().sort(compareBooks(currentSort())); }
 
-// Sort picker shown above every book grid (month / search).
+// Sort picker + listing-mode switcher shown above every book grid
+// (month / search).
 function gridTools() {
   const wrap = h('div', 'grid-tools');
+  wrap.appendChild(modeSwitch());   // T44 — grid / list / 3D, every mode reachable
   const label = h('label', 'sort-label');
   label.appendChild(document.createTextNode(t('sort')));
   const sel = document.createElement('select');
@@ -2205,6 +2578,7 @@ function renderBookDetail(view, id) {
 
 function render() {
   applyI18n();   // T23 — static labels always match the persisted language (guards stale-cache mixes)
+  stopCarousel3d();   // T45 — kill any live 3D loop before the view is rebuilt
   const route = parseRoute();
   const view = $('view');
   view.textContent = '';
@@ -2876,6 +3250,8 @@ window.BIBLEOTECA = {
   get lang() { return lang; }, setLang, t, monthName,
   get theme() { return theme; }, setTheme, applyTheme, THEMES,
   get filters() { return filters; },
+  get listMode() { return currentListMode(); }, setListMode, LIST_MODES,
+  loadThree, get three() { return THREE; },
   buildSharePoster, shareLibrary, shareFileName,
   runOcr, extractTitleAuthor, findBooks, resolveCandidates,
   drawResized, enhanceCanvas, ensureModel, startModelLoad,
