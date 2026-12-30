@@ -558,15 +558,32 @@
 }
 </script>
 <script type="module">
-import { Florence2ForConditionalGeneration, AutoProcessor, load_image, env } from '@huggingface/transformers';
-
-// Everything is served locally by server.js — no CDN, no HF hub at runtime.
-env.allowLocalModels = true;
-env.allowRemoteModels = false;
-env.localModelPath = '/';
-// ONNX Runtime fetches its .wasm binaries at runtime; point them at the local ort dist.
-// Must be origin-absolute: a relative path resolves against the ort module URL and doubles.
-env.backends.onnx.wasm.wasmPaths = '/node_modules/onnxruntime-web/dist/';
+// T28 · transformers.js is OPTIONAL — imported lazily on first use (auto-detect,
+// the debug harness). If the library can't be fetched (e.g. a deploy that never
+// published node_modules), the whole app keeps working; only the OCR feature
+// reports "unavailable" instead of taking the page down with a 404.
+let TF = null;
+let tfPromise = null;
+function loadTransformers() {
+  if (TF) return Promise.resolve(TF);
+  if (!tfPromise) {
+    tfPromise = import('@huggingface/transformers').then((m) => {
+      // Everything is served locally by server.js — no CDN, no HF hub at runtime.
+      m.env.allowLocalModels = true;
+      m.env.allowRemoteModels = false;
+      m.env.localModelPath = '/';
+      // ONNX Runtime fetches its .wasm binaries at runtime; point them at the local ort dist.
+      // Absolute URL anchored to the PAGE: a bare relative path resolves against the ort
+      // module URL and doubles, and a root-absolute path breaks subpath deploys
+      // (GitHub Pages serves under /bibleoteca/, not at the domain root).
+      m.env.backends.onnx.wasm.wasmPaths =
+        new URL('node_modules/onnxruntime-web/dist/', location.href).toString();
+      TF = m;
+      return m;
+    }).catch((e) => { tfPromise = null; throw e; });   // a failed fetch may be retried
+  }
+  return tfPromise;
+}
 
 // ---------------------------------------------------------------- constants
 const MODEL_PATH = 'models/florence-2-base-ft';   // local dir served by server.js
@@ -849,16 +866,34 @@ function deleteBook(id) {
   return true;
 }
 
+// Read a File/Blob into a drawable raster — native, no transformers needed
+// (createImageBitmap on every modern browser; <img> decode as the fallback).
+async function readRaster(source) {
+  if (typeof createImageBitmap === 'function') return createImageBitmap(source);
+  const url = URL.createObjectURL(source);
+  try {
+    return await new Promise((res, rej) => {
+      const im = new Image();
+      im.onload = () => res(im);
+      im.onerror = () => rej(new Error('image decode failed'));
+      im.src = url;
+    });
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
 // Compress a cover photo to a small JPEG data URL (localStorage-friendly).
+// Transformers-free on purpose — the core add-book photo flow must work even
+// when the OCR library is missing (T28).
 async function compressCoverFile(file) {
-  const raw = await load_image(file);      // RawImage.read is async
+  const raw = await readRaster(file);
   const scale = Math.min(1, COVER_MAX / Math.max(raw.width, raw.height));
   const w = Math.max(1, Math.round(raw.width * scale));
   const h = Math.max(1, Math.round(raw.height * scale));
-  const src = raw.toCanvas();              // RawImage is not drawImage-able; rasterize first
   const canvas = document.createElement('canvas');
   canvas.width = w; canvas.height = h;
-  canvas.getContext('2d').drawImage(src, 0, 0, w, h);
+  canvas.getContext('2d').drawImage(raw, 0, 0, w, h);   // ImageBitmap/img are drawable directly
   return canvas.toDataURL('image/jpeg', COVER_QUALITY);
 }
 
@@ -896,6 +931,7 @@ async function detectGpu() {
 }
 
 async function loadModel() {
+  const { Florence2ForConditionalGeneration, AutoProcessor } = await loadTransformers();
   const hasGpu = await detectGpu();
   // q4f16 is smallest on WebGPU; uint8 is the verified-working WASM fallback
   // (int8 vision encoder needs ConvInteger, which the wasm EP lacks; q4f16
@@ -969,6 +1005,7 @@ function enhanceCanvas(raw) {
 // ---------------------------------------------------------------- OCR
 async function runOcr(canvas, task) {
   task = task || OCR_TASK;
+  const { load_image } = await loadTransformers();
   const image = await load_image(canvas);   // RawImage.read is async
   const prompts = processor.construct_prompts(task);
   const inputs = await processor(image, prompts);
@@ -2100,6 +2137,7 @@ async function runAutoDetect() {
     await ensureModel();                    // lazy load — happens on the first press only
     modelProgressHook = null;
     setAutoMsg(t('ocrReading'));
+    const { load_image } = await loadTransformers();
     const raw = await load_image(coverFile || coverDraft);
     const canvas = drawResized(raw);
     let regions = await runOcr(canvas);
@@ -2140,6 +2178,7 @@ if (NO_MODEL) $('btn-autodetect').hidden = true;   // ?nomodel: hide the OCR fea
 // file/URL/dataURL and returns every intermediate — no form involved.
 async function debugDetect(source) {
   await ensureModel();
+  const { load_image } = await loadTransformers();
   const raw = await load_image(source);
   const canvas = drawResized(raw);
   let regions = await runOcr(canvas);
@@ -2418,6 +2457,8 @@ window.BIBLEOTECA = {
   get model() { return model; },
   get processor() { return processor; },
   get books() { return books; },
+  get tf() { return TF; },
+  loadTransformers, readRaster,
   listBooks, addBook, updateBook, deleteBook, persistBooks, compressCoverFile, groupKeyOf, MONTHS,
   pickCoverFile, runAutoDetect, debugDetect, clearSearch, matchesQuery,
   applySort, currentSort, savePrefs, loadPrefs, matchesFilters,

@@ -225,6 +225,35 @@ button inside the add-book modal.
   - Acceptance: month view reads as a product page at 1920px and 430px;
     no console errors; `node --check` clean.
 
+## Round 6 — transformers optional + GitHub Pages (user report, 2026-12-30)
+
+> On GitHub Pages the console shows `transformers.web.js … 404` and the whole
+> page dies (the static top-level import takes the module down with it).
+> User: (1) make transformers optional so the site never crashes when it's
+> missing; (2) fix the 404 itself. One task at a time, in this order.
+
+- [ ] **T28 — transformers.js optional; the app never crashes without it**
+  - Static top-level `import … from '@huggingface/transformers'` → lazy
+    `loadTransformers()` (dynamic import, cached, env config inside).
+  - Cover compression becomes transformers-free (native `createImageBitmap`
+    with an `<img>` fallback) — the core add-book photo flow never needs the
+    library; only auto-detect / debug harness do.
+  - Auto-detect failure already degrades to the "fill by hand" message; a
+    missing library must land there too, with zero console crash.
+  - Acceptance: with the import pointed at a dead path the app still boots,
+    renders, adds a book with a cover photo, and auto-detect reports
+    "unavailable"; with the real path nothing regresses; `node --check` clean.
+
+- [ ] **T29 — fix the 404 on GitHub Pages**
+  - Root cause: Pages runs Jekyll, which skips `node_modules/` — the files are
+    in the repo but never published. Fix: add `.nojekyll`.
+  - `env.backends.onnx.wasm.wasmPaths` is root-absolute (`/node_modules/...`)
+    → 404 under the Pages subpath `/bibleoteca/`; anchor it to the page URL
+    (`new URL(..., location.href)`) so it works at root and under a subpath.
+  - Acceptance: `.nojekyll` present; wasm path resolves correctly for both
+    `http://host/` and `http://host/bibleoteca/`; probe the live site after
+    push.
+
 ## Appendix — v1 spec (archived, verbatim)
 
 ````markdown

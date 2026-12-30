@@ -1,0 +1,2 @@
+# GitHub Pages runs Jekyll by default, which skips node_modules/ — this file
+# turns Jekyll off so every repo file is served as-is. Keep it in the repo root.
