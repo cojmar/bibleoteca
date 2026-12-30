@@ -459,7 +459,7 @@ that reads as a **library**, not a flat colour. Fix the layer, not the theme.
 - [x] **T47 — Statistics** (2026-12-30)
   - A statistics view: read vs unread, counts per year / month, etc.
 
-- [ ] **T48 — Menu buttons for the new powers**
+- [x] **T48 — Menu buttons for the new powers** (2026-12-30)
   - Buttons in the menu (top bar / menu) to reach the listing modes, the filter
     and the statistics.
 

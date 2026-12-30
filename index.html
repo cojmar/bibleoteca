@@ -300,6 +300,25 @@
   .theme-opt.active .tick { opacity: 1; }
   .theme-opt.active { font-weight: 600; }
 
+  /* T48 · menu — one door to the listing modes, the read filter and the stats */
+  .menu-wrap { position: relative; flex: none; }
+  .menu-pop { position: absolute; top: calc(100% + 8px); right: 0; z-index: 55;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 8px; box-shadow: var(--shadow-2); min-width: 216px;
+    display: flex; flex-direction: column; gap: 2px; animation: rise .16s ease; }
+  .menu-sec { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em;
+    color: var(--muted); padding: 8px 10px 4px; font-weight: 600; }
+  .menu-opt { display: flex; align-items: center; gap: 10px; padding: 9px 10px;
+    border: none; background: none; border-radius: 9px; color: var(--ink);
+    font: inherit; font-size: .9rem; text-align: left; cursor: pointer;
+    transition: background .12s ease; }
+  .menu-opt:hover { background: var(--accent-soft); }
+  .menu-opt .ic { width: 1.15em; height: 1.15em; flex: none; color: var(--muted); }
+  .menu-opt.active { font-weight: 600; color: var(--banner); }
+  .menu-opt.active .ic { color: var(--banner); }
+  .menu-chips { display: flex; gap: 6px; padding: 2px 10px 8px; flex-wrap: wrap; }
+  .menu-stats { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 12px; }
+
   /* toast (T24 — share feedback) */
   .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom));
     transform: translateX(-50%); z-index: 60; background: var(--primary-b); color: var(--primary-ink);
@@ -1232,7 +1251,13 @@ async function loadModel() {
     try {
       console.info('[bibleoteca] loading model', opts);
       dlFiles.clear();
-      const m = await Florence2ForConditionalGeneration.from_pretrained(MODEL_PATH, { ...opts, progress_callback: onDownloadProgress });
+      const m = await Florence2ForConditionalGeneration.from_pretrained(MODEL_PATH, {
+        ...opts,
+        // T49 · ORT's graph-verification warnings (VerifyEachNodesAssignedToAnEp
+        // …) flood the console on every session; errors-only keeps the signal.
+        session_options: { logSeverityLevel: 3 },
+        progress_callback: onDownloadProgress,
+      });
       const p = await AutoProcessor.from_pretrained(MODEL_PATH);
       model = m; processor = p;
       console.info('[bibleoteca] model ready');
@@ -1555,7 +1580,9 @@ async function findBooks(title, author) {
         const found = await provider.fn(q);
         if (found.length) return { books: found.slice(0, 5), provider: provider.name };
       } catch (e) {
-        console.warn('[bibleoteca] search failed', provider.name, JSON.stringify(q), e);
+        // T49 · a provider failing is part of the fallback chain (Google's
+        // anonymous quota 429s daily) — debug, not a console flood.
+        console.debug('[bibleoteca] search failed', provider.name, JSON.stringify(q), e);
       }
     }
   }
@@ -1564,8 +1591,7 @@ async function findBooks(title, author) {
 
 // ---------------------------------------------------------------- scoring
 function scoreBook(book, title, author) {
-  const ts = jaccard(new Set(tokenize(title)), new Set(tokenize(book.title)));
-  let s = ts;
+  let as = 0;
   if (author) {
     const qAuth = tokenize(author);
     // match against the FIRST author segment only (co-author lists like
@@ -1573,15 +1599,18 @@ function scoreBook(book, title, author) {
     const bAuth = tokenize((book.author || '').split(',')[0]);
     const bAuthAll = tokenize(book.author);
     const pool = bAuth.length ? bAuth : bAuthAll;
-    const as = (qAuth.length && pool.length)
+    as = (qAuth.length && pool.length)
       ? qAuth.reduce((sum, t) => {
           const sim = tokenSim(t, pool);
           return sum + (sim >= 0.5 ? sim : 0);   // ignore weak fuzzy hits (noise tokens)
         }, 0) / qAuth.length
       : 0;
-    s = 0.7 * ts + 0.3 * as;
   }
-  return s;
+  // T49 · an author-only query (no title yet) scores on the author match
+  // alone — otherwise the empty-title Jaccard pins everything at 0.
+  if (!title) return as;
+  const ts = jaccard(new Set(tokenize(title)), new Set(tokenize(book.title)));
+  return author ? 0.7 * ts + 0.3 * as : ts;
 }
 
 function resolveCandidates(books, title, author) {
@@ -2389,6 +2418,7 @@ const STRINGS = {
     statsTitle: 'Statistics', statsReadVs: 'Read vs unread', statsPerYear: 'Per year',
     statsPerMonth: 'Per month · {y}', statsReadWord: 'read', statsUnreadWord: 'unread',
     statsEmpty: 'Add a book and your statistics will appear here.',
+    autoMetaNone: 'No match found — the details stay as you typed them.',
     menuAria: 'Menu', menuDisplay: 'Display', menuFilter: 'Filter',
     shareAria: 'Share these books', shareCaption: 'My reading collection — Bibleoteca',
     shareSaved: 'Saved to your device', shareFail: 'Could not create the image.',
@@ -2448,6 +2478,7 @@ const STRINGS = {
     statsTitle: 'Statistici', statsReadVs: 'Citite vs necitite', statsPerYear: 'Pe ani',
     statsPerMonth: 'Pe lună · {y}', statsReadWord: 'citite', statsUnreadWord: 'necitite',
     statsEmpty: 'Adaugă o carte și statisticile apar aici.',
+    autoMetaNone: 'Niciun rezultat — datele rămân cele scrise de tine.',
     menuAria: 'Meniu', menuDisplay: 'Afișare', menuFilter: 'Filtru',
     shareAria: 'Partajează cărțile', shareCaption: 'Colecția mea de lectură — Bibleoteca',
     shareSaved: 'Salvată pe telefonul tău', shareFail: 'Nu am putut crea imaginea.',
@@ -2766,7 +2797,7 @@ function setCoverPreview(url) {
     img.hidden = true; img.removeAttribute('src');
     $('cover-ph').hidden = false;
   }
-  $('btn-autodetect').disabled = !url;
+  updateAutoBtnState();   // T49 — the button lives on cover OR metadata, re-check both
 }
 
 // Local-time YYYY-MM-DD (toISOString would be UTC — wrong day just after midnight).
@@ -2892,6 +2923,68 @@ document.addEventListener('keydown', (e) => {
     $('btn-theme').setAttribute('aria-expanded', 'false');
   }
 });
+
+// T48 · menu — listing modes, read filter, statistics: one popover, always in
+// sync with the live state (the same knobs also live inline in the views).
+function syncMenuStates() {
+  const mode = currentListMode();
+  document.querySelectorAll('[data-menu-mode]').forEach(b =>
+    b.classList.toggle('active', b.dataset.menuMode === mode));
+  const r = filters.read;
+  document.querySelectorAll('[data-menu-filter]').forEach(b => {
+    const v = b.dataset.menuFilter;
+    const on = v === 'all' ? r === null : v === 'read' ? r === true : r === false;
+    b.classList.toggle('active', on);
+  });
+}
+function closeMenu() {
+  const pop = $('menu-pop');
+  if (pop) { pop.hidden = true; $('btn-menu').setAttribute('aria-expanded', 'false'); }
+}
+$('btn-menu').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const pop = $('menu-pop');
+  const opening = pop.hidden;
+  pop.hidden = !opening;
+  $('btn-menu').setAttribute('aria-expanded', String(opening));
+  if (opening) {
+    syncMenuStates();
+    // The button sits mid-bar on phones — a right-anchored popover would hang
+    // off the left edge. Measure, then shift it back into the viewport.
+    pop.style.right = '0px';
+    const r = pop.getBoundingClientRect();
+    if (r.left < 8) pop.style.right = (r.left - 8) + 'px';
+    if (r.right > window.innerWidth - 8) pop.style.right = (r.right - window.innerWidth + 8) + 'px';
+  }
+});
+$('menu-pop').addEventListener('click', (e) => {
+  const modeBtn = e.target.closest('[data-menu-mode]');
+  if (modeBtn) {
+    closeMenu();
+    setListMode(modeBtn.dataset.menuMode);
+    return;
+  }
+  const filterBtn = e.target.closest('[data-menu-filter]');
+  if (filterBtn) {
+    const v = filterBtn.dataset.menuFilter;
+    filters.read = v === 'all' ? null : v === 'read';
+    persistFilters();
+    closeMenu();
+    render();
+    return;
+  }
+  if (e.target.closest('#menu-stats')) {
+    closeMenu();
+    navigate('#/stats');
+  }
+});
+document.addEventListener('click', (e) => {
+  const pop = $('menu-pop');
+  if (pop && !pop.hidden && !e.target.closest('.menu-wrap')) closeMenu();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && $('menu-pop') && !$('menu-pop').hidden) closeMenu();
+});
 $('btn-share').addEventListener('click', shareLibrary);
 $('btn-cancel').addEventListener('click', closeBookModal);
 $('modal-book').addEventListener('click', (e) => { if (e.target === $('modal-book')) closeBookModal(); });
@@ -2976,6 +3069,35 @@ function applyMatch(b) {
   $('f-title').value = b.title || '';
   $('f-author').value = b.author || '';
   $('f-year').value = b.year || '';
+  // T49 · a confident match may bring the book's API cover — when the form
+  // has no photo yet, the API cover joins the book (the v1 promise).
+  if (b.cover && !coverDraft) setCoverPreview(b.cover);
+}
+
+// T49 · the button works in both directions: a cover to read OR metadata to
+// search with. Anything in the form is enough to try.
+function updateAutoBtnState() {
+  $('btn-autodetect').disabled = !(coverDraft ||
+    $('f-title').value.trim() || $('f-author').value.trim());
+}
+
+// T49 · the decode bridge. RawImage.read chokes on some camera Files and
+// data URLs ("The source image could not be decoded"); the compression
+// flow's rasterizer (createImageBitmap with an <img> fallback) is the proven
+// path on those devices, so retry through it and hand the pipeline a
+// canvas-built RawImage.
+async function ocrRaster(source) {
+  const { load_image, RawImage } = await loadTransformers();
+  try { return await load_image(source); }
+  catch (e) {
+    console.warn('[bibleoteca] load_image failed — rasterizing natively', e);
+    const blob = source instanceof Blob ? source : await (await fetch(source)).blob();
+    const bmp = await readRaster(blob);
+    const cv = document.createElement('canvas');
+    cv.width = bmp.width; cv.height = bmp.height;
+    cv.getContext('2d').drawImage(bmp, 0, 0);
+    return RawImage.fromCanvas(cv);
+  }
 }
 
 function showAutoCandidates(scored) {
@@ -3001,8 +3123,10 @@ function showAutoCandidates(scored) {
   }
 }
 
-async function runAutoDetect() {
-  if (!coverDraft) return;
+// T49 · direction 1 — the cover is there: read it, then search. The model
+// loads lazily (first press only); a decode failure degrades to the native
+// rasterizer, never to a dead end.
+async function autoFromCover() {
   const btn = $('btn-autodetect');
   btn.disabled = true;
   setAutoMsg(t('ocrPreparing'));
@@ -3011,8 +3135,7 @@ async function runAutoDetect() {
     await ensureModel();                    // lazy load — happens on the first press only
     modelProgressHook = null;
     setAutoMsg(t('ocrReading'));
-    const { load_image } = await loadTransformers();
-    const raw = await load_image(coverFile || coverDraft);
+    const raw = await ocrRaster(coverFile || coverDraft);
     const canvas = drawResized(raw);
     let regions = await runOcr(canvas);
     let extracted = extractTitleAuthor(regions, canvas.width, canvas.height);
@@ -3030,7 +3153,14 @@ async function runAutoDetect() {
       }
     }
     const { title, author } = extracted;
-    if (!title) { setAutoMsg(t('ocrNoText')); return; }
+    if (!title) {
+      // T49 · the cover gave nothing readable — but the form might still have
+      // something to search with; only dead-end when it has nothing either.
+      const ft = $('f-title').value.trim(), fa = $('f-author').value.trim();
+      if (ft || fa) { await autoFromMeta(ft, fa); return; }
+      setAutoMsg(t('ocrNoText'));
+      return;
+    }
     setAutoMsg(t('ocrSearching'));
     const { books: found } = await findBooks(title, author);
     const resolved = found.length ? resolveCandidates(found, title, author) : { kind: 'none', scored: [] };
@@ -3046,24 +3176,60 @@ async function runAutoDetect() {
       if (author && !$('f-author').value) $('f-author').value = author;
       setAutoMsg(t('ocrFromCover', { t: title, by: author ? t('byAuthor', { a: author }) : '' }));
     }
+  } finally {
+    modelProgressHook = null;
+    updateAutoBtnState();
+  }
+}
+
+// T49 · direction 2 — no photo, but a title or an author is typed: the APIs
+// know the book without a cover to read. Search, resolve, and on a confident
+// match fill the gaps (and bring the API cover in). No model involved.
+async function autoFromMeta(title, author) {
+  setAutoMsg(t('ocrSearching'));
+  const { books: found } = await findBooks(title, author);
+  const resolved = found.length ? resolveCandidates(found, title, author) : { kind: 'none', scored: [] };
+  if (resolved.kind === 'confident') {
+    const b = resolved.scored[0];
+    applyMatch(b);
+    setAutoMsg(t('ocrMatched', { t: b.title || title }));
+  } else if (resolved.kind === 'ambiguous') {
+    showAutoCandidates(resolved.scored.slice(0, 2));
+    $('autodetect-msg').textContent = t('ocrAmbiguous');
+  } else {
+    setAutoMsg(t('autoMetaNone'));
+  }
+}
+
+async function runAutoDetect() {
+  const title = $('f-title').value.trim();
+  const author = $('f-author').value.trim();
+  if (!coverDraft && !title && !author) return;
+  const btn = $('btn-autodetect');
+  btn.disabled = true;
+  try {
+    if (coverDraft) await autoFromCover();
+    else await autoFromMeta(title, author);
   } catch (e) {
     console.warn('[bibleoteca] auto-detect failed', e);
     setAutoMsg(t('ocrUnavailable'));
   } finally {
     modelProgressHook = null;
-    btn.disabled = !coverDraft;
+    updateAutoBtnState();
   }
 }
 
 $('btn-autodetect').addEventListener('click', runAutoDetect);
+// T49 · typing a title/author enables the button even without a photo
+$('f-title').addEventListener('input', updateAutoBtnState);
+$('f-author').addEventListener('input', updateAutoBtnState);
 if (NO_MODEL) $('btn-autodetect').hidden = true;   // ?nomodel: hide the OCR feature
 
 // Diagnostic helper (DevTools / agent testing): runs the full pipeline on a
 // file/URL/dataURL and returns every intermediate — no form involved.
 async function debugDetect(source) {
   await ensureModel();
-  const { load_image } = await loadTransformers();
-  const raw = await load_image(source);
+  const raw = await ocrRaster(source);
   const canvas = drawResized(raw);
   let regions = await runOcr(canvas);
   let boosted = false;
