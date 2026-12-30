@@ -406,35 +406,55 @@ that reads as a **library**, not a flat colour. Fix the layer, not the theme.
   - Acceptance: the shared PNG is an aligned, readable list (no tilt, no dead
     margin); `node --check` clean.
 
-## Round 11 — Share = the books · filters · listing modes · stats
+## Round 11 — Bugs first, then filter, then 3D · modes · stats
 
 > User-directed. Guiding principle: **very advanced but simple** — hide the
 > machinery; the user only sees books, filters and modes.
-> *(Draft — the user is still adding to this list.)*
+> *(Draft — the user is still adding. Order: **bugs → filter → 3D**.)*
 
-- [ ] **T40 — Share = a photo of the books, nothing else**
-  - The shared PNG lists the books of the **current group and its subgroups**,
-    all listed beautifully. **No logo, no stats, no other info** — just books.
-  - Context-aware: share what's on screen (library → all books; a year → that
-    year; a month → that month; search → the results).
+### Bug fixes — do these first
 
-- [ ] **T41 — Filter: read / unread / all**
+- [ ] **T40 — Bug: the add-book modal is cluttered and ugly**
+  - Remove the unwanted helper texts inside it (e.g. *"Poză opțională — din
+    cameră sau din galerie"*) — nobody reads them. Clean the modal up so it
+    looks good.
+
+- [ ] **T41 — Bug: the modal scrolls the site + shifts elements**
+  - Opening then closing the add-book modal creates a scrollbar; after closing,
+    elements jump/shift weirdly in some resolutions even though there's nothing
+    to scroll (body scroll-lock / scrollbar gutter). Fix the lock so the page
+    neither scrolls nor shifts — it must behave in **all** resolutions.
+
+- [ ] **T42 — Bug: horizontal overflow when narrow + tall**
+  - At a very small width the grid + stats card don't fit: letters clip
+    (*"cărți citi…"*) and a horizontal scrollbar appears. Make the grid collapse
+    (to 1 column) / elements shrink + wrap — never a sideways scroll.
+
+### Then, in order
+
+- [ ] **T43 — Filter: read / unread / all**
   - A visible filter to list only **read**, only **unread**, or **all** books.
   - A read/unread filter already exists in the search filter bar — surface it
     properly and make it apply to the library, the group views and the share.
 
-- [ ] **T42 — Multiple listing modes + a switcher**
-  - The user picks how books are listed; a switcher makes every mode reachable.
-  - **List mode** (the poster-style list) is accepted as one mode.
-
-- [ ] **T43 — 3D carousel mode (three.js)**
+- [ ] **T44 — 3D carousel mode (three.js)**
   - Books shown **in 3D with three.js** as a **carousel gallery** you slide
     through (swipe / drag). three.js joins the import map as a local dep (no CDN).
 
-- [ ] **T44 — Statistics**
+- [ ] **T45 — Multiple listing modes + a switcher**
+  - The user picks how books are listed; a switcher makes every mode reachable.
+  - **List mode** (the poster-style list) is accepted as one mode.
+
+- [ ] **T46 — Share = a photo of the books, nothing else**
+  - The shared PNG lists the books of the **current group and its subgroups**,
+    all listed beautifully. **No logo, no stats, no other info** — just books.
+  - Context-aware: share what's on screen (library → all; a year → that year;
+    a month → that month; search → the results).
+
+- [ ] **T47 — Statistics**
   - A statistics view: read vs unread, counts per year / month, etc.
 
-- [ ] **T45 — Menu buttons for the new powers**
+- [ ] **T48 — Menu buttons for the new powers**
   - Buttons in the menu (top bar / menu) to reach the listing modes, the filter
     and the statistics.
 
