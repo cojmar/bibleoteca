@@ -276,6 +276,10 @@ button inside the add-book modal.
     stamps each demo book and the boot loop regenerates older generations, so an
     old install never keeps showing pale covers. `--muted` → #2e4257 (readable
     meta text on the icy field).
+  - T30c (year-view collage pass): `mockCover` is **title-only** now (the author·
+    year line was clutter at collage size — the card caption carries the meta);
+    title panel centered on the cloth; odd-count collages center the lone last
+    cover (`.solo`) instead of leaving a hole; CSS mini titles .62 → .7rem.
   - Acceptance: desktop + mobile screenshots show readable lettering everywhere
     (covers, crumbs, meta); `node --check` clean; share poster regenerated.
 
