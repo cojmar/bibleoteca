@@ -316,6 +316,55 @@ button inside the add-book modal.
     cards read as distinct polished objects; labels/badges friendly;
     `node --check` clean.
 
+## Round 9 — postcards, smart photo, optional metadata, working auto (user feedback, 2026-12-30)
+
+> User: black text on blue reads badly (border it or recolor it; some text is
+> too small to read); the month view still looks poor and the color combinations
+> aren't top; on mobile "add photo" only opens the camera (no gallery option);
+> metadata must be fully optional (photo-only books); and the Auto-detect
+> button finds nothing for Romanian books — the logic must be retuned and made
+> functional. Tasks in order: design first, the auto-detect logic last.
+
+- [x] **T32 — Book cards become postcards; text on the field gets readable** (2026-12-30)
+  - `.book-card` = white post card (radius 16px, hairline border, soft shadow):
+    full-bleed cover on top, title + author·year in a padded footer — caption
+    text never sits on the icy field anymore; serif title 600 in ink, meta
+    bumped a step.
+  - Small-text pass: `.vh-count`, `#crumbs`, `.sort-label`, form `.field`
+    labels bumped one step for legibility.
+  - Acceptance: month view + search grid show captioned white cards at 430px
+    and 1440px; no muddy small-on-blue text; `node --check` clean.
+
+- [x] **T33 — Curated, richer cover cloth (kill the "saracacios" look)** (2026-12-30)
+  - GEN_HUES + demo hues remapped to a curated deep library-cloth palette
+    (navy / burgundy / forest / ochre / plum / slate / rust / moss / indigo /
+    mauve); cloth gradients deepened + saturated, subtle vignette for depth.
+  - mockCover (SVG) gets the same gradient/vignette; COVER_GEN bumped so old
+    persisted demo covers regenerate.
+  - Acceptance: no cover melts into the field; covers read rich and curated at
+    card + collage size; `node --check` clean.
+
+- [x] **T34 — Add photo: camera AND gallery, smarter + nicer** (2026-12-30)
+  - Cover actions become two labeled buttons — **Camera** (`capture=environment`)
+    and **Galerie** (plain file input) — with stroke icons; tappable preview +
+    badge kept; hint text updated (EN/RO).
+  - Acceptance: both buttons visible in the modal at 430px; camera input keeps
+    `capture`, gallery doesn't; `node --check` clean.
+
+- [x] **T35 — Metadata fully optional (photo-only books)** (2026-12-30)
+  - Title no longer required (drop `required` / `*` / save-guard); a book can
+    be just a photo. Every surface falls back to `t('untitled')` ("Fără titlu").
+  - Acceptance: save a photo-only book → it appears with "Fără titlu" in grid,
+    detail, collage; `node --check` clean.
+
+- [x] **T36 — Auto-detect that actually finds Romanian books (logic, last)** (2026-12-30)
+  - Live-debug the pipeline (OCR labels → extractTitleAuthor → findBooks →
+    resolveCandidates/scoreBook) on drawn Romanian covers; fix query building,
+    the fallback chain and scoring so matches land; failure still degrades to
+    manual entry.
+  - Acceptance: ≥ 2 Romanian covers produce a confident pre-fill in the live
+    browser; `node --check` clean.
+
 ## Appendix — v1 spec (archived, verbatim)
 
 ````markdown

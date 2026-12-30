@@ -104,9 +104,9 @@
 
   /* ---------------------------------------------------------------- sort tools */
   .grid-tools { display: flex; justify-content: flex-end; margin: 0 0 10px; }
-  .sort-label { display: flex; align-items: center; gap: 8px; font-size: .82rem;
+  .sort-label { display: flex; align-items: center; gap: 8px; font-size: .86rem;
     color: var(--muted); }
-  .sort-label select { font: inherit; font-size: .85rem; color: var(--ink);
+  .sort-label select { font: inherit; font-size: .88rem; color: var(--ink);
     padding: 7px 30px 7px 12px; border: 1px solid var(--line); border-radius: 999px;
     background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%2355697e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E") no-repeat right 11px center;
     appearance: none; -webkit-appearance: none; cursor: pointer;
@@ -153,7 +153,7 @@
     transform: none; filter: none; box-shadow: none; }
 
   #crumbs { max-width: 1440px; margin: 0 auto; padding: 14px 18px 0;
-    font-size: .88rem; color: var(--muted); }
+    font-size: .92rem; color: var(--muted); }
   @media (min-width: 700px) { #crumbs { padding: 16px 32px 0; } }
   /* T30 · breadcrumb links were banner-blue on the icy field (blue on blue) —
      now ink, so every crumb reads; the current page stays the strongest */
@@ -218,24 +218,29 @@
   .view-head h1 { margin: 0; font-family: var(--serif); font-weight: 600;
     font-optical-sizing: auto; font-size: 1.65rem; letter-spacing: .01em; line-height: 1.15; }
   @media (min-width: 700px) { .view-head h1 { font-size: 2rem; } }
-  .vh-count { display: block; margin-top: 5px; font-size: .88rem; color: var(--muted); }
+  .vh-count { display: block; margin-top: 5px; font-size: .92rem; color: var(--muted); }
   .view-head .grid-tools { margin: 0; }
 
-  .book-card { border: none; background: none; padding: 0; text-align: left;
-    display: block; width: 100%; color: inherit; }
+  /* T32 · book cards are Instagram post cards: a white surface, the full-bleed
+     cover on top, and the caption in a padded footer — no more small ink text
+     floating on the icy field. */
+  .book-card { border: 1px solid rgba(34, 56, 78, .07); background: #fff; padding: 0;
+    text-align: left; display: block; width: 100%; color: inherit;
+    border-radius: 16px; overflow: hidden;
+    box-shadow: 0 1px 2px rgba(20, 45, 70, .06), 0 8px 22px -8px rgba(20, 45, 70, .26);
+    transition: transform .18s ease, box-shadow .18s ease; }
+  .book-card:hover { transform: translateY(-3px);
+    box-shadow: 0 2px 4px rgba(20, 45, 70, .08), 0 16px 32px -10px rgba(20, 45, 70, .34); }
+  .book-card:active { transform: scale(.98); }
   /* cover frame: overflow-hidden so the hover zoom never escapes the corners */
-  .cover-wrap { position: relative; overflow: hidden; border-radius: 12px;
-    border: 1px solid rgba(34, 56, 78, .12);
-    box-shadow: var(--shadow-1);
-    transition: box-shadow .2s ease, transform .2s ease; }
-  .book-card:hover .cover-wrap { box-shadow: var(--shadow-2); transform: translateY(-2px); }
-  .book-card:active .cover-wrap { transform: scale(.975); }
+  .cover-wrap { position: relative; overflow: hidden; }
   .book-card img, .cover-ph { width: 100%; aspect-ratio: 2/3; object-fit: cover;
-    border-radius: 10px; display: block; }
+    display: block; }
   .book-card img { background: var(--accent-soft); transition: transform .3s ease; }
   .book-card:hover img { transform: scale(1.05); }
   .cover-ph { background: var(--accent-soft); color: #8ba5bf; display: flex; align-items: center;
-    justify-content: center; font-size: 2rem; border: 1.5px dashed rgba(31, 111, 208, .28); }
+    justify-content: center; font-size: 2rem; border: 1.5px dashed rgba(31, 111, 208, .28);
+    border-radius: 10px; }
   .cover-ph .ic { width: 44%; height: 44%; }
 
   /* T25/T30 · generated covers — a book without a photo gets a designed
@@ -249,7 +254,8 @@
     background:
       repeating-linear-gradient(0deg, rgba(255, 255, 255, .03) 0 1px, transparent 1px 3px),
       repeating-linear-gradient(90deg, rgba(0, 0, 0, .055) 0 1px, transparent 1px 3px),
-      linear-gradient(165deg, hsl(var(--gh, 210), 45%, 43%), hsl(var(--gh, 210), 48%, 29%)); }
+      radial-gradient(120% 85% at 50% 12%, hsla(var(--gh, 210), 62%, 58%, .30), transparent 62%),
+      linear-gradient(165deg, hsl(var(--gh, 210), 52%, 40%), hsl(var(--gh, 210), 56%, 26%)); }
   .gen-cover::before { content: ''; position: absolute; inset: 0;
     background: linear-gradient(90deg, rgba(0, 0, 0, .26), rgba(0, 0, 0, 0) 12%),
       linear-gradient(0deg, rgba(255, 255, 255, .07), transparent 30%); }
@@ -266,6 +272,8 @@
     text-transform: uppercase; opacity: .92; max-width: 100%;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .gen-cover.mini { padding: 6%; gap: 0; container-type: inline-size; }
+  /* T32 · inside a post card the cover is full-bleed — no inner corners */
+  .book-card .gen-cover { border-radius: 0; }
   /* T31 · thumb titles scale WITH the cover (container query units), capped at a
      readable .72rem — so CSS covers and SVG covers share one title scale in the
      collage instead of 12px-vs-6px mismatched families. */
@@ -284,11 +292,13 @@
     background: var(--accent-soft); border: 1px solid rgba(31, 111, 208, .3);
     border-radius: 999px; padding: 3px 11px; }
 
-  .book-card .cap { margin-top: 9px; min-width: 0; }
+  /* T32 · caption lives in the card footer — readable ink + meta on white */
+  .book-card .cap { padding: 10px 12px 12px; min-width: 0; }
   .book-card .cap b { display: block; font-family: var(--serif); font-weight: 600;
-    font-size: 1rem; line-height: 1.25; color: var(--ink);
+    font-size: 1.02rem; line-height: 1.25; color: var(--ink);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .book-card .cap span { color: var(--muted); display: block; font-size: .8rem;
+  .book-card .cap span { color: var(--muted); display: block; font-size: .84rem;
+    margin-top: 2px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   /* ---------------------------------------------------------------- group tiles (masonry) */
@@ -423,9 +433,14 @@
   .cover-actions { flex: 1; min-width: 0; display: flex; flex-direction: column;
     gap: 8px; justify-content: center; }
   .cover-actions button { width: 100%; }
+  /* T34 · camera OR gallery — two equal source buttons side by side */
+  .cover-pick { display: flex; gap: 8px; width: 100%; }
+  .cover-pick .secondary { flex: 1; display: inline-flex; align-items: center;
+    justify-content: center; gap: 7px; padding: 10px 8px; font-size: .92rem;
+    white-space: nowrap; }
   .cover-hint { margin: 0; font-size: .78rem; color: var(--muted); line-height: 1.35; }
 
-  .field { display: block; margin-bottom: 12px; font-size: .82rem; color: var(--muted); }
+  .field { display: block; margin-bottom: 12px; font-size: .86rem; color: var(--muted); }
   .field input { display: block; width: 100%; margin-top: 4px; padding: 11px 12px;
     border: 1px solid var(--line); border-radius: 12px; font: inherit; font-size: 1rem;
     color: var(--ink); background: #fff;
@@ -434,7 +449,6 @@
     box-shadow: 0 0 0 3px rgba(31, 111, 208, .18); }
   .field-hint { display: block; margin-top: 5px; font-size: .74rem; color: var(--muted);
     line-height: 1.35; }
-  .req { color: var(--danger); }
   .field-row { display: flex; gap: 10px; }
   .field-row .field { flex: 1; min-width: 0; }
   .field-row .field input { padding: 11px 8px; }
@@ -515,9 +529,13 @@
           </div>
           <div class="cover-actions">
             <input type="file" id="cover-input" accept="image/*" capture="environment" hidden>
-            <button type="button" class="secondary" id="btn-cover"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9a2 2 0 0 1 2-2h1.9l1.5-2.3h7.2L17.1 7H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.8" r="3.3"/></svg><span id="btn-cover-label">Add cover photo</span></button>
+            <input type="file" id="gallery-input" accept="image/*" hidden>
+            <div class="cover-pick">
+              <button type="button" class="secondary" id="btn-camera"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9a2 2 0 0 1 2-2h1.9l1.5-2.3h7.2L17.1 7H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.8" r="3.3"/></svg><span data-i18n="cameraBtn">Camera</span></button>
+              <button type="button" class="secondary" id="btn-gallery"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m5 19 5.5-5.5 3 3L17 13l4 4"/></svg><span data-i18n="galleryBtn">Gallery</span></button>
+            </div>
             <button type="button" class="secondary" id="btn-autodetect" disabled><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.8 4.9L19 9.7l-5.2 1.8L12 16.6l-1.8-5.1L5 9.7l5.2-1.8z"/><path d="m18.6 15.2.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9z"/></svg><span data-i18n="autoDetect">Auto-detect</span></button>
-            <p class="cover-hint" id="cover-hint" data-i18n="coverHint">Photo is optional — tap the cover (or the button) to add or change it.</p>
+            <p class="cover-hint" id="cover-hint" data-i18n="coverHint">Photo is optional — from the camera or your gallery.</p>
           </div>
         </div>
         <div class="auto-box" id="autodetect-box" hidden>
@@ -525,8 +543,8 @@
           <p class="auto-msg" id="autodetect-msg"></p>
           <div class="candidates" id="autodetect-candidates"></div>
         </div>
-        <label class="field"><span data-i18n="titleLabel">Title</span> <span class="req">*</span>
-          <input type="text" id="f-title" required autocomplete="off">
+        <label class="field"><span data-i18n="titleLabel">Title</span>
+          <input type="text" id="f-title" autocomplete="off">
         </label>
         <label class="field"><span data-i18n="authorLabel">Author</span>
           <input type="text" id="f-author" autocomplete="off">
@@ -669,9 +687,12 @@ function bookPh(cls) {
   return d;
 }
 
-// T25 · generated covers — a book without a photo gets a designed cover
+// T31/T33 · generated covers — a book without a photo gets a designed cover
 // (deterministic hue from its title) instead of a dashed empty slot.
-const GEN_HUES = [210, 190, 160, 25, 340, 265, 45, 200, 355, 285];
+// T33 · curated "library cloth" palette: deep navy / burgundy / forest / ochre /
+// plum / slate / rust / moss / indigo / mauve — rich tones that sit on the icy
+// field without melting into it (the old random hues read as accidental).
+const GEN_HUES = [218, 350, 152, 38, 278, 197, 14, 96, 245, 320];
 function genHue(seed) {
   const s = String(seed || '');
   let hsh = 0;
@@ -723,12 +744,12 @@ function emptyArt(kind) {
 // T30b · demo covers are data URLs persisted in localStorage; bump this when
 // the mockCover design changes — older generations regenerate at boot, so the
 // deepened cloth (white lettering that pops) always shows, even on old data.
-const COVER_GEN = 6;
-// T31 · clean cloth cover (same language as the CSS generated covers): cloth
-// gradient + linen + spine shading, and the title is the hero — the double-rule
-// frame, diamond ornament and title panel read as wireframe clutter at collage
-// size. Font 40/300 ≈ 13% of the cover, so it survives a 50px thumbnail and
-// matches the CSS mini covers' container-query title scale.
+const COVER_GEN = 7;
+// T31/T33 · clean cloth cover (same language as the CSS generated covers): the
+// curated palette + deepened saturated gradient + a soft top-light vignette give
+// the cloth depth; the title is the hero (frame/ornament/panel = wireframe
+// clutter at collage size). Font 40/300 ≈ 13% of the cover, survives a 50px
+// thumbnail and matches the CSS mini covers' container-query title scale.
 function mockCover(title, author, year, hue) {
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const words = String(title).split(/\s+/);
@@ -746,8 +767,11 @@ function mockCover(title, author, year, hue) {
     `<text x="150" y="${panelY + 38 + i * 48}" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="600" font-size="40" letter-spacing=".5" fill="#fff">${esc(ln)}</text>`).join('');
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450">'
     + '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">'
-    + `<stop offset="0" stop-color="hsl(${hue}, 44%, 42%)"/><stop offset="1" stop-color="hsl(${hue}, 48%, 28%)"/>`
+    + `<stop offset="0" stop-color="hsl(${hue}, 52%, 40%)"/><stop offset="1" stop-color="hsl(${hue}, 56%, 26%)"/>`
     + '</linearGradient>'
+    + '<radialGradient id="v" cx="50%" cy="12%" r="85%">'
+    + `<stop offset="0" stop-color="hsl(${hue}, 62%, 58%)" stop-opacity=".3"/><stop offset="1" stop-color="hsl(${hue}, 62%, 58%)" stop-opacity="0"/>`
+    + '</radialGradient>'
     + '<pattern id="lin" width="3" height="3" patternUnits="userSpaceOnUse">'
     + '<rect width="1" height="3" fill="rgba(255,255,255,.035)"/>'
     + '<rect width="3" height="1" fill="rgba(0,0,0,.05)"/>'
@@ -757,6 +781,7 @@ function mockCover(title, author, year, hue) {
     + '</linearGradient></defs>'
     + '<rect width="300" height="450" fill="url(#g)"/>'
     + '<rect width="300" height="450" fill="url(#lin)"/>'
+    + '<rect width="300" height="450" fill="url(#v)"/>'
     + '<rect width="13" height="450" fill="rgba(0,0,0,.26)"/>'
     + '<rect y="315" width="300" height="135" fill="url(#bw)"/>'
     + titleSvg
@@ -781,26 +806,26 @@ function demoBooks() {
     return b;
   };
   if (months[0]) {   // current month — 3 books read
-    list.push(mk('Ion', 'Liviu Rebreanu', 1931, 210, d(Y, months[0], 8), 'read', '821.135.1'));
-    list.push(mk('Baltagul', 'Mihail Sadoveanu', 1930, 190, d(Y, months[0], 19), 'read', '821.135.1'));
-    list.push(mk('Dune', 'Frank Herbert', 1965, 215, d(Y, months[0], 28), 'read', '821.111'));
+    list.push(mk('Ion', 'Liviu Rebreanu', 1931, 218, d(Y, months[0], 8), 'read', '821.135.1'));
+    list.push(mk('Baltagul', 'Mihail Sadoveanu', 1930, 152, d(Y, months[0], 19), 'read', '821.135.1'));
+    list.push(mk('Dune', 'Frank Herbert', 1965, 197, d(Y, months[0], 28), 'read', '821.111'));
   }
   if (months[1]) {
-    list.push(mk('Moara cu noroc', 'Ioan Slavici', 1881, 15, d(Y, months[1], 6), 'read', '821.135.1'));
-    list.push(mk('Ultima noapte de dragoste', 'Camil Petrescu', 1934, 260, d(Y, months[1], 17), 'read', '821.135.1'));
-    list.push(mk('The Hobbit', 'J.R.R. Tolkien', 1937, 160, d(Y, months[1], 25), 'read', '821.111'));
+    list.push(mk('Moara cu noroc', 'Ioan Slavici', 1881, 14, d(Y, months[1], 6), 'read', '821.135.1'));
+    list.push(mk('Ultima noapte de dragoste', 'Camil Petrescu', 1934, 278, d(Y, months[1], 17), 'read', '821.135.1'));
+    list.push(mk('The Hobbit', 'J.R.R. Tolkien', 1937, 38, d(Y, months[1], 25), 'read', '821.111'));
   }
   if (months[2]) {
-    list.push(mk('Pădurea spînzuraților', 'Liviu Rebreanu', 1953, 170, d(Y, months[2], 12), 'read', '821.135.1'));
-    list.push(mk('Enigma lui Oanzan', 'Gh. Ciulavu', null, 200, d(Y, months[2], 3), 'bought'));
+    list.push(mk('Pădurea spînzuraților', 'Liviu Rebreanu', 1953, 96, d(Y, months[2], 12), 'read', '821.135.1'));
+    list.push(mk('Enigma lui Oanzan', 'Gh. Ciulavu', null, 245, d(Y, months[2], 3), 'bought'));
   }
   if (months[3]) {
-    list.push(mk('Moromeții', 'Marin Preda', 1955, 0, d(Y, months[3], 14), 'read', '821.135.1'));
-    list.push(mk('Amintiri din copilărie', 'Ion Creangă', 1894, 210, d(Y, months[3], 20), 'bought', '821.135.1'));
+    list.push(mk('Moromeții', 'Marin Preda', 1955, 350, d(Y, months[3], 14), 'read', '821.135.1'));
+    list.push(mk('Amintiri din copilărie', 'Ion Creangă', 1894, 320, d(Y, months[3], 20), 'bought', '821.135.1'));
   }
-  list.push(mk('Maitreyi', 'Mircea Eliade', 1933, 190, d(Y - 1, 6, 10), 'read', '821.135.1'));
-  list.push(mk('Frankenstein', 'Mary Shelley', 1818, 260, d(Y - 1, 3, 2), 'bought', '821.111'));
-  list.push(mk('Dracula', 'Bram Stoker', 1897, 0, d(Y - 2, 11, 5), 'bought', '821.111'));
+  list.push(mk('Maitreyi', 'Mircea Eliade', 1933, 197, d(Y - 1, 6, 10), 'read', '821.135.1'));
+  list.push(mk('Frankenstein', 'Mary Shelley', 1818, 278, d(Y - 1, 3, 2), 'bought', '821.111'));
+  list.push(mk('Dracula', 'Bram Stoker', 1897, 355, d(Y - 2, 11, 5), 'bought', '821.111'));
   // dateless book → groups into the month it was added (T16); no cover → dashed pocket
   list.push({ title: 'Carte de test fără date', author: 'Anonim', year: null, demo: true });
   return list;
@@ -882,7 +907,11 @@ function addBook(data) {
     czu: String(data.czu || '').trim() || null,   // T26 — Universal Decimal Classification
     createdAt: new Date().toISOString(),
   };
-  if (data.demo) book.demo = true;   // demo data (T20) — clearDemo removes exactly these
+  if (data.demo) {   // demo data (T20) — clearDemo removes exactly these
+    book.demo = true;
+    book.hue = data.hue ?? null;           // T33 — keep the curated demo hue
+    book.coverGen = data.coverGen ?? null; // T30b — generation stamp (no regen churn)
+  }
   books.push(book);
   persistBooks();
   return { ...book };
@@ -1158,6 +1187,10 @@ function extractTitleAuthor(regions, W, H) {
 
   const byArea = uniq.slice().sort((a, b) => b.area - a.area);
 
+  // T36 · a "rival" block = not name-shaped and carries real tokens — so
+  // stopword-only lines ("Illustrated", "New") never count as title rivals.
+  const rival = (i) => !isNameLike(i) && tokenize(i.text).length > 0;
+
   // Author-first demotion: when the topmost block is a name-like line and the
   // blocks below form a stacked group (2+ lines) or a bigger block, the top
   // line is an author header, not the title (common on classic-edition covers:
@@ -1169,10 +1202,25 @@ function extractTitleAuthor(regions, W, H) {
     const top = byY[0];
     const below = byY.slice(1).filter(i => i.y1 > top.y2 - H * 0.05);
     const biggerBelow = below.length > 0 && Math.max(...below.map(i => i.area)) > top.area;
-    if (below.length >= 2 || biggerBelow) {
+    // T36 · demote only when a REAL title block sits below — a centered
+    // name-title with the author + a stray line below it ("The Hobbit" /
+    // "J.R.R. Tolkien" / "Illustrated") must keep its title slot.
+    const rivalBelow = below.some(rival);
+    if (rivalBelow || (biggerBelow && below.some(i => !isNameLike(i)))) {
       demotedAuthor = top.text;
       titlePool = uniq.filter(i => i !== top);
     }
+  }
+
+  // T36 · a name-shaped block (2–4 capitalized words) sitting on top yields
+  // the title slot to a real rival block: on classic covers the author's name
+  // is often the widest text ("Ion" vs "Liviu Rebreanu"), and a name in the
+  // title slot sends the API search after books ABOUT the author, not the
+  // novel. Name-titles ("The Hobbit") have no rival and keep their slot.
+  const topItem = titlePool.slice().sort((a, b) => b.area - a.area)[0];
+  if (topItem && isNameLike(topItem) && titlePool.some(rival)) {
+    const narrowed = titlePool.filter(rival);
+    if (narrowed.length) titlePool = narrowed;
   }
 
   // Title = largest text block, anywhere on the cover (bottom-banner titles
@@ -1271,6 +1319,7 @@ function buildQueries(title, author) {
   if (author) push(`${title} ${author}`);
   push(title);
   push(stripDiacritics(title.toLowerCase()).split(' ').filter(Boolean).slice(0, 5).join(' '));
+  if (author) push(author);   // T36 · last resort: the author's shelf, scored against the OCR title
   return qs;
 }
 
@@ -1388,7 +1437,7 @@ function bookCard(b) {
   const wrap = h('div', 'cover-wrap');   // overflow-hidden frame for the hover zoom
   if (b.cover) {
     const img = document.createElement('img');
-    img.src = b.cover; img.alt = b.title || ''; img.loading = 'lazy';
+    img.src = b.cover; img.alt = b.title || t('untitled'); img.loading = 'lazy';
     img.onerror = () => img.replaceWith(generatedCover(b, 'grid'));
     wrap.appendChild(img);
   } else {
@@ -1653,7 +1702,8 @@ const STRINGS = {
     search: 'Search', searchPh: 'Search title, author, year…', searchBooksAria: 'Search books',
     clearSearchAria: 'Clear search', close: 'Close',
     addCover: 'Add cover photo', changePhoto: 'Change photo', autoDetect: 'Auto-detect',
-    coverHint: 'Photo is optional — tap the cover (or the button) to add or change it.',
+    cameraBtn: 'Camera', galleryBtn: 'Gallery',
+    coverHint: 'Photo is optional — from the camera or your gallery.',
     coverSlotAria: 'Add or change cover photo', coverPreviewAlt: 'Cover preview',
     titleLabel: 'Title', authorLabel: 'Author', yearLabel: 'Year', purchasedLabel: 'Purchased',
     readLabel: 'Read', yearPh: 'e.g. 1965',
@@ -1705,7 +1755,8 @@ const STRINGS = {
     search: 'Caută', searchPh: 'Caută titlu, autor, an…', searchBooksAria: 'Caută cărți',
     clearSearchAria: 'Șterge căutarea', close: 'Închide',
     addCover: 'Adaugă poză copertă', changePhoto: 'Schimbă poza', autoDetect: 'Detectează automat',
-    coverHint: 'Poză opțională — apasă pe copertă (sau buton) ca s-o adaugi sau s-o schimbi.',
+    cameraBtn: 'Cameră', galleryBtn: 'Galerie',
+    coverHint: 'Poză opțională — din cameră sau din galerie.',
     coverSlotAria: 'Adaugă sau schimbă poza copertei', coverPreviewAlt: 'Previzualizare copertă',
     titleLabel: 'Titlu', authorLabel: 'Autor', yearLabel: 'An', purchasedLabel: 'Cumpărată',
     readLabel: 'Citită', yearPh: 'ex. 1965',
@@ -1944,7 +1995,7 @@ function renderBookDetail(view, id) {
   const card = h('div', 'card detail');
   if (b.cover) {
     const img = document.createElement('img');
-    img.src = b.cover; img.alt = b.title || '';
+    img.src = b.cover; img.alt = b.title || t('untitled');
     img.onerror = () => img.replaceWith(generatedCover(b, 'grid'));
     card.appendChild(img);
   } else {
@@ -2011,7 +2062,6 @@ function setCoverPreview(url) {
     img.hidden = true; img.removeAttribute('src');
     $('cover-ph').hidden = false;
   }
-  $('btn-cover-label').textContent = url ? t('changePhoto') : t('addCover');
   $('btn-autodetect').disabled = !url;
 }
 
@@ -2094,7 +2144,8 @@ $('btn-cancel').addEventListener('click', closeBookModal);
 $('modal-book').addEventListener('click', (e) => { if (e.target === $('modal-book')) closeBookModal(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('modal-book').hidden) closeBookModal(); });
 
-$('btn-cover').addEventListener('click', () => $('cover-input').click());
+$('btn-camera').addEventListener('click', () => $('cover-input').click());
+$('btn-gallery').addEventListener('click', () => $('gallery-input').click());
 
 // Tapping the cover image itself opens the picker too (add + edit modes).
 const coverSlot = $('cover-preview-slot');
@@ -2116,16 +2167,17 @@ async function pickCoverFile(file) {
   }
 }
 
-$('cover-input').addEventListener('change', (e) => {
+function coverChosen(e) {
   const file = e.target.files[0];
   e.target.value = '';                       // allow re-picking the same file
   pickCoverFile(file);
-});
+}
+$('cover-input').addEventListener('change', coverChosen);
+$('gallery-input').addEventListener('change', coverChosen);
 
 $('book-form').addEventListener('submit', (e) => {
   e.preventDefault();
-  const title = $('f-title').value.trim();
-  if (!title) { $('f-title').focus(); return; }   // title is the only required field
+  const title = $('f-title').value.trim();   // T35 · everything is optional — a book can be just a photo
   let year = $('f-year').value ? Number($('f-year').value) : null;
   if (year != null && (!Number.isFinite(year) || year < 0 || year > 2100)) year = null;
   const data = {
@@ -2210,11 +2262,21 @@ async function runAutoDetect() {
     const raw = await load_image(coverFile || coverDraft);
     const canvas = drawResized(raw);
     let regions = await runOcr(canvas);
-    if (textMass(regions) < 8) {
+    let extracted = extractTitleAuthor(regions, canvas.width, canvas.height);
+    // T36 · look harder when the first pass is thin: almost no readable text,
+    // or no author found — decorative/gold lettering often vanishes at normal
+    // contrast, and a missed author is the usual reason a search comes up
+    // empty. The grayscale boost pass can reveal both.
+    if (textMass(regions) < 8 || (!extracted.author && textMass(regions) < 40)) {
       setAutoMsg(t('ocrRetry'));
-      regions = await runOcr(enhanceCanvas(raw));
+      const regions2 = await runOcr(enhanceCanvas(raw));
+      const extracted2 = extractTitleAuthor(regions2, canvas.width, canvas.height);
+      if (extracted2.author || textMass(regions2) > textMass(regions)) {
+        regions = regions2;
+        extracted = extracted2;
+      }
     }
-    const { title, author } = extractTitleAuthor(regions, canvas.width, canvas.height);
+    const { title, author } = extracted;
     if (!title) { setAutoMsg(t('ocrNoText')); return; }
     setAutoMsg(t('ocrSearching'));
     const { books: found } = await findBooks(title, author);
@@ -2252,8 +2314,15 @@ async function debugDetect(source) {
   const canvas = drawResized(raw);
   let regions = await runOcr(canvas);
   let boosted = false;
-  if (textMass(regions) < 8) { regions = await runOcr(enhanceCanvas(raw)); boosted = true; }
-  const { title, author } = extractTitleAuthor(regions, canvas.width, canvas.height);
+  let extracted = extractTitleAuthor(regions, canvas.width, canvas.height);
+  if (textMass(regions) < 8 || (!extracted.author && textMass(regions) < 40)) {
+    const regions2 = await runOcr(enhanceCanvas(raw));
+    const extracted2 = extractTitleAuthor(regions2, canvas.width, canvas.height);
+    if (extracted2.author || textMass(regions2) > textMass(regions)) {
+      regions = regions2; extracted = extracted2; boosted = true;
+    }
+  }
+  const { title, author } = extracted;
   const rawRegions = await runOcr(canvas, '<OCR>');
   const search = title ? await findBooks(title, author) : { books: [], provider: null };
   const resolved = search.books.length ? resolveCandidates(search.books, title, author) : { kind: 'none', scored: [] };
