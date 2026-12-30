@@ -40,33 +40,33 @@ button inside the add-book modal.
   - Mobile-friendly: near-fullscreen modal on small screens, large inputs.
   - Acceptance: a manually added book appears in the library; fields are editable afterwards.
 
-- [ ] **T4 — Optional auto-detect from cover (OCR)**
+- [x] **T4 — Optional auto-detect from cover (OCR)** (2026-12-30)
   - "Auto-detect" button inside the add-book modal; **lazy** model load on first use with progress shown in the modal (no boot-time chip).
   - Reuse the v1 pipeline: `handleFile` → `drawResized` → `runOcr` → `extractTitleAuthor` → `findBooks` → `resolveCandidates`; pre-fill title/author/year (+ API cover on a confident match); every field stays editable.
   - Ambiguous → candidate picker inside the modal; failure → fields stay manual, save is never blocked.
   - Acceptance: The Hobbit cover pre-fills the fields; the model is never loaded unless the button is pressed.
 
-- [ ] **T5 — Library gallery + book detail**
+- [x] **T5 — Library gallery + book detail** (2026-12-30)
   - Cover grid: 2 columns on phones / 3–4 on desktop, 2:3 aspect-ratio cards, lazy loading, title caption.
   - Book detail view: large cover + all metadata + edit/delete.
   - Empty state with a CTA to add the first book.
   - Acceptance: gallery renders from localStorage; detail/edit/delete work end to end.
 
-- [ ] **T6 — Grouping by year/month + drill-down**
+- [x] **T6 — Grouping by year/month + drill-down** (2026-12-30)
   - Grouping rule (deterministic): a book belongs to the month of its `readOn` date, else the month of `purchasedOn`, else **Unsorted**.
   - Top level: tiles for each month **of the current year** + one collapsed tile per older year + Unsorted tile (if any). Each tile = collage of up to ~9 cover thumbnails + label + count badge (reference style).
   - Drill-down: year tile → that year's month tiles (same collage style) → month tile → all book covers in that month. Breadcrumb + back navigation.
   - Acceptance: seed data spread over 2 years renders the correct tiles; navigation round-trips without losing state.
 
-- [ ] **T7 — Year stats tile (accent panel)**
+- [x] **T7 — Year stats tile (accent panel)** (2026-12-30)
   - One contrasting tile (like the orange panel in the reference): books read this year, books added this year.
   - Acceptance: counts match `listBooks()`.
 
-- [ ] **T8 — OCR reliability: Romanian covers**
+- [x] **T8 — OCR reliability: Romanian covers** (2026-12-30)
   - The user's photographed Romanian covers were not identified. Diagnose (OCR text vs API search vs scoring), then tune the knobs: `extractTitleAuthor` thresholds, `scoreBook` cutoffs, Romanian stopwords/diacritics.
   - Acceptance: ≥ 2 of the user's real Romanian covers produce a plausible title/author.
 
-- [ ] **T9 — Final QA & polish**
+- [x] **T9 — Final QA & polish** (2026-12-30)
   - Full mobile pass at 360px: transitions, safe-area insets, image loading shimmer, error toasts, keyboard handling in modals.
   - Update `AGENTS.md` (layout, debug handles) and mark all tasks done; final `node --check` + server smoke test.
   - Acceptance: user's live test passes; no console errors; every task above is `[x]`.

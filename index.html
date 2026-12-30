@@ -61,11 +61,52 @@
   .book-card .cap span { color: var(--muted); display: block; white-space: nowrap;
     overflow: hidden; text-overflow: ellipsis; }
 
+  /* ---------------------------------------------------------------- group tiles (masonry) */
+  .groups { columns: 2; column-gap: 12px; }
+  @media (min-width: 700px) { .groups { columns: 3; } }
+  @media (min-width: 1000px) { .groups { columns: 4; } }
+  .group-tile { position: relative; display: block; width: 100%; break-inside: avoid;
+    margin-bottom: 12px; border: 1px solid var(--line); background: var(--card);
+    border-radius: 14px; padding: 8px; text-align: left; cursor: pointer;
+    box-shadow: 0 1px 3px rgba(43, 38, 32, .08);
+    transition: transform .12s ease, box-shadow .12s ease; }
+  .group-tile:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(43, 38, 32, .14); }
+  .collage { display: grid; gap: 4px; }
+  .collage img, .collage .mini-ph { width: 100%; aspect-ratio: 2/3; object-fit: cover;
+    border-radius: 5px; }
+  .collage img { background: var(--accent-soft); display: block; }
+  .mini-ph { background: var(--accent-soft); display: flex; align-items: center;
+    justify-content: center; font-size: 1.1rem; }
+  .collage.single .mini-ph { font-size: 2.8rem; }
+  .group-label { position: absolute; left: 12px; bottom: 12px;
+    background: rgba(43, 38, 32, .87); color: #ffd75e; border-radius: 8px;
+    padding: 3px 10px; font-size: .8rem; font-weight: 600; letter-spacing: .3px;
+    max-width: calc(100% - 60px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .group-badge { position: absolute; top: 12px; right: 12px; background: #fff;
+    color: #2b2620; border-radius: 999px; padding: 2px 9px; font-size: .72rem;
+    font-weight: 700; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); }
+
+  /* ---------------------------------------------------------------- year stats tile */
+  .stat-tile { background: linear-gradient(135deg, #d97b2f, #b85c22); border: none;
+    color: #fff; cursor: default; padding: 14px; }
+  .stat-tile:hover { transform: none; box-shadow: 0 1px 3px rgba(43, 38, 32, .08); }
+  .stat-title { font-size: 1rem; font-weight: 700; margin-bottom: 10px; color: #fff; }
+  .stat-rows { display: grid; gap: 8px; }
+  .stat-row { display: flex; align-items: center; gap: 8px; }
+  .stat-row b { font-size: 1.3rem; }
+  .stat-icon { font-size: 1.1rem; }
+  .stat-label { font-size: .8rem; opacity: .92; }
+
   /* ---------------------------------------------------------------- detail card */
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
   .detail { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
   .detail img, .detail .cover-ph { width: 180px; flex: none; }
-  @media (max-width: 480px) { .detail img, .detail .cover-ph { width: 130px; } }
+  @media (max-width: 480px) {
+    /* narrow screens: stack cover above the metadata, centered */
+    .detail { flex-direction: column; align-items: center; }
+    .detail img, .detail .cover-ph { width: 160px; }
+    .detail .meta { width: 100%; min-width: 0; }
+  }
   .detail .meta { flex: 1; min-width: 200px; }
   .detail .meta h2 { margin: 0 0 4px; font-size: 1.3rem; }
   .detail .meta .muted { color: var(--muted); margin: 0 0 8px; }
@@ -82,8 +123,8 @@
   @media (min-width: 640px) { .modal { border-radius: 18px; } }
   .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
   .modal-head h2 { margin: 0; font-size: 1.1rem; }
-  .modal-head button { border: none; background: none; font-size: 1.15rem;
-    color: var(--muted); padding: 6px 10px; }
+  .modal-head button { border: none; background: none; font-size: 1.3rem;
+    color: var(--muted); padding: 10px 14px; margin: -10px -14px -10px 0; }
 
   /* ---------------------------------------------------------------- add/edit form */
   .cover-row { display: flex; gap: 14px; margin-bottom: 14px; }
@@ -105,6 +146,11 @@
   .field-row { display: flex; gap: 10px; }
   .field-row .field { flex: 1; min-width: 0; }
   .field-row .field input { padding: 11px 8px; }
+  @media (max-width: 420px) {
+    /* three-across date inputs get cramped — Year takes a full row */
+    .field-row { flex-wrap: wrap; }
+    .field-row .field:first-child { flex: 1 1 100%; }
+  }
 
   .modal-actions { display: flex; gap: 10px; margin-top: 16px; align-items: center; }
   .modal-actions .spacer { flex: 1; }
@@ -436,14 +482,22 @@ function enhanceCanvas(raw) {
 }
 
 // ---------------------------------------------------------------- OCR
-async function runOcr(canvas) {
+async function runOcr(canvas, task) {
+  task = task || OCR_TASK;
   const image = await load_image(canvas);   // RawImage.read is async
-  const prompts = processor.construct_prompts(OCR_TASK);
+  const prompts = processor.construct_prompts(task);
   const inputs = await processor(image, prompts);
   const generated = await model.generate({ ...inputs, max_new_tokens: 512 });
   const text = processor.batch_decode(generated, { skip_special_tokens: false })[0];
-  const out = processor.post_process_generation(text, OCR_TASK, [image.width, image.height]);
-  const { labels, quad_boxes } = out[OCR_TASK];
+  const out = processor.post_process_generation(text, task, [image.width, image.height]);
+  const res = out[task];
+  if (typeof res === 'string') {
+    // <OCR> returns plain text — one region per line, no boxes
+    return res.split('\n').map(t => t.replace(/\s+/g, ' ').trim())
+      .filter(t => t.length >= 2)
+      .map(t => ({ text: t, box: null }));
+  }
+  const { labels, quad_boxes } = res;
   return labels
     .map((label, i) => ({ text: String(label).replace(/\s+/g, ' ').trim(), box: quad_boxes[i] }))
     .filter(r => r.text.length >= 2);
@@ -540,35 +594,63 @@ function extractTitleAuthor(regions, W, H) {
       words.every(w => /^[A-Z\u0102\u00C2\u00CE\u0218\u021A]/.test(w));
   };
 
-  // Title = largest text block in the upper 80% of the cover
   const byArea = uniq.slice().sort((a, b) => b.area - a.area);
-  const pool = uniq.filter(i => i.cy < H * 0.8).sort((a, b) => b.area - a.area);
+
+  // Author-first demotion: when the topmost block is a name-like line and the
+  // blocks below form a stacked group (2+ lines) or a bigger block, the top
+  // line is an author header, not the title (common on classic-edition covers:
+  // author on top, title in a bottom banner).
+  let demotedAuthor = '';
+  let titlePool = uniq;
+  const byY = uniq.slice().sort((a, b) => a.y1 - b.y1);
+  if (byY.length >= 3 && isNameLike(byY[0])) {
+    const top = byY[0];
+    const below = byY.slice(1).filter(i => i.y1 > top.y2 - H * 0.05);
+    const biggerBelow = below.length > 0 && Math.max(...below.map(i => i.area)) > top.area;
+    if (below.length >= 2 || biggerBelow) {
+      demotedAuthor = top.text;
+      titlePool = uniq.filter(i => i !== top);
+    }
+  }
+
+  // Title = largest text block, anywhere on the cover (bottom-banner titles
+  // count too); the demoted author header is excluded.
+  const pool = titlePool.slice().sort((a, b) => b.area - a.area);
   const titleItem = pool[0] || byArea[0];
 
-  // Merge multi-line titles: stacked, width-similar, centered, big blocks that
-  // are not name-like (subtitles/names stay out of the title).
+  // Merge multi-line titles: stacked (above OR below), width-similar, centered,
+  // big blocks. Name-like blocks (all-caps lines) join only when tightly chained
+  // against the anchor (gap <= 0.07H) — that's a multi-line title banner (e.g.
+  // classic-edition covers), not a separate author line.
   const lines = [titleItem];
   for (const it of pool) {
     if (it === titleItem) continue;
-    const stacked = it.y1 >= titleItem.y2 - H * 0.03 && it.y1 <= titleItem.y2 + H * 0.18;
+    const below = it.y1 >= titleItem.y2 - H * 0.03 && it.y1 <= titleItem.y2 + H * 0.18;
+    const above = it.y2 <= titleItem.y1 + H * 0.03 && it.y2 >= titleItem.y1 - H * 0.18;
+    if (!below && !above) continue;
     const similarWidth = it.w > titleItem.w * 0.55;
     const bigEnough = it.area > maxArea * 0.3;
     const centered = Math.abs(it.cx - titleItem.cx) < W * 0.35;
-    if (stacked && similarWidth && bigEnough && centered && !isNameLike(it)) lines.push(it);
+    const gap = below ? it.y1 - titleItem.y2 : titleItem.y1 - it.y2;
+    const tight = gap <= H * 0.07;
+    if (similarWidth && bigEnough && centered && (!isNameLike(it) || tight)) lines.push(it);
   }
   lines.sort((a, b) => a.y1 - b.y1);
   const title = lines.map(l => l.text).join(' ').trim();
   const titleBottom = Math.max(...lines.map(l => l.y2));
   const inTitle = new Set(lines);
 
-  // Author, pass 1: "de / din / by <Name>" pattern
-  const pat = /\b(?:de|din|by)\s+([A-Z\u0102\u00C2\u00CE\u0218\u021A][\w\u00C0-\u024F'’.-]*(?:\s+[A-Z\u0102\u00C2\u00CE\u0218\u021A][\w\u00C0-\u024F'’.-]*){0,3})/i;
+  // Author, pass 1: "de / din / by <Name>" pattern — the name must be 2-4
+  // words, so title fragments like "DE DRAGOSTE," don't fake an author.
+  const pat = /\b(?:de|din|by)\s+([A-Z\u0102\u00C2\u00CE\u0218\u021A][\w\u00C0-\u024F'’.-]*(?:\s+[A-Z\u0102\u00C2\u00CE\u0218\u021A][\w\u00C0-\u024F'’.-]*){1,3})/i;
   let author = '';
   for (const it of uniq) {
     const m = it.text.match(pat);
     if (m) { author = m[1]; break; }
   }
-  // Author, pass 2: name-like block that is not part of the title; prefer ones
+  // Author, pass 2: the demoted top header (see above).
+  if (!author && demotedAuthor) author = demotedAuthor;
+  // Author, pass 3: name-like block that is not part of the title; prefer ones
   // below the title, largest area wins (publisher lines are usually smaller).
   if (!author) {
     const cands = uniq.filter(i => !inTitle.has(i) && isNameLike(i));
@@ -677,7 +759,9 @@ function resolveCandidates(books, title, author) {
   const seen = new Set();
   const unique = [];
   for (const b of books) {
-    const k = tokenize(b.title).join(' ') + '||' + tokenize(b.author || '').join(' ');
+    // Author tokens are sorted so "Mihail Sadoveanu" and "Sadoveanu, Mihail"
+    // collapse into one edition entry (otherwise the same book looks ambiguous).
+    const k = tokenize(b.title).join(' ') + '||' + tokenize(b.author || '').sort().join(' ');
     if (seen.has(k)) continue;
     seen.add(k);
     unique.push(b);
@@ -766,21 +850,97 @@ function renderEmptyLibrary(view) {
   view.appendChild(box);
 }
 
+function monthBooks(year, month) {
+  return books.filter(b => { const k = groupKeyOf(b); return k && k.year === String(year) && k.month === month; });
+}
+function yearBooks(year) {
+  return books.filter(b => { const k = groupKeyOf(b); return k && k.year === String(year); });
+}
+
+// A group tile: collage of up to 9 cover thumbnails + label banner + count badge.
+function groupTile({ label, hash, books: list }) {
+  const tile = h('button', 'group-tile');
+  tile.type = 'button';
+  // 1 book: single column so the cover fills the tile; 2-4: two columns; many: three.
+  const cols = list.length === 1 ? 1 : list.length <= 4 ? 2 : 3;
+  const coll = h('div', 'collage' + (cols === 1 ? ' single' : ''));
+  coll.style.gridTemplateColumns = 'repeat(' + cols + ', 1fr)';
+  for (const b of list.slice(0, 9)) {
+    if (b.cover) {
+      const img = document.createElement('img');
+      img.src = b.cover; img.alt = ''; img.loading = 'eager';   // few images, top of page
+      img.onerror = () => img.replaceWith(h('div', 'mini-ph', '📕'));
+      coll.appendChild(img);
+    } else {
+      coll.appendChild(h('div', 'mini-ph', '📕'));
+    }
+  }
+  tile.appendChild(coll);
+  tile.appendChild(h('div', 'group-label', label));
+  tile.appendChild(h('div', 'group-badge', '#' + list.length));
+  tile.onclick = () => navigate(hash);
+  tile.setAttribute('aria-label', label + ' — ' + list.length + (list.length === 1 ? ' book' : ' books'));
+  return tile;
+}
+
+// Accent panel: the year at a glance (books read / books added this year).
+function statRow(icon, n, label) {
+  const row = h('div', 'stat-row');
+  row.appendChild(h('span', 'stat-icon', icon));
+  row.appendChild(h('b', null, String(n)));
+  row.appendChild(h('span', 'stat-label', label));
+  return row;
+}
+
+function statTile() {
+  const curYear = String(new Date().getFullYear());
+  const read = books.filter(b => b.readOn && String(b.readOn).startsWith(curYear)).length;
+  const added = books.filter(b => (b.createdAt || '').startsWith(curYear)).length;
+  const tile = h('div', 'group-tile stat-tile');
+  tile.appendChild(h('div', 'stat-title', '📖 ' + curYear));
+  const rows = h('div', 'stat-rows');
+  rows.appendChild(statRow('📚', read, read === 1 ? 'book read' : 'books read'));
+  rows.appendChild(statRow('➕', added, added === 1 ? 'book added' : 'books added'));
+  tile.appendChild(rows);
+  return tile;
+}
+
 function renderLibrary(view) {
   setCrumbs([]);
   if (!books.length) { renderEmptyLibrary(view); return; }
-  renderGrid(view, books.slice().sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || '')));
+  const curYear = String(new Date().getFullYear());
+  const wrap = h('div', 'groups');
+  // 1) months of the current year, chronological (non-empty only)
+  for (let m = 1; m <= 12; m++) {
+    const list = monthBooks(curYear, m);
+    if (list.length) wrap.appendChild(groupTile({ label: MONTHS[m - 1], hash: `#/year/${curYear}/${m}`, books: list }));
+  }
+  // 2) every other year that has books, newest first — one collapsed tile each
+  const otherYears = [...new Set(books.map(b => { const k = groupKeyOf(b); return k ? k.year : null; })
+    .filter(y => y && y !== curYear))].sort().reverse();
+  for (const y of otherYears) {
+    wrap.appendChild(groupTile({ label: y, hash: '#/year/' + y, books: yearBooks(y) }));
+  }
+  // 3) unsorted (no dates)
+  const uns = books.filter(b => !groupKeyOf(b));
+  if (uns.length) wrap.appendChild(groupTile({ label: 'Unsorted', hash: '#/unsorted', books: uns }));
+  wrap.appendChild(statTile());   // accent panel — year at a glance
+  view.appendChild(wrap);
 }
 
 function renderYear(view, year) {
-  const inYear = books.filter(b => { const k = groupKeyOf(b); return k && k.year === year; });
   setCrumbs([{ label: 'Bibleoteca', hash: '#/' }, { label: year }]);
-  if (!inYear.length) { view.appendChild(h('p', null, `No books dated ${year}.`)); return; }
-  renderGrid(view, inYear);
+  const wrap = h('div', 'groups');
+  for (let m = 1; m <= 12; m++) {
+    const list = monthBooks(year, m);
+    if (list.length) wrap.appendChild(groupTile({ label: MONTHS[m - 1], hash: `#/year/${year}/${m}`, books: list }));
+  }
+  if (!wrap.childElementCount) { view.appendChild(h('p', null, `No books dated ${year}.`)); return; }
+  view.appendChild(wrap);
 }
 
 function renderMonth(view, year, month) {
-  const inMonth = books.filter(b => { const k = groupKeyOf(b); return k && k.year === year && k.month === month; });
+  const inMonth = monthBooks(year, month);
   const mName = MONTHS[month - 1] || String(month);
   setCrumbs([{ label: 'Bibleoteca', hash: '#/' }, { label: year, hash: '#/year/' + year }, { label: mName }]);
   if (!inMonth.length) { view.appendChild(h('p', null, `No books in ${mName} ${year}.`)); return; }
@@ -1045,6 +1205,37 @@ async function runAutoDetect() {
 $('btn-autodetect').addEventListener('click', runAutoDetect);
 if (NO_MODEL) $('btn-autodetect').hidden = true;   // ?nomodel: hide the OCR feature
 
+// Diagnostic helper (DevTools / agent testing): runs the full pipeline on a
+// file/URL/dataURL and returns every intermediate — no form involved.
+async function debugDetect(source) {
+  await ensureModel();
+  const raw = await load_image(source);
+  const canvas = drawResized(raw);
+  let regions = await runOcr(canvas);
+  let boosted = false;
+  if (textMass(regions) < 8) { regions = await runOcr(enhanceCanvas(raw)); boosted = true; }
+  const { title, author } = extractTitleAuthor(regions, canvas.width, canvas.height);
+  const rawRegions = await runOcr(canvas, '<OCR>');
+  const search = title ? await findBooks(title, author) : { books: [], provider: null };
+  const resolved = search.books.length ? resolveCandidates(search.books, title, author) : { kind: 'none', scored: [] };
+  return {
+    labels: regions.map(r => r.text),
+    boxes: regions.map(r => {
+      if (!r.box) return null;
+      const xs = [r.box[0], r.box[2], r.box[4], r.box[6]];
+      const ys = [r.box[1], r.box[3], r.box[5], r.box[7]];
+      return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)].map(Math.round);
+    }),
+    size: [canvas.width, canvas.height],
+    rawLabels: rawRegions.map(r => r.text),
+    boosted,
+    title, author,
+    provider: search.provider,
+    kind: resolved.kind,
+    top: resolved.scored.slice(0, 3).map(b => ({ title: b.title, author: b.author, year: b.year, score: +b.score.toFixed(2) })),
+  };
+}
+
 // stop the browser from navigating when a file is dropped outside an input
 document.addEventListener('dragover', (e) => e.preventDefault());
 document.addEventListener('drop', (e) => e.preventDefault());
@@ -1059,7 +1250,7 @@ window.BIBLEOTECA = {
   get processor() { return processor; },
   get books() { return books; },
   listBooks, addBook, updateBook, deleteBook, persistBooks, compressCoverFile, groupKeyOf, MONTHS,
-  pickCoverFile, runAutoDetect,
+  pickCoverFile, runAutoDetect, debugDetect,
   runOcr, extractTitleAuthor, findBooks, resolveCandidates,
   drawResized, enhanceCanvas, ensureModel, startModelLoad,
   render, navigate, parseRoute, openBookModal, closeBookModal,
