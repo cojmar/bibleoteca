@@ -232,7 +232,7 @@ button inside the add-book modal.
 > User: (1) make transformers optional so the site never crashes when it's
 > missing; (2) fix the 404 itself. One task at a time, in this order.
 
-- [ ] **T28 — transformers.js optional; the app never crashes without it**
+- [x] **T28 — transformers.js optional; the app never crashes without it** (2026-12-30)
   - Static top-level `import … from '@huggingface/transformers'` → lazy
     `loadTransformers()` (dynamic import, cached, env config inside).
   - Cover compression becomes transformers-free (native `createImageBitmap`
@@ -244,7 +244,7 @@ button inside the add-book modal.
     renders, adds a book with a cover photo, and auto-detect reports
     "unavailable"; with the real path nothing regresses; `node --check` clean.
 
-- [ ] **T29 — fix the 404 on GitHub Pages**
+- [x] **T29 — fix the 404 on GitHub Pages** (2026-12-30)
   - Root cause: Pages runs Jekyll, which skips `node_modules/` — the files are
     in the repo but never published. Fix: add `.nojekyll`.
   - `env.backends.onnx.wasm.wasmPaths` is root-absolute (`/node_modules/...`)
