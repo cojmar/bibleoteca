@@ -130,12 +130,12 @@ button inside the add-book modal.
   - `color-scheme: light`; QA pass + screenshots.
   - Acceptance: screenshots read like the reference (cool field, warm focal point, handmade charm).
 
-- [ ] **T19 — One color theme (kill the orange)**
+- [x] **T19 — One color theme (kill the orange)** (2026-12-30)
   - Stats panel → navy gradient; logo spines, empty-state art and the accent vars
     → blue family. One cool theme, no warm clashes.
   - Acceptance: no orange left in the chrome; screenshots read as one theme.
 
-- [ ] **T20 — Demo button (`?demo`): mockup library**
+- [x] **T20 — Demo button (`?demo`): mockup library** (2026-12-30)
   - Floating "Load demo / Clear demo" button, only with `?demo` (temporary —
     removable later; enable/disable with the flag).
   - Seeds the current month + 3 more months of this year + past years, with
