@@ -38,6 +38,7 @@ Everything is local at runtime — no CDN: the library comes from `node_modules`
 ## Debug
 
 - `window.BIBLEOTECA` — live handle; grows with each task. v1 parts: `model`, `processor`, `photo`, `runOcr`, `extractTitleAuthor`, `findBooks`, `resolveCandidates`, `drawResized`, `enhanceCanvas`, `handleFile`, `analyze`, `manualSearch`. v2 adds book CRUD + storage helpers (T1), `debugDetect(source)` — runs the OCR pipeline on a cover URL and returns labels/boxes/title/author/provider/kind/top candidates (the T8 tuning harness) — and the T12–T14 search/sort/filter API: `clearSearch`, `matchesQuery`, `matchesFilters`, `applySort`, `currentSort`, `savePrefs`/`loadPrefs`, `filters` getter.
+- `?demo` — floating "Load demo / Clear demo" button (T20, temporary): seeds mockup books (current month + 3 months of this year + past years) with generated SVG covers; `BIBLEOTECA.loadDemo()` / `clearDemo()` work without the flag too.
 - The server request log shows every fetch — fastest way to spot a missing/mis-pathed file.
 - `node --inspect server.js` for the server; DevTools Sources for the front-end (http-served, no build step).
 
@@ -57,7 +58,7 @@ Everything is local at runtime — no CDN: the library comes from `node_modules`
 - Storage: localStorage key `bibleoteca.books.v1`; covers compressed (≤480px, JPEG ~0.75) before storing — localStorage quota is ~5 MB.
 - Grouping: `readOn` → `purchasedOn` → month of `createdAt` (no Unsorted — T16). Dates are `YYYY-MM-DD` strings from `input[type=date]`.
 - Search/sort/filters: search is the route `#/search/<q>` — per-keystroke `history.replaceState` (no history spam); `matchesQuery` does AND-token, diacritics-insensitive matching over title/author/year/dates. Book grids sort via `applySort` (default `added-asc` = insertion order); group tiles stay chronological. Sort + filter chips persist under a second versioned key `bibleoteca.prefs.v1` (also spelled with `String.fromCharCode` — literals get redacted by the tooling transport).
-- Icons & palette (T17/T18): every UI icon is a stroke SVG via `icon(name)` (ICONS dict, currentColor) or a hand-built SVG string (logo, empty-state art) — **no emoji in the UI**. Colors follow the paper-tracker reference: icy watercolor-blue field `--bg #aecbe6` + SVG-grain, banner blue `--banner #1f6fd0` (banner-tab group labels, links, focus), navy `--navy #22384e` (primary buttons, count pills), one warm orange accent `--accent #e08a1e` (stats panel). Group tiles are framed collage clusters with a slight `--tilt` rotation (handmade feel); missing covers are dashed "photo pockets".
+- Icons & palette (T17/T18/T19): every UI icon is a stroke SVG via `icon(name)` (ICONS dict, currentColor) or a hand-built SVG string (logo, empty-state art) — **no emoji in the UI**. Colors are one cool family (T19 — no warm clashes): icy watercolor-blue field `--bg #aecbe6` + SVG-grain, banner blue `--banner #1f6fd0` (banner-tab group labels, links, focus), navy `--navy #22384e` (primary buttons, count pills, stats-panel gradient), accent blue `--accent #2f7fd6`. Group tiles are framed collage clusters with a slight `--tilt` rotation (handmade feel); missing covers are dashed "photo pockets".
 
 ## Pitfalls
 
