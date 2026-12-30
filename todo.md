@@ -498,6 +498,43 @@ that reads as a **library**, not a flat colour. Fix the layer, not the theme.
   - It was a text pill on wide screens (icon-only ≤380px, T42). Now a 44px
     round filled accent everywhere; the aria-label keeps it named.
 
+### Feedback — Round 12 (2026-12-30)
+
+- [ ] **F6 — The Add button is round at every size, no extra space**
+  - It isn't round like the other buttons at all widths. Make it a perfect
+    circle everywhere and stop it from taking extra space when clicked.
+
+- [ ] **F7 — Clicking the logo goes home**
+  - Tap the wordmark/logo in the top bar → navigate to the library home.
+
+- [ ] **F8 — Statistics has an X button that returns where you were**
+  - The statistics view gets a close (X) button; it must bring you back to the
+    exact view you were looking at before entering statistics.
+
+- [ ] **F9 — Statistics are scoped to the current navigation**
+  - On a month → stats for that month only; on a year → that year only;
+    on home → all time.
+
+- [ ] **F10 — Statistics need real content + charts**
+  - Not enough info now: how many books bought, how many read, etc.
+  - Add charts; ideally a 3D pie chart.
+
+- [ ] **F11 — Add/edit becomes a full page, not a modal**
+  - Rework it completely: same pattern as the statistics view (full-screen
+    page with an X button), no modal anymore.
+
+- [ ] **F12 — 3D carousel: mouse-wheel spin + no helper text**
+  - The carousel must spin with the mouse wheel / scroll.
+  - Remove "Trage pentru a învârti raftul · atinge o copertă s-o deschizi" —
+    and no such helper texts anywhere else on the site.
+
+- [ ] **F13 — Remove the cover in add/edit**
+  - When adding or editing a book there's no way to remove the cover photo;
+    add one.
+
+- [ ] **F14 — Auto-detect should also detect the CZU**
+  - The auto-detect pipeline should propose the CZU (shelf mark) too.
+
 ## Appendix — v1 spec (archived, verbatim)
 
 ````markdown
