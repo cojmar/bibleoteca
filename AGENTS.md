@@ -2,7 +2,7 @@
 
 Personal book library: a front-end single-page app, 100% local, mobile-first. The user builds a collection of books (cover photo + title, author, year, purchased date, read date) and browses it as a photo gallery, grouped by month and year with drill-down (years → months → books). The v1 cover-identifier (Transformers.js + Florence-2 OCR, metadata from Open Library / Google Books) survives as an **optional "auto-detect from cover" button** inside the add-book modal. No backend logic, no API keys — `server.js` is a static file server only.
 
-**Status: v2 complete** — all 9 tasks (T1–T9) done on 2026-12-30; `todo.md` is fully checked. v1 (cover identifier) is e2e-verified (The Hobbit → "The Hobbit · J.R.R. Tolkien · 1937 via Open Library"); on real Romanian covers, *Baltagul* and *Ultima noapte de dragoste* now match confidently — *Ion* / *Pădurea spînzuraților* fail for cover-specific reasons (decorative gold title invisible to OCR / watermark), covered by manual entry. The task tracker lives in `todo.md`; the v1 spec is archived at its bottom.
+**Status: v2 complete** — all 15 tasks (T1–T15) done on 2026-12-30; `todo.md` is fully checked. v1 (cover identifier) is e2e-verified (The Hobbit → "The Hobbit · J.R.R. Tolkien · 1937 via Open Library"); on real Romanian covers, *Baltagul* and *Ultima noapte de dragoste* now match confidently — *Ion* / *Pădurea spînzuraților* fail for cover-specific reasons (decorative gold title invisible to OCR / watermark), covered by manual entry. The task tracker lives in `todo.md`; the v1 spec is archived at its bottom.
 
 ## Product direction (v2)
 
@@ -29,7 +29,7 @@ Everything is local at runtime — no CDN: the library comes from `node_modules`
 
 ## Layout
 
-- `index.html` — the whole app (inline CSS + ES module): views (library / year group / month group / book detail) + modals (add-book, auto-detect). `?nomodel` skips model load for UI debugging.
+- `index.html` — the whole app (inline CSS + ES module): views (library / year group / month group / book detail / search) + modals (add-book, auto-detect). `?nomodel` skips model load for UI debugging.
 - `server.js` — zero-dependency Node static server: MIME map, traversal guard, request log (status/size/ms), COOP + COEP `credentialless` headers (enable SharedArrayBuffer for ORT's threaded WASM without breaking external cover images).
 - `models/florence-2-base-ft/` — config/tokenizer files + `onnx/{encoder_model,vision_encoder,decoder_model_merged,embed_tokens}_{q4f16,uint8}.onnx`. `decoder_with_past_*` is never loaded — don't re-add it.
 - `package.json` — only dep: `@huggingface/transformers@^3.8.1`.
@@ -37,7 +37,7 @@ Everything is local at runtime — no CDN: the library comes from `node_modules`
 
 ## Debug
 
-- `window.BIBLEOTECA` — live handle; grows with each task. v1 parts: `model`, `processor`, `photo`, `runOcr`, `extractTitleAuthor`, `findBooks`, `resolveCandidates`, `drawResized`, `enhanceCanvas`, `handleFile`, `analyze`, `manualSearch`. v2 adds book CRUD + storage helpers (T1) and `debugDetect(source)` — runs the OCR pipeline on a cover URL and returns labels/boxes/title/author/provider/kind/top candidates (the T8 tuning harness).
+- `window.BIBLEOTECA` — live handle; grows with each task. v1 parts: `model`, `processor`, `photo`, `runOcr`, `extractTitleAuthor`, `findBooks`, `resolveCandidates`, `drawResized`, `enhanceCanvas`, `handleFile`, `analyze`, `manualSearch`. v2 adds book CRUD + storage helpers (T1), `debugDetect(source)` — runs the OCR pipeline on a cover URL and returns labels/boxes/title/author/provider/kind/top candidates (the T8 tuning harness) — and the T12–T14 search/sort/filter API: `clearSearch`, `matchesQuery`, `matchesFilters`, `applySort`, `currentSort`, `savePrefs`/`loadPrefs`, `filters` getter.
 - The server request log shows every fetch — fastest way to spot a missing/mis-pathed file.
 - `node --inspect server.js` for the server; DevTools Sources for the front-end (http-served, no build step).
 
@@ -56,6 +56,7 @@ Everything is local at runtime — no CDN: the library comes from `node_modules`
 - Extraction/scoring knobs: `extractTitleAuthor` (merge threshold 0.3×maxArea; name-like = 2–4 capitalized words excluded from title merge) and `scoreBook` (0.7·title Jaccard + 0.3·fuzzy author vs first-author segment, sim ≥ 0.5 cutoff). Tune there when covers misbehave (T8).
 - Storage: localStorage key `bibleoteca.books.v1`; covers compressed (≤480px, JPEG ~0.75) before storing — localStorage quota is ~5 MB.
 - Grouping: `readOn` → `purchasedOn` → Unsorted (see Product direction). Dates are `YYYY-MM-DD` strings from `input[type=date]`.
+- Search/sort/filters: search is the route `#/search/<q>` — per-keystroke `history.replaceState` (no history spam); `matchesQuery` does AND-token, diacritics-insensitive matching over title/author/year/dates. Book grids sort via `applySort` (default `added-asc` = insertion order); group tiles stay chronological. Sort + filter chips persist under a second versioned key `bibleoteca.prefs.v1` (also spelled with `String.fromCharCode` — literals get redacted by the tooling transport).
 
 ## Pitfalls
 

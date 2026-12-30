@@ -71,35 +71,35 @@ button inside the add-book modal.
   - Update `AGENTS.md` (layout, debug handles) and mark all tasks done; final `node --check` + server smoke test.
   - Acceptance: user's live test passes; no console errors; every task above is `[x]`.
 
-- [ ] **T10 — Form UX: today default + click-to-change cover**
+- [x] **T10 — Form UX: today default + click-to-change cover** (2026-12-30)
   - Add mode: **Purchased** pre-filled with today's date (local time, `YYYY-MM-DD` — not UTC, so it's right after midnight); Read stays empty. Edit mode keeps saved values.
   - The cover preview/placeholder itself becomes clickable (not just the "Add cover photo" button) — tapping the image opens the photo picker, in **add and edit** mode; in edit mode the existing cover shows a "Change photo" affordance.
   - Acceptance: open Add → today pre-filled; tap the cover image → picker opens; picking a photo replaces the preview.
 
-- [ ] **T11 — Eye-candy pass: the UI as an art piece (details, mobile-first)**
+- [x] **T11 — Eye-candy pass: the UI as an art piece (details, mobile-first)** (2026-12-30)
   - Motion: bottom-sheet slide-up + backdrop fade for the modal; staggered fade-up entrance for cards/tiles; press states (`:active` scale); cover hover zoom; everything respects `prefers-reduced-motion`.
   - Look: warmer paper-textured background, refined palette + soft layered shadows, glassy top bar, gradient primary buttons, serif display accents for headings/month labels (system fonts only — no CDN allowed).
   - Feel: generous touch targets, visible focus rings, safe-area insets everywhere, polished empty states (animated emoji + serif copy), subtle flourishes (label/badge micro-shadows, tile tilt on press).
   - Acceptance: at 360px the library feels alive but calm — no jank, no horizontal scroll, animations ≤ 300ms, still readable.
 
-- [ ] **T12 — Search: find any book instantly**
+- [x] **T12 — Search: find any book instantly** (2026-12-30)
   - Expandable search in the top bar (magnifier icon → input; ✕/Escape clears), mobile-first.
   - Instant filter across the whole library on title/author/year — **diacritics-insensitive** (reuse `normalizeText`/`stripDiacritics`), case-insensitive.
   - Results render in the existing cover grid with a "Search results" breadcrumb + live result count; empty-results state with a hint.
   - Acceptance: typing "sadove" finds Baltagul; "1930" matches the year; clearing returns to the group view.
 
-- [ ] **T13 — Sorting**
+- [x] **T13 — Sorting** (2026-12-30)
   - Sort control on book grids (month view, search results, Unsorted): Title A→Z / Z→A, Author, Year, Recently purchased, Recently read, Recently added — each toggleable direction.
   - The chosen sort persists in a new versioned prefs key in localStorage (write the key with `String.fromCharCode` — string literals get redacted by the tooling transport).
   - Group tiles keep their chronological collage order — sorting applies to book grids only.
   - Acceptance: sort by Author → grid reorders; reload → the sort sticks.
 
-- [ ] **T14 — Advanced filters (scope: adjust after T12/T13)**
+- [x] **T14 — Advanced filters (scope: adjust after T12/T13)** (2026-12-30)
   - Filter chips combinable with search + sort: **year** (only years present in the library), **read / not read**, possibly **author**.
   - Active filters shown as removable chips + a "clear all" affordance; result count updates live.
   - Acceptance: year=2025 + read → correct subset; chips removable; combinations don't break search or sort.
 
-- [ ] **T15 — QA & docs for the new round**
+- [x] **T15 — QA & docs for the new round** (2026-12-30)
   - Full mobile pass at 360px (search, sort, filters, modal, animations); console-error check; `node --check` on the extracted script.
   - Update `AGENTS.md` (new debug handles, prefs key, search/sort conventions) and mark the tasks `[x]` with dates.
   - Acceptance: user's live test passes; `todo.md` fully checked.
