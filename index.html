@@ -140,6 +140,8 @@
 
   main#view { max-width: 960px; margin: 0 auto;
     padding: 14px 16px calc(56px + env(safe-area-inset-bottom)); }
+  /* demo mode: keep the floating FAB clear of the last tile */
+  .demo-mode main#view { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
 
   /* demo button (T20) — floating, only with ?demo */
   .demo-fab { position: fixed; right: 14px; bottom: calc(18px + env(safe-area-inset-bottom));
@@ -150,6 +152,14 @@
     transition: transform .12s ease, box-shadow .12s ease, filter .12s ease; }
   .demo-fab:hover { filter: brightness(1.15); box-shadow: 0 6px 20px rgba(20, 45, 70, .5); }
   .demo-fab:active { transform: scale(.96); }
+
+  /* language toggle (T22) — text button in the top bar */
+  .lang-btn { font-weight: 800; font-size: .72rem; letter-spacing: .05em; }
+
+  @media (max-width: 430px) {
+    /* with the RO button the top bar gets tight — logo-only branding */
+    .wordmark { display: none; }
+  }
 
   .empty { text-align: center; padding: 56px 20px; min-height: calc(100dvh - 160px);
     display: flex; flex-direction: column; justify-content: center; }
@@ -302,7 +312,7 @@
     box-shadow: 0 1px 4px rgba(0, 0, 0, .3); }
   .cover-badge .ic { width: 15px; height: 15px; }
   @media (hover: hover) {
-    .cover-preview:hover::before { content: 'Change photo'; position: absolute; inset: 0;
+    .cover-preview:hover::before { content: var(--hover-change, 'Change photo'); position: absolute; inset: 0;
       z-index: 1; border-radius: 10px; background: rgba(34, 56, 78, .55); color: #fff;
       display: flex; align-items: center; justify-content: center; font-size: .74rem; }
   }
@@ -358,16 +368,17 @@
 
 <header class="topbar">
   <div class="topbar-row">
-    <h1><svg class="ic logo" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="4.2" width="5.2" height="15.6" rx="1.1" fill="#7fb3e3"/><rect x="9.4" y="6.6" width="5.2" height="13.2" rx="1.1" fill="#2f7fd6"/><rect x="15.6" y="3" width="5.2" height="16.8" rx="1.1" fill="#1b3a5c"/></svg> Bibleoteca</h1>
+    <h1><svg class="ic logo" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="4.2" width="5.2" height="15.6" rx="1.1" fill="#7fb3e3"/><rect x="9.4" y="6.6" width="5.2" height="13.2" rx="1.1" fill="#2f7fd6"/><rect x="15.6" y="3" width="5.2" height="16.8" rx="1.1" fill="#1b3a5c"/></svg><span class="wordmark">Bibleoteca</span></h1>
     <div class="topbar-actions">
-      <button class="icon-btn" id="btn-search" aria-label="Search" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.6 15.6 4.9 4.9"/></svg></button>
-      <button class="primary" id="btn-add"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add book</button>
+      <button class="icon-btn lang-btn" id="btn-lang" data-i18n-aria="switchLang">EN</button>
+      <button class="icon-btn" id="btn-search" data-i18n-aria="search" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.6 15.6 4.9 4.9"/></svg></button>
+      <button class="primary" id="btn-add"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="addBook">Add book</span></button>
     </div>
   </div>
   <div id="search-bar" hidden>
     <input type="search" id="f-search" placeholder="Search title, author, year…"
-      autocomplete="off" aria-label="Search books">
-    <button id="btn-search-clear" aria-label="Clear search"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      autocomplete="off" data-i18n-ph="searchPh" data-i18n-aria="searchBooksAria">
+    <button id="btn-search-clear" data-i18n-aria="clearSearchAria"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
   </div>
 </header>
 
@@ -385,21 +396,21 @@
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
     <div class="modal-head">
       <h2 id="modal-heading">Add book</h2>
-      <button id="btn-modal-close" aria-label="Close"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      <button id="btn-modal-close" data-i18n-aria="close"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
     </div>
     <div id="modal-body">
       <form id="book-form" novalidate>
         <div class="cover-row">
-          <div class="cover-preview" id="cover-preview-slot">
-            <img id="cover-preview" alt="Cover preview" hidden>
+          <div class="cover-preview" id="cover-preview-slot" data-i18n-aria="coverSlotAria">
+            <img id="cover-preview" alt="Cover preview" data-i18n-alt="coverPreviewAlt" hidden>
             <div class="cover-ph" id="cover-ph"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 4.5h11a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5h-11z"/><path d="M6.5 4.5A2 2 0 0 0 4.5 6.5v11a2 2 0 0 0 2 2"/><path d="M6.5 16.5H19"/></svg></div>
             <span class="cover-badge" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9a2 2 0 0 1 2-2h1.9l1.5-2.3h7.2L17.1 7H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.8" r="3.3"/></svg></span>
           </div>
           <div class="cover-actions">
             <input type="file" id="cover-input" accept="image/*" capture="environment" hidden>
             <button type="button" class="secondary" id="btn-cover"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9a2 2 0 0 1 2-2h1.9l1.5-2.3h7.2L17.1 7H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.8" r="3.3"/></svg><span id="btn-cover-label">Add cover photo</span></button>
-            <button type="button" class="secondary" id="btn-autodetect" disabled><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.8 4.9L19 9.7l-5.2 1.8L12 16.6l-1.8-5.1L5 9.7l5.2-1.8z"/><path d="m18.6 15.2.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9z"/></svg><span>Auto-detect</span></button>
-            <p class="cover-hint" id="cover-hint">Photo is optional — tap the cover (or the button) to add or change it.</p>
+            <button type="button" class="secondary" id="btn-autodetect" disabled><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.8 4.9L19 9.7l-5.2 1.8L12 16.6l-1.8-5.1L5 9.7l5.2-1.8z"/><path d="m18.6 15.2.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9z"/></svg><span data-i18n="autoDetect">Auto-detect</span></button>
+            <p class="cover-hint" id="cover-hint" data-i18n="coverHint">Photo is optional — tap the cover (or the button) to add or change it.</p>
           </div>
         </div>
         <div class="auto-box" id="autodetect-box" hidden>
@@ -407,28 +418,28 @@
           <p class="auto-msg" id="autodetect-msg"></p>
           <div class="candidates" id="autodetect-candidates"></div>
         </div>
-        <label class="field">Title <span class="req">*</span>
+        <label class="field"><span data-i18n="titleLabel">Title</span> <span class="req">*</span>
           <input type="text" id="f-title" required autocomplete="off">
         </label>
-        <label class="field">Author
+        <label class="field"><span data-i18n="authorLabel">Author</span>
           <input type="text" id="f-author" autocomplete="off">
         </label>
         <div class="field-row">
-          <label class="field">Year
-            <input type="number" id="f-year" min="0" max="2100" inputmode="numeric" placeholder="e.g. 1965">
+          <label class="field"><span data-i18n="yearLabel">Year</span>
+            <input type="number" id="f-year" min="0" max="2100" inputmode="numeric" placeholder="e.g. 1965" data-i18n-ph="yearPh">
           </label>
-          <label class="field">Purchased
+          <label class="field"><span data-i18n="purchasedLabel">Purchased</span>
             <input type="date" id="f-purchased">
           </label>
-          <label class="field">Read
+          <label class="field"><span data-i18n="readLabel">Read</span>
             <input type="date" id="f-read">
           </label>
         </div>
         <div class="modal-actions">
-          <button type="button" class="danger" id="btn-delete-book" hidden>Delete</button>
+          <button type="button" class="danger" id="btn-delete-book" data-i18n="delete" hidden>Delete</button>
           <span class="spacer"></span>
-          <button type="button" class="secondary" id="btn-cancel">Cancel</button>
-          <button type="submit" class="primary" id="btn-save">Save book</button>
+          <button type="button" class="secondary" id="btn-cancel" data-i18n="cancel">Cancel</button>
+          <button type="submit" class="primary" id="btn-save" data-i18n="saveBook">Save book</button>
         </div>
       </form>
     </div>
@@ -627,7 +638,7 @@ function updateDemoFab() {
   if (!DEMO) return;
   const fab = $('btn-demo');
   fab.hidden = false;
-  $('btn-demo-label').textContent = books.some(b => b.demo) ? 'Clear demo' : 'Load demo';
+  $('btn-demo-label').textContent = books.some(b => b.demo) ? t('clearDemo') : t('loadDemo');
 }
 
 // ---------------------------------------------------------------- T1 · storage (books in localStorage)
@@ -1181,7 +1192,7 @@ function bookCard(b) {
   }
   card.appendChild(wrap);
   const cap = h('div', 'cap');
-  cap.appendChild(h('b', null, b.title || 'Untitled'));
+  cap.appendChild(h('b', null, b.title || t('untitled')));
   const sub = [b.author, b.year].filter(Boolean).join(' · ');
   if (sub) cap.appendChild(h('span', null, sub));
   card.appendChild(cap);
@@ -1201,11 +1212,11 @@ function renderEmptyLibrary(view) {
   const box = h('div', 'empty');
   box.appendChild(emptyArt('library'));
   const p = h('p');
-  p.innerHTML = 'Your library is empty.<br>Add your first book to start the collection.';
+  p.innerHTML = t('libraryEmpty') + '<br>' + t('libraryEmptyHint');
   box.appendChild(p);
   const btn = h('button', 'primary');
   btn.appendChild(icon('plus'));
-  btn.appendChild(document.createTextNode('Add book'));
+  btn.appendChild(document.createTextNode(t('addBook')));
   btn.onclick = () => openBookModal(null);
   box.appendChild(btn);
   view.appendChild(box);
@@ -1226,7 +1237,7 @@ function groupTile({ label, hash, books: list }) {
   const cols = list.length === 1 ? 1 : list.length <= 4 ? 2 : 3;
   const coll = h('div', 'collage' + (cols === 1 ? ' single' : ''));
   coll.style.gridTemplateColumns = 'repeat(' + cols + ', 1fr)';
-  for (const b of list.slice(0, 9)) {
+  for (const b of applySort(list).slice(0, 9)) {   // T21 — newest covers first inside the tile
     if (b.cover) {
       const img = document.createElement('img');
       img.src = b.cover; img.alt = ''; img.loading = 'eager';   // few images, top of page
@@ -1240,7 +1251,7 @@ function groupTile({ label, hash, books: list }) {
   tile.appendChild(h('div', 'group-label', label));
   tile.appendChild(h('div', 'group-badge', '#' + list.length));
   tile.onclick = () => navigate(hash);
-  tile.setAttribute('aria-label', label + ' — ' + list.length + (list.length === 1 ? ' book' : ' books'));
+  tile.setAttribute('aria-label', label + ' — ' + list.length + ' ' + (list.length === 1 ? t('bookWord') : t('booksWord')));
   return tile;
 }
 
@@ -1263,8 +1274,8 @@ function statTile() {
   title.appendChild(document.createTextNode(curYear));
   tile.appendChild(title);
   const rows = h('div', 'stat-rows');
-  rows.appendChild(statRow(icon('book'), read, read === 1 ? 'book read' : 'books read'));
-  rows.appendChild(statRow(icon('plusCircle'), added, added === 1 ? 'book added' : 'books added'));
+  rows.appendChild(statRow(icon('book'), read, read === 1 ? t('bookRead') : t('booksRead')));
+  rows.appendChild(statRow(icon('plusCircle'), added, added === 1 ? t('bookAdded') : t('booksAdded')));
   tile.appendChild(rows);
   const glyphs = h('div', 'stat-glyphs');            // the reference's tiny book row
   for (let i = 0; i < 6; i++) glyphs.appendChild(icon('book'));
@@ -1277,10 +1288,10 @@ function renderLibrary(view) {
   if (!books.length) { renderEmptyLibrary(view); return; }
   const curYear = String(new Date().getFullYear());
   const wrap = h('div', 'groups');
-  // 1) months of the current year, chronological (non-empty only)
-  for (let m = 1; m <= 12; m++) {
+  // 1) months of the current year, NEWEST FIRST (T21) — non-empty only
+  for (let m = 12; m >= 1; m--) {
     const list = monthBooks(curYear, m);
-    if (list.length) wrap.appendChild(groupTile({ label: MONTHS[m - 1], hash: `#/year/${curYear}/${m}`, books: list }));
+    if (list.length) wrap.appendChild(groupTile({ label: monthName(m), hash: `#/year/${curYear}/${m}`, books: list }));
   }
   // 2) every other year that has books, newest first — one collapsed tile each
   const otherYears = [...new Set(books.map(b => { const k = groupKeyOf(b); return k ? k.year : null; })
@@ -1296,20 +1307,20 @@ function renderLibrary(view) {
 function renderYear(view, year) {
   setCrumbs([{ label: 'Bibleoteca', hash: '#/' }, { label: year }]);
   const wrap = h('div', 'groups');
-  for (let m = 1; m <= 12; m++) {
+  for (let m = 12; m >= 1; m--) {   // T21 — newest month first
     const list = monthBooks(year, m);
-    if (list.length) wrap.appendChild(groupTile({ label: MONTHS[m - 1], hash: `#/year/${year}/${m}`, books: list }));
+    if (list.length) wrap.appendChild(groupTile({ label: monthName(m), hash: `#/year/${year}/${m}`, books: list }));
   }
-  if (!wrap.childElementCount) { view.appendChild(h('p', null, `No books dated ${year}.`)); return; }
+  if (!wrap.childElementCount) { view.appendChild(h('p', null, t('noBooksDated', { y: year }))); return; }
   stagger(wrap);
   view.appendChild(wrap);
 }
 
 function renderMonth(view, year, month) {
   const inMonth = monthBooks(year, month);
-  const mName = MONTHS[month - 1] || String(month);
+  const mName = monthName(month);
   setCrumbs([{ label: 'Bibleoteca', hash: '#/' }, { label: year, hash: '#/year/' + year }, { label: mName }]);
-  if (!inMonth.length) { view.appendChild(h('p', null, `No books in ${mName} ${year}.`)); return; }
+  if (!inMonth.length) { view.appendChild(h('p', null, t('noBooksIn', { m: mName, y: year }))); return; }
   renderGrid(view, inMonth);
 }
 
@@ -1324,27 +1335,28 @@ function matchesQuery(b, q) {
 }
 
 function renderSearch(view, q) {
-  setCrumbs([{ label: 'Bibleoteca', hash: '#/' }, { label: q ? `Search “${q}”` : 'Search' }]);
-  if (!q) { view.appendChild(h('p', 'search-count', 'Type to search your library.')); return; }
+  setCrumbs([{ label: 'Bibleoteca', hash: '#/' }, { label: q ? t('searchCrumbQ', { q }) : t('searchCrumb') }]);
+  if (!q) { view.appendChild(h('p', 'search-count', t('typeToSearch'))); return; }
   view.appendChild(filterBar());
   const results = books.filter(b => matchesQuery(b, q) && matchesFilters(b));
   if (!results.length) {
     const box = h('div', 'empty');
     box.appendChild(emptyArt('search'));
     const p = h('p');
-    p.appendChild(document.createTextNode(`No books match “${q}”.`));
+    p.appendChild(document.createTextNode(t('noMatch', { q })));
     p.appendChild(h('br'));
-    p.appendChild(document.createTextNode('Try fewer words, a different spelling, or a year like 1930.'));
+    p.appendChild(document.createTextNode(t('noMatchHint')));
     box.appendChild(p);
-    const btn = h('button', 'secondary', 'Clear search');
+    const btn = h('button', 'secondary', t('clearSearch'));
     btn.onclick = clearSearch;
     box.appendChild(btn);
     view.appendChild(box);
     return;
   }
   view.appendChild(h('p', 'search-count',
-    `${results.length} ${results.length === 1 ? 'result' : 'results'} for “${q}”` +
-    (hasFilters() ? ' · filtered' : '')));
+    t('resultsFor', { n: results.length,
+      r: results.length === 1 ? t('resultOne') : t('resultsMany'), q }) +
+    (hasFilters() ? ' · ' + t('filtered') : '')));
   renderGrid(view, results);
 }
 
@@ -1374,21 +1386,151 @@ function savePrefs(patch) {
   } catch (e) { console.warn('[bibleoteca] prefs write failed', e); }
 }
 
+// ---------------------------------------------------------------- T22 · i18n (EN/RO, bilingual)
+// The language persists in prefs (bibleoteca.prefs.v1 → lang); default English.
+// Dynamic builders call t(); static markup carries data-i18n* attributes and
+// is refreshed by applyI18n() on boot and on language switch.
+const STRINGS = {
+  en: {
+    addBook: 'Add book', editBook: 'Edit book', saveBook: 'Save book', saveChanges: 'Save changes',
+    cancel: 'Cancel', delete: 'Delete', deleteQ: 'Delete “{t}”?',
+    search: 'Search', searchPh: 'Search title, author, year…', searchBooksAria: 'Search books',
+    clearSearchAria: 'Clear search', close: 'Close',
+    addCover: 'Add cover photo', changePhoto: 'Change photo', autoDetect: 'Auto-detect',
+    coverHint: 'Photo is optional — tap the cover (or the button) to add or change it.',
+    coverSlotAria: 'Add or change cover photo', coverPreviewAlt: 'Cover preview',
+    titleLabel: 'Title', authorLabel: 'Author', yearLabel: 'Year', purchasedLabel: 'Purchased',
+    readLabel: 'Read', yearPh: 'e.g. 1965',
+    coverReadFail: 'Could not read that image. Try a JPEG/PNG photo.',
+    libraryEmpty: 'Your library is empty.', libraryEmptyHint: 'Add your first book to start the collection.',
+    noBooksIn: 'No books in {m} {y}.', noBooksDated: 'No books dated {y}.',
+    bookWord: 'book', booksWord: 'books',
+    bookRead: 'book read', booksRead: 'books read', bookAdded: 'book added', booksAdded: 'books added',
+    untitled: 'Untitled', notFound: 'Not found',
+    goneFromLibrary: 'That book is no longer in your library.', backToLibrary: '← Back to library',
+    purchasedFact: 'Purchased', readFact: 'Read', edit: 'Edit',
+    typeToSearch: 'Type to search your library.',
+    noMatch: 'No books match “{q}”.',
+    noMatchHint: 'Try fewer words, a different spelling, or a year like 1930.',
+    clearSearch: 'Clear search',
+    resultOne: 'result', resultsMany: 'results', resultsFor: '{n} {r} for “{q}”', filtered: 'filtered',
+    sort: 'Sort',
+    sortNewest: 'Newest added', sortOldest: 'Oldest added',
+    sortTitleAsc: 'Title A → Z', sortTitleDesc: 'Title Z → A',
+    sortAuthorAsc: 'Author A → Z', sortAuthorDesc: 'Author Z → A',
+    sortYearAsc: 'Year (oldest first)', sortYearDesc: 'Year (newest first)',
+    sortPurchDesc: 'Recently purchased', sortPurchAsc: 'Least recently purchased',
+    sortReadDesc: 'Recently read', sortReadAsc: 'Least recently read',
+    readChip: 'Read', unreadChip: 'Unread', clearAll: 'Clear all',
+    searchCrumb: 'Search', searchCrumbQ: 'Search “{q}”',
+    loadDemo: 'Load demo', clearDemo: 'Clear demo',
+    ocrPreparing: 'Preparing…', ocrReading: 'Reading the cover…',
+    ocrRetry: 'Poor OCR — retrying with contrast boost…',
+    ocrNoText: 'No readable text on the cover — fill the fields by hand.',
+    ocrSearching: 'Searching for the book…', ocrModel: 'Loading OCR model… {p}%',
+    ocrMatched: 'Matched: {t}', ocrAmbiguous: 'Two close matches — pick one:',
+    ocrFromCover: 'Read from cover: “{t}”{by} — no API match.',
+    ocrUnavailable: 'Auto-detect unavailable — fill the fields by hand.',
+    byAuthor: ' by {a}',
+    months: ['January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'],
+    switchLang: 'Switch language',
+  },
+  ro: {
+    addBook: 'Adaugă carte', editBook: 'Editează carte', saveBook: 'Salvează carte', saveChanges: 'Salvează modificările',
+    cancel: 'Anulează', delete: 'Șterge', deleteQ: 'Ștergi „{t}”?',
+    search: 'Caută', searchPh: 'Caută titlu, autor, an…', searchBooksAria: 'Caută cărți',
+    clearSearchAria: 'Șterge căutarea', close: 'Închide',
+    addCover: 'Adaugă poză copertă', changePhoto: 'Schimbă poza', autoDetect: 'Detectează automat',
+    coverHint: 'Poză opțională — apasă pe copertă (sau buton) ca s-o adaugi sau s-o schimbi.',
+    coverSlotAria: 'Adaugă sau schimbă poza copertei', coverPreviewAlt: 'Previzualizare copertă',
+    titleLabel: 'Titlu', authorLabel: 'Autor', yearLabel: 'An', purchasedLabel: 'Cumpărată',
+    readLabel: 'Citită', yearPh: 'ex. 1965',
+    coverReadFail: 'Nu am putut citi imaginea. Încearcă o poză JPEG/PNG.',
+    libraryEmpty: 'Biblioteca ta e goală.', libraryEmptyHint: 'Adaugă prima carte ca să începi colecția.',
+    noBooksIn: 'Nici o carte în {m} {y}.', noBooksDated: 'Nici o carte din {y}.',
+    bookWord: 'carte', booksWord: 'cărți',
+    bookRead: 'carte citită', booksRead: 'cărți citite', bookAdded: 'carte adăugată', booksAdded: 'cărți adăugate',
+    untitled: 'Fără titlu', notFound: 'Negăsită',
+    goneFromLibrary: 'Această carte nu mai e în biblioteca ta.', backToLibrary: '← Înapoi la bibliotecă',
+    purchasedFact: 'Cumpărată', readFact: 'Citită', edit: 'Editează',
+    typeToSearch: 'Scrie pentru a căuta în bibliotecă.',
+    noMatch: 'Nici o carte nu corespunde „{q}”.',
+    noMatchHint: 'Încearcă mai puține cuvinte, altă scriere, sau un an de tipul 1930.',
+    clearSearch: 'Șterge căutarea',
+    resultOne: 'rezultat', resultsMany: 'rezultate', resultsFor: '{n} {r} pentru „{q}”', filtered: 'filtrate',
+    sort: 'Sortează',
+    sortNewest: 'Cele mai adăugate recent', sortOldest: 'Cele mai vechi adăugate',
+    sortTitleAsc: 'Titlu A → Z', sortTitleDesc: 'Titlu Z → A',
+    sortAuthorAsc: 'Autor A → Z', sortAuthorDesc: 'Autor Z → A',
+    sortYearAsc: 'An (cele mai vechi întâi)', sortYearDesc: 'An (cele mai noi întâi)',
+    sortPurchDesc: 'Cumpărate recent', sortPurchAsc: 'Cumpărate demult',
+    sortReadDesc: 'Citite recent', sortReadAsc: 'Citite demult',
+    readChip: 'Citite', unreadChip: 'Necitite', clearAll: 'Curăță tot',
+    searchCrumb: 'Căutare', searchCrumbQ: 'Căutare „{q}”',
+    loadDemo: 'Încarcă demo', clearDemo: 'Golește demo',
+    ocrPreparing: 'Se pregătește…', ocrReading: 'Citesc coperta…',
+    ocrRetry: 'OCR slab — reîncerc cu boost de contrast…',
+    ocrNoText: 'Niciun text lizibil pe copertă — completează câmpurile manual.',
+    ocrSearching: 'Caut cartea…', ocrModel: 'Se încarcă modelul OCR… {p}%',
+    ocrMatched: 'Potrivit: {t}', ocrAmbiguous: 'Două potriviri apropiate — alege una:',
+    ocrFromCover: 'Citit din copertă: „{t}”{by} — nicio potrivire în API.',
+    ocrUnavailable: 'Detectarea nu e disponibilă — completează câmpurile manual.',
+    byAuthor: ' de {a}',
+    months: ['Ianuarie', 'Februarie', 'Martie', 'Aprilie', 'Mai', 'Iunie',
+      'Iulie', 'August', 'Septembrie', 'Octombrie', 'Noiembrie', 'Decembrie'],
+    switchLang: 'Schimbă limba',
+  },
+};
+
+let lang = loadPrefs().lang === 'ro' ? 'ro' : 'en';
+
+function t(key, vars) {
+  let s = (STRINGS[lang] && STRINGS[lang][key]) || STRINGS.en[key] || key;
+  if (vars) for (const k in vars) s = s.split('{' + k + '}').join(vars[k]);
+  return s;
+}
+
+function monthName(m) {
+  const list = (STRINGS[lang] && STRINGS[lang].months) || STRINGS.en.months;
+  return list[m - 1] || String(m);
+}
+
+function setLang(l) {
+  lang = l === 'ro' ? 'ro' : 'en';
+  savePrefs({ lang });
+  applyI18n();
+  render();
+}
+
+// Refresh every data-i18n* element + the language button + <html lang>.
+function applyI18n() {
+  document.documentElement.lang = lang === 'ro' ? 'ro' : 'en';
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
+  document.querySelectorAll('[data-i18n-alt]').forEach(el => { el.alt = t(el.dataset.i18nAlt); });
+  document.documentElement.style.setProperty('--hover-change',
+    lang === 'ro' ? '"Schimbă poza"' : '"Change photo"');
+  const btn = $('btn-lang');
+  if (btn) { btn.textContent = lang.toUpperCase(); btn.setAttribute('aria-label', t('switchLang')); }
+}
+
 const SORT_OPTIONS = [
-  ['added-asc', 'Oldest added'],
-  ['added-desc', 'Newest added'],
-  ['title-asc', 'Title A → Z'],
-  ['title-desc', 'Title Z → A'],
-  ['author-asc', 'Author A → Z'],
-  ['author-desc', 'Author Z → A'],
-  ['year-asc', 'Year (oldest first)'],
-  ['year-desc', 'Year (newest first)'],
-  ['purchased-desc', 'Recently purchased'],
-  ['purchased-asc', 'Least recently purchased'],
-  ['read-desc', 'Recently read'],
-  ['read-asc', 'Least recently read'],
+  ['added-desc', 'sortNewest'],
+  ['added-asc', 'sortOldest'],
+  ['title-asc', 'sortTitleAsc'],
+  ['title-desc', 'sortTitleDesc'],
+  ['author-asc', 'sortAuthorAsc'],
+  ['author-desc', 'sortAuthorDesc'],
+  ['year-asc', 'sortYearAsc'],
+  ['year-desc', 'sortYearDesc'],
+  ['purchased-desc', 'sortPurchDesc'],
+  ['purchased-asc', 'sortPurchAsc'],
+  ['read-desc', 'sortReadDesc'],
+  ['read-asc', 'sortReadAsc'],
 ];
-const DEFAULT_SORT = 'added-asc';   // insertion order — same as before sorting existed
+const DEFAULT_SORT = 'added-desc';   // T21 — newest added first
 
 function compareBooks(key) {
   const norm = (s) => normalizeText(s || '');
@@ -1404,7 +1546,7 @@ function compareBooks(key) {
     'purchased-asc': byDate('purchasedOn'), 'purchased-desc': rev(byDate('purchasedOn')),
     'read-asc': byDate('readOn'), 'read-desc': rev(byDate('readOn')),
     'added-asc': byDate('createdAt'), 'added-desc': rev(byDate('createdAt')),
-  }[key] || byDate('createdAt');
+  } [key] || rev(byDate('createdAt'));   // T21 — unknown key falls back to newest added
   return (a, b) => cmp(a, b) || byTitle(a, b);   // deterministic tiebreak
 }
 
@@ -1416,11 +1558,11 @@ function applySort(list) { return list.slice().sort(compareBooks(currentSort()))
 function gridTools() {
   const wrap = h('div', 'grid-tools');
   const label = h('label', 'sort-label');
-  label.appendChild(document.createTextNode('Sort'));
+  label.appendChild(document.createTextNode(t('sort')));
   const sel = document.createElement('select');
-  for (const [val, text] of SORT_OPTIONS) {
+  for (const [val, textKey] of SORT_OPTIONS) {
     const opt = document.createElement('option');
-    opt.value = val; opt.textContent = text;
+    opt.value = val; opt.textContent = t(textKey);
     sel.appendChild(opt);
   }
   sel.value = SORT_OPTIONS.some(([v]) => v === currentSort()) ? currentSort() : DEFAULT_SORT;
@@ -1490,12 +1632,12 @@ function filterBar() {
     chip.onclick = () => { filters.read = filters.read === val ? null : val; persistFilters(); render(); };
     wrap.appendChild(chip);
   };
-  mkState('Read', true);
-  mkState('Unread', false);
+  mkState(t('readChip'), true);
+  mkState(t('unreadChip'), false);
   if (hasFilters()) {
     const clear = h('button', 'chip chip-clear');
     clear.appendChild(icon('x'));
-    clear.appendChild(document.createTextNode('Clear all'));
+    clear.appendChild(document.createTextNode(t('clearAll')));
     clear.type = 'button';
     clear.onclick = () => { filters = { years: [], read: null }; persistFilters(); render(); };
     wrap.appendChild(clear);
@@ -1506,10 +1648,10 @@ function filterBar() {
 function renderBookDetail(view, id) {
   const b = books.find(x => x.id === id);
   if (!b) {
-    setCrumbs([{ label: 'Bibleoteca', hash: '#/' }, { label: 'Not found' }]);
+    setCrumbs([{ label: 'Bibleoteca', hash: '#/' }, { label: t('notFound') }]);
     const box = h('div', 'empty');
-    box.appendChild(h('p', null, 'That book is no longer in your library.'));
-    const btn = h('button', 'secondary', '← Back to library');
+    box.appendChild(h('p', null, t('goneFromLibrary')));
+    const btn = h('button', 'secondary', t('backToLibrary'));
     btn.onclick = () => navigate('#/');
     box.appendChild(btn);
     view.appendChild(box);
@@ -1519,7 +1661,7 @@ function renderBookDetail(view, id) {
   setCrumbs([
     { label: 'Bibleoteca', hash: '#/' },
     ...(k ? [{ label: k.year, hash: '#/year/' + k.year }] : []),
-    { label: b.title || 'Untitled' },
+    { label: b.title || t('untitled') },
   ]);
   const card = h('div', 'card detail');
   if (b.cover) {
@@ -1531,19 +1673,19 @@ function renderBookDetail(view, id) {
     card.appendChild(coverPlaceholder());
   }
   const meta = h('div', 'meta');
-  meta.appendChild(h('h2', null, b.title || 'Untitled'));
+  meta.appendChild(h('h2', null, b.title || t('untitled')));
   if (b.author) meta.appendChild(h('p', 'muted', b.author));
   const facts = [];
   if (b.year) facts.push(String(b.year));
-  if (b.purchasedOn) facts.push('Purchased ' + b.purchasedOn);
-  if (b.readOn) facts.push('Read ' + b.readOn);
+  if (b.purchasedOn) facts.push(t('purchasedFact') + ' ' + b.purchasedOn);
+  if (b.readOn) facts.push(t('readFact') + ' ' + b.readOn);
   if (facts.length) meta.appendChild(h('p', 'muted small', facts.join(' · ')));
   const row = h('div', 'btn-row');
-  const edit = h('button', 'primary', 'Edit');
+  const edit = h('button', 'primary', t('edit'));
   edit.onclick = () => openBookModal(b);
-  const del = h('button', 'danger', 'Delete');
+  const del = h('button', 'danger', t('delete'));
   del.onclick = () => {
-    if (!confirm(`Delete “${b.title || 'Untitled'}”?`)) return;
+    if (!confirm(t('deleteQ', { t: b.title || t('untitled') }))) return;
     deleteBook(b.id);
     navigate('#/');
   };
@@ -1588,7 +1730,7 @@ function setCoverPreview(url) {
     img.hidden = true; img.removeAttribute('src');
     $('cover-ph').hidden = false;
   }
-  $('btn-cover-label').textContent = url ? 'Change photo' : 'Add cover photo';
+  $('btn-cover-label').textContent = url ? t('changePhoto') : t('addCover');
   $('btn-autodetect').disabled = !url;
 }
 
@@ -1612,8 +1754,8 @@ function fillForm(b) {
 
 function openBookModal(book) {
   editingId = book ? book.id : null;
-  $('modal-heading').textContent = book ? 'Edit book' : 'Add book';
-  $('btn-save').textContent = book ? 'Save changes' : 'Save book';
+  $('modal-heading').textContent = book ? t('editBook') : t('addBook');
+  $('btn-save').textContent = book ? t('saveChanges') : t('saveBook');
   fillForm(book);
   const bd = $('modal-book');
   bd.classList.remove('closing');
@@ -1664,6 +1806,7 @@ $('btn-modal-close').addEventListener('click', closeBookModal);
 $('btn-demo').addEventListener('click', () => {
   if (books.some(b => b.demo)) clearDemo(); else loadDemo();
 });
+$('btn-lang').addEventListener('click', () => setLang(lang === 'ro' ? 'en' : 'ro'));
 $('btn-cancel').addEventListener('click', closeBookModal);
 $('modal-book').addEventListener('click', (e) => { if (e.target === $('modal-book')) closeBookModal(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('modal-book').hidden) closeBookModal(); });
@@ -1675,7 +1818,6 @@ const coverSlot = $('cover-preview-slot');
 coverSlot.addEventListener('click', () => $('cover-input').click());
 coverSlot.setAttribute('role', 'button');
 coverSlot.setAttribute('tabindex', '0');
-coverSlot.setAttribute('aria-label', 'Add or change cover photo');
 coverSlot.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('cover-input').click(); }
 });
@@ -1687,7 +1829,7 @@ async function pickCoverFile(file) {
     setCoverPreview(await compressCoverFile(file));
   } catch (err) {
     console.error('[bibleoteca] cover read failed', err);
-    alert('Could not read that image. Try a JPEG/PNG photo.');
+    alert(t('coverReadFail'));
   }
 }
 
@@ -1720,7 +1862,7 @@ $('book-form').addEventListener('submit', (e) => {
 $('btn-delete-book').addEventListener('click', () => {
   if (!editingId) return;
   const b = books.find(x => x.id === editingId);
-  if (!confirm(`Delete “${(b && b.title) || 'Untitled'}”?`)) return;
+  if (!confirm(t('deleteQ', { t: (b && b.title) || t('untitled') }))) return;
   deleteBook(editingId);
   closeBookModal();
   navigate('#/');
@@ -1738,7 +1880,7 @@ function setAutoProgress(frac) {
   $('autodetect-box').hidden = false;
   $('autodetect-bar-wrap').hidden = false;
   $('autodetect-bar').style.width = Math.round(frac * 100) + '%';
-  $('autodetect-msg').textContent = 'Loading OCR model… ' + Math.round(frac * 100) + '%';
+  $('autodetect-msg').textContent = t('ocrModel', { p: Math.round(frac * 100) });
 }
 
 function applyMatch(b) {
@@ -1765,7 +1907,7 @@ function showAutoCandidates(scored) {
     info.appendChild(h('b', null, b.title));
     info.appendChild(h('span', null, [b.author, b.year].filter(Boolean).join(' · ') || '—'));
     btn.appendChild(info);
-    btn.onclick = () => { applyMatch(b); setAutoMsg('Matched: ' + (b.title || 'Untitled')); };
+    btn.onclick = () => { applyMatch(b); setAutoMsg(t('ocrMatched', { t: b.title || t('untitled') })); };
     wrap.appendChild(btn);
   }
 }
@@ -1774,39 +1916,39 @@ async function runAutoDetect() {
   if (!coverDraft) return;
   const btn = $('btn-autodetect');
   btn.disabled = true;
-  setAutoMsg('Preparing…');
+  setAutoMsg(t('ocrPreparing'));
   modelProgressHook = setAutoProgress;      // model download progress → bar in the modal
   try {
     await ensureModel();                    // lazy load — happens on the first press only
     modelProgressHook = null;
-    setAutoMsg('Reading the cover…');
+    setAutoMsg(t('ocrReading'));
     const raw = await load_image(coverFile || coverDraft);
     const canvas = drawResized(raw);
     let regions = await runOcr(canvas);
     if (textMass(regions) < 8) {
-      setAutoMsg('Poor OCR — retrying with contrast boost…');
+      setAutoMsg(t('ocrRetry'));
       regions = await runOcr(enhanceCanvas(raw));
     }
     const { title, author } = extractTitleAuthor(regions, canvas.width, canvas.height);
-    if (!title) { setAutoMsg('No readable text on the cover — fill the fields by hand.'); return; }
-    setAutoMsg('Searching for the book…');
+    if (!title) { setAutoMsg(t('ocrNoText')); return; }
+    setAutoMsg(t('ocrSearching'));
     const { books: found } = await findBooks(title, author);
     const resolved = found.length ? resolveCandidates(found, title, author) : { kind: 'none', scored: [] };
     if (resolved.kind === 'confident') {
       applyMatch(resolved.scored[0]);
-      setAutoMsg('Matched: ' + (resolved.scored[0].title || title));
+      setAutoMsg(t('ocrMatched', { t: resolved.scored[0].title || title }));
     } else if (resolved.kind === 'ambiguous') {
       showAutoCandidates(resolved.scored.slice(0, 2));
-      $('autodetect-msg').textContent = 'Two close matches — pick one:';
+      $('autodetect-msg').textContent = t('ocrAmbiguous');
     } else {
       // No API match: still pre-fill from the cover text
       $('f-title').value = title;
       if (author && !$('f-author').value) $('f-author').value = author;
-      setAutoMsg('Read from cover: “' + title + '”' + (author ? ' by ' + author : '') + ' — no API match.');
+      setAutoMsg(t('ocrFromCover', { t: title, by: author ? t('byAuthor', { a: author }) : '' }));
     }
   } catch (e) {
     console.warn('[bibleoteca] auto-detect failed', e);
-    setAutoMsg('Auto-detect unavailable — fill the fields by hand.');
+    setAutoMsg(t('ocrUnavailable'));
   } finally {
     modelProgressHook = null;
     btn.disabled = !coverDraft;
@@ -1864,14 +2006,18 @@ window.BIBLEOTECA = {
   pickCoverFile, runAutoDetect, debugDetect, clearSearch, matchesQuery,
   applySort, currentSort, savePrefs, loadPrefs, matchesFilters,
   loadDemo, clearDemo,
+  get lang() { return lang; }, setLang, t, monthName,
   get filters() { return filters; },
   runOcr, extractTitleAuthor, findBooks, resolveCandidates,
   drawResized, enhanceCanvas, ensureModel, startModelLoad,
   render, navigate, parseRoute, openBookModal, closeBookModal,
 };
 
-// Boot: render the current route. The OCR model is loaded lazily — only when
-// the user presses "Auto-detect" in the add-book modal (T4).
+// Boot: apply the persisted language, then render the current route. The OCR
+// model is loaded lazily — only when the user presses "Auto-detect" in the
+// add-book modal (T4).
+applyI18n();
+if (DEMO) document.body.classList.add('demo-mode');
 render();
 </script>
 </body>

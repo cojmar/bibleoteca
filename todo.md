@@ -143,6 +143,21 @@ button inside the add-book modal.
   - `BIBLEOTECA.loadDemo()` / `clearDemo()` exposed for agent testing too.
   - Acceptance: one click fills the library with covers; button toggles both ways.
 
+- [x] **T21 — Newest first (order fix)** (2026-12-30)
+  - Group tiles: current month first, then older months; months within a year
+    newest first; year tiles already newest first.
+  - Default book sort → `added-desc` (newest added first); collages show the
+    newest covers first.
+  - Acceptance: top of the library = the most recent month; no reordering of the layout itself.
+
+- [x] **T22 — Bilingual EN/RO + language selector** (2026-12-30)
+  - `STRINGS` dict (en + ro) + `t(key, vars)` + `monthName()`; language persists
+    in prefs (`lang`), default English.
+  - Top-bar language button toggles RO ⇄ EN; every UI string (labels, buttons,
+    months, empty states, messages, sort options, chips) goes through `t()`.
+  - Static markup via `data-i18n*` attributes + `applyI18n()`; `document.documentElement.lang` kept in sync.
+  - Acceptance: switch to RO — whole UI in Romanian, survives reload; switch back to EN.
+
 ## Appendix — v1 spec (archived, verbatim)
 
 ````markdown
