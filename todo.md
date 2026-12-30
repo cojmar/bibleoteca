@@ -477,6 +477,21 @@ that reads as a **library**, not a flat colour. Fix the layer, not the theme.
   - *The ORT / model warnings are part of this task — leave them alone until you
     reach auto-detect; don't fix them up front.*
 
+### Feedback — after Round 11 (2026-12-30)
+
+- [x] **F1 — The top-bar menu shows only statistics** (2026-12-30)
+  - The listing modes and the read filter already live inline in the views, so
+    the popover lost those sections; the button is now the statistics door
+    (chart icon). Dead CSS/strings/ICONS entries removed with it.
+- [x] **F2 — Empty filter results are no longer a dead end** (2026-12-30)
+  - Bug: on a group whose books were all read, clicking "Necitite" hid the
+    books *and* the filter chips — no way back. The month/year views now render
+    head + chips before the empty check, so the filter always survives.
+- [x] **F3 — The year's mini stats moved to the top row** (2026-12-30)
+  - They sat at the bottom of the masonry while the space right of the read
+    filter was free. The stat tile is now a compact pill on the filter row
+    (icons-only below 420px); the stats view keeps the full wording.
+
 ## Appendix — v1 spec (archived, verbatim)
 
 ````markdown

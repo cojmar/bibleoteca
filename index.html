@@ -553,6 +553,12 @@
   .stat-tile.mini .stat-row b { font-size: 1.02rem; }
   .stat-tile.mini .stat-row .ic { width: 1em; height: 1em; }
   .stat-tile.mini .stat-label { font-size: .76rem; }
+  /* very narrow: the pill drops below the chips, labels give way to the icons —
+     the stats view keeps the full wording */
+  @media (max-width: 420px) {
+    .stat-tile.mini { margin: 0; gap: 14px; padding: 8px 14px; }
+    .stat-tile.mini .stat-label { display: none; }
+  }
 
   /* ---------------------------------------------------------------- T47 · statistics view */
   .stats-panel { background: var(--card); border: 1px solid var(--line); border-radius: 18px;
