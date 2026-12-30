@@ -7,24 +7,42 @@
 <link rel="icon" href="data:,">
 <title>Bibleoteca — My Book Library</title>
 <style>
+  /* T25 · embedded fonts — local woff2 from fonts/ (no CDN at runtime):
+     Fraunces (display serif: wordmark, headings, book titles) + Inter (UI).
+     Variable weights 400–700; latin + latin-ext covers Romanian ă â î ș ț. */
+  @font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 400 700; font-display: swap;
+    src: url('fonts/fraunces-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+  @font-face { font-family: 'Fraunces'; font-style: normal; font-weight: 400 700; font-display: swap;
+    src: url('fonts/fraunces-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: 'Inter'; font-style: normal; font-weight: 400 700; font-display: swap;
+    src: url('fonts/inter-latin-ext.woff2') format('woff2');
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+  @font-face { font-family: 'Inter'; font-style: normal; font-weight: 400 700; font-display: swap;
+    src: url('fonts/inter-latin.woff2') format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
   :root {
     color-scheme: light;
     /* T18/T19 · palette: icy watercolor-blue field, navy ink, banner blue —
        one cool accent family, no warm clashes */
-    --bg: #aecbe6; --card: #ffffff; --ink: #22384e; --muted: #55697e;
+    --bg: #aecbe6; --card: #ffffff; --ink: #22384e; --muted: #3d5266;
     --accent: #2f7fd6; --accent-soft: #e3eef9; --line: rgba(34, 56, 78, .18);
     --danger: #c0564a;
     --accent-2: #6aa5dd;                      /* gradient partner for --accent */
     --banner: #1f6fd0;                        /* month banner tabs / links / focus */
     --navy: #22384e;                          /* primary buttons, count pills */
-    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+    --serif: 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+    --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
     --shadow-1: 0 1px 3px rgba(20, 45, 70, .10);
     --shadow-2: 0 4px 14px rgba(20, 45, 70, .18);
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
-  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  body { margin: 0; font-family: var(--sans);
     color: var(--ink);
+    -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
     /* icy watercolor paper: grain + soft washes, no external assets */
     background:
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .13 0 0 0 0 .22 0 0 0 0 .31 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E"),
@@ -50,9 +68,10 @@
     -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
     border-bottom: 1px solid rgba(34, 56, 78, .12);
     box-shadow: 0 1px 10px rgba(20, 45, 70, .07); }
-  .topbar-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .topbar-row { display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    max-width: 1440px; margin: 0 auto; width: 100%; }
   .topbar-actions { display: flex; align-items: center; gap: 8px; flex: none; }
-  .topbar h1 { margin: 0; font-family: var(--serif); font-size: 1.22rem;
+  .topbar h1 { margin: 0; font-family: var(--serif); font-size: 1.3rem;
     font-weight: 700; letter-spacing: .2px; white-space: nowrap;
     min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   @media (max-width: 380px) {
@@ -67,6 +86,7 @@
   .icon-btn:active { transform: scale(.94); }
   .icon-btn.active { background: #d9e9fa; border-color: var(--banner); color: var(--banner); }
   #search-bar { display: flex; align-items: center; gap: 6px; margin-top: 10px;
+    max-width: 1440px; margin-left: auto; margin-right: auto; width: 100%;
     animation: rise .2s ease; }
   #search-bar input { flex: 1; min-width: 0; padding: 10px 14px;
     border: 1px solid var(--line); border-radius: 999px; font: inherit; font-size: 1rem;
@@ -132,14 +152,20 @@
   .primary:disabled, .secondary:disabled, .danger:disabled { opacity: .5; cursor: default;
     transform: none; filter: none; box-shadow: none; }
 
-  #crumbs { max-width: 960px; margin: 0 auto; padding: 12px 16px 0;
-    font-size: .85rem; color: var(--muted); }
+  #crumbs { max-width: 1440px; margin: 0 auto; padding: 14px 18px 0;
+    font-size: .88rem; color: var(--muted); }
+  @media (min-width: 700px) { #crumbs { padding: 16px 32px 0; } }
   #crumbs a { color: var(--banner); text-decoration: none; cursor: pointer; }
   #crumbs a:hover { text-decoration: underline; }
   #crumbs .sep { margin: 0 6px; opacity: .6; }
+  /* the current page is the strongest crumb — ink, semibold */
+  #crumbs > span:last-of-type { color: var(--ink); font-weight: 600; }
 
-  main#view { max-width: 960px; margin: 0 auto;
-    padding: 14px 16px calc(56px + env(safe-area-inset-bottom)); }
+  main#view { max-width: 1440px; margin: 0 auto;
+    padding: 16px 18px calc(56px + env(safe-area-inset-bottom)); }
+  @media (min-width: 700px) {
+    main#view { padding: 24px 32px calc(64px + env(safe-area-inset-bottom)); }
+  }
   /* demo mode: keep the floating FAB clear of the last tile */
   .demo-mode main#view { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
 
@@ -177,17 +203,30 @@
   @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
 
   /* ---------------------------------------------------------------- cover grid */
-  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 12px; }
+  /* T25 — the grid uses the desktop width: up to 5 columns on wide screens */
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px 16px; }
   @media (min-width: 600px) { .grid { grid-template-columns: repeat(3, 1fr); } }
-  @media (min-width: 900px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+  @media (min-width: 1024px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+  @media (min-width: 1400px) { .grid { grid-template-columns: repeat(5, 1fr); } }
+
+  /* ------------------------------------------------- T25 · view heading — a real
+     page title + count for month/year views; sort tools ride on the right */
+  .view-head { display: flex; align-items: center; justify-content: space-between;
+    gap: 12px 24px; margin: 8px 0 22px; flex-wrap: wrap; }
+  .view-head h1 { margin: 0; font-family: var(--serif); font-weight: 700;
+    font-size: 1.65rem; letter-spacing: .2px; line-height: 1.15; }
+  @media (min-width: 700px) { .view-head h1 { font-size: 2rem; } }
+  .vh-count { display: block; margin-top: 5px; font-size: .88rem; color: var(--muted); }
+  .view-head .grid-tools { margin: 0; }
 
   .book-card { border: none; background: none; padding: 0; text-align: left;
     display: block; width: 100%; color: inherit; }
   /* cover frame: overflow-hidden so the hover zoom never escapes the corners */
-  .cover-wrap { overflow: hidden; border-radius: 12px; border: 1px solid rgba(34, 56, 78, .12);
+  .cover-wrap { position: relative; overflow: hidden; border-radius: 12px;
+    border: 1px solid rgba(34, 56, 78, .12);
     box-shadow: var(--shadow-1);
     transition: box-shadow .2s ease, transform .2s ease; }
-  .book-card:hover .cover-wrap { box-shadow: var(--shadow-2); }
+  .book-card:hover .cover-wrap { box-shadow: var(--shadow-2); transform: translateY(-2px); }
   .book-card:active .cover-wrap { transform: scale(.975); }
   .book-card img, .cover-ph { width: 100%; aspect-ratio: 2/3; object-fit: cover;
     border-radius: 10px; display: block; }
@@ -196,10 +235,45 @@
   .cover-ph { background: var(--accent-soft); color: #8ba5bf; display: flex; align-items: center;
     justify-content: center; font-size: 2rem; border: 1.5px dashed rgba(31, 111, 208, .28); }
   .cover-ph .ic { width: 44%; height: 44%; }
-  .book-card .cap { margin-top: 7px; font-size: .8rem; line-height: 1.3; min-width: 0; }
-  .book-card .cap b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .book-card .cap span { color: var(--muted); display: block; white-space: nowrap;
-    overflow: hidden; text-overflow: ellipsis; }
+
+  /* T25 · generated covers — a book without a photo gets a designed cover
+     (deterministic hue from its title), never a dashed empty slot */
+  .gen-cover { position: relative; width: 100%; aspect-ratio: 2/3; border-radius: 10px;
+    overflow: hidden; display: flex; flex-direction: column; gap: 6px;
+    align-items: center; justify-content: center; text-align: center; padding: 9%;
+    background: linear-gradient(160deg, hsl(var(--gh, 210), 45%, 57%), hsl(var(--gh, 210), 48%, 37%));
+    color: #fff; }
+  .gen-cover::before { content: ''; position: absolute; inset: 0;
+    background: linear-gradient(90deg, rgba(0, 0, 0, .24), rgba(0, 0, 0, 0) 13%); }
+  .gen-cover::after { content: ''; position: absolute; inset: 7px;
+    border: 1px solid rgba(255, 255, 255, .35); border-radius: 5px; pointer-events: none; }
+  .gc-title { position: relative; z-index: 1; font-family: var(--serif); font-weight: 700;
+    font-size: 1.02rem; line-height: 1.22;
+    display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .gc-sub { position: relative; z-index: 1; font-size: .72rem; opacity: .85; max-width: 100%;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gen-cover.mini { padding: 6%; gap: 0; }
+  .gen-cover.mini .gc-title { font-size: .62rem; -webkit-line-clamp: 3; }
+
+  /* T26 · CZU — a library spine tag on the card cover, mono chip on detail */
+  .czu-tag { position: absolute; left: 8px; bottom: 8px; z-index: 2;
+    background: rgba(20, 40, 60, .82); color: #fff;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: .62rem; font-weight: 600; letter-spacing: .02em;
+    padding: 2px 7px; border-radius: 6px;
+    max-width: calc(100% - 12px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .czu-chip { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 10px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: .8rem; font-weight: 700; color: var(--navy);
+    background: var(--accent-soft); border: 1px solid rgba(31, 111, 208, .3);
+    border-radius: 999px; padding: 3px 11px; }
+
+  .book-card .cap { margin-top: 9px; min-width: 0; }
+  .book-card .cap b { display: block; font-family: var(--serif); font-weight: 600;
+    font-size: 1rem; line-height: 1.25; color: var(--ink);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .book-card .cap span { color: var(--muted); display: block; font-size: .8rem;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   /* ---------------------------------------------------------------- group tiles (masonry) */
   .groups { columns: 2; column-gap: 20px;
@@ -248,7 +322,7 @@
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 3px 12px rgba(20, 45, 70, .45); }
   .stat-tile:hover { transform: rotate(var(--tilt, 0deg));
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 3px 12px rgba(20, 45, 70, .45); }
-  .stat-title { display: flex; align-items: center; gap: 8px; font-size: 1.02rem;
+  .stat-title { display: flex; align-items: center; gap: 8px; font-size: 1.12rem;
     font-weight: 700; margin-bottom: 10px; color: #fff; font-family: var(--serif); }
   .stat-rows { display: grid; gap: 8px; }
   .stat-row { display: flex; align-items: center; gap: 8px; }
@@ -262,16 +336,16 @@
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px;
     padding: 18px; box-shadow: var(--shadow-1); }
   .detail { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
-  .detail img, .detail .cover-ph { width: 180px; flex: none; border-radius: 12px;
+  .detail img, .detail .cover-ph, .detail .gen-cover { width: 180px; flex: none; border-radius: 12px;
     box-shadow: var(--shadow-2); }
   @media (max-width: 480px) {
     /* narrow screens: stack cover above the metadata, centered */
     .detail { flex-direction: column; align-items: center; }
-    .detail img, .detail .cover-ph { width: 160px; }
+    .detail img, .detail .cover-ph, .detail .gen-cover { width: 160px; }
     .detail .meta { width: 100%; min-width: 0; }
   }
   .detail .meta { flex: 1; min-width: 200px; }
-  .detail .meta h2 { margin: 0 0 4px; font-size: 1.35rem; font-family: var(--serif); }
+  .detail .meta h2 { margin: 0 0 4px; font-size: 1.5rem; font-family: var(--serif); }
   .detail .meta .muted { color: var(--muted); margin: 0 0 8px; }
   .detail .meta .small { font-size: .85rem; }
   .btn-row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
@@ -302,7 +376,7 @@
   @keyframes sheet-up { from { transform: translateY(30px); opacity: .4; } to { transform: none; opacity: 1; } }
   @keyframes sheet-down { from { transform: none; opacity: 1; } to { transform: translateY(24px); opacity: 0; } }
   .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-  .modal-head h2 { margin: 0; font-size: 1.15rem; font-family: var(--serif); }
+  .modal-head h2 { margin: 0; font-size: 1.22rem; font-family: var(--serif); }
   .modal-head button { border: none; background: none; font-size: 1.3rem;
     color: var(--muted); padding: 10px 14px; margin: -10px -14px -10px 0;
     border-radius: 50%; transition: background .12s ease; }
@@ -338,6 +412,8 @@
     transition: border-color .12s ease, box-shadow .12s ease; }
   .field input:focus { outline: none; border-color: var(--banner);
     box-shadow: 0 0 0 3px rgba(31, 111, 208, .18); }
+  .field-hint { display: block; margin-top: 5px; font-size: .74rem; color: var(--muted);
+    line-height: 1.35; }
   .req { color: var(--danger); }
   .field-row { display: flex; gap: 10px; }
   .field-row .field { flex: 1; min-width: 0; }
@@ -446,6 +522,21 @@
             <input type="date" id="f-read">
           </label>
         </div>
+        <!-- T26 · CZU — the expert layer: a real-library classification code -->
+        <datalist id="czu-list">
+          <option value="0"></option><option value="1"></option><option value="2"></option>
+          <option value="3"></option><option value="5"></option><option value="6"></option>
+          <option value="7"></option><option value="8"></option><option value="9"></option>
+          <option value="22"></option><option value="27"></option>
+          <option value="82"></option><option value="821.111"></option>
+          <option value="821.135.1"></option><option value="821.135.1-31"></option>
+          <option value="821.111-312.8"></option>
+        </datalist>
+        <label class="field"><span data-i18n="czuLabel">CZU</span>
+          <input type="text" id="f-czu" list="czu-list" autocomplete="off" spellcheck="false"
+            placeholder="e.g. 821.135.1" data-i18n-ph="czuPh">
+          <span class="field-hint" data-i18n="czuHint">Universal Decimal Classification — optional, like a real library shelf mark.</span>
+        </label>
         <div class="modal-actions">
           <button type="button" class="danger" id="btn-delete-book" data-i18n="delete" hidden>Delete</button>
           <span class="spacer"></span>
@@ -539,6 +630,29 @@ function bookPh(cls) {
   return d;
 }
 
+// T25 · generated covers — a book without a photo gets a designed cover
+// (deterministic hue from its title) instead of a dashed empty slot.
+const GEN_HUES = [210, 190, 160, 25, 340, 265, 45, 200, 355, 285];
+function genHue(seed) {
+  const s = String(seed || '');
+  let hsh = 0;
+  for (let i = 0; i < s.length; i++) hsh = (hsh * 31 + s.charCodeAt(i)) >>> 0;
+  return GEN_HUES[hsh % GEN_HUES.length];
+}
+function generatedCover(b, ctx) {
+  const d = h('div', 'gen-cover' + (ctx === 'mini' ? ' mini' : ''));
+  d.style.setProperty('--gh', genHue((b.title || '') + '|' + (b.author || '') + '|' + (b.id || '')));
+  if (ctx === 'mini') {
+    // collage thumbnail — title only, small; still reads as a real cover
+    d.appendChild(h('span', 'gc-title', b.title || t('untitled')));
+    return d;
+  }
+  d.appendChild(h('span', 'gc-title', b.title || t('untitled')));
+  const sub = [b.author, b.year].filter(Boolean).join(' · ');
+  if (sub) d.appendChild(h('span', 'gc-sub', sub));
+  return d;
+}
+
 // Empty-state illustrations (hand-drawn SVG scenes, two-tone).
 const ART_LIBRARY = '<svg viewBox="0 0 150 104" fill="none" aria-hidden="true">'
   + '<rect x="27" y="76" width="76" height="15" rx="3.5" fill="#1b3a5c" opacity=".85"/>'
@@ -601,34 +715,35 @@ function demoBooks() {
   // current month + up to 3 earlier months of this year, then the past years
   const months = [M, M - 1, M - 2, M - 3].filter(m => m >= 1);
   const list = [];
-  const mk = (title, author, year, hue, when, kind) => {
+  const mk = (title, author, year, hue, when, kind, czu) => {
     const b = { title, author, year: year || null, demo: true,
       cover: mockCover(title, author, year, hue) };
     if (kind === 'read') b.readOn = when;
     else if (kind === 'bought') b.purchasedOn = when;
+    if (czu) b.czu = czu;   // T26 — real-library shelf marks for the demo
     return b;
   };
   if (months[0]) {   // current month — 3 books read
-    list.push(mk('Ion', 'Liviu Rebreanu', 1931, 210, d(Y, months[0], 8), 'read'));
-    list.push(mk('Baltagul', 'Mihail Sadoveanu', 1930, 190, d(Y, months[0], 19), 'read'));
-    list.push(mk('Dune', 'Frank Herbert', 1965, 215, d(Y, months[0], 28), 'read'));
+    list.push(mk('Ion', 'Liviu Rebreanu', 1931, 210, d(Y, months[0], 8), 'read', '821.135.1'));
+    list.push(mk('Baltagul', 'Mihail Sadoveanu', 1930, 190, d(Y, months[0], 19), 'read', '821.135.1'));
+    list.push(mk('Dune', 'Frank Herbert', 1965, 215, d(Y, months[0], 28), 'read', '821.111'));
   }
   if (months[1]) {
-    list.push(mk('Moara cu noroc', 'Ioan Slavici', 1881, 15, d(Y, months[1], 6), 'read'));
-    list.push(mk('Ultima noapte de dragoste', 'Camil Petrescu', 1934, 260, d(Y, months[1], 17), 'read'));
-    list.push(mk('The Hobbit', 'J.R.R. Tolkien', 1937, 160, d(Y, months[1], 25), 'read'));
+    list.push(mk('Moara cu noroc', 'Ioan Slavici', 1881, 15, d(Y, months[1], 6), 'read', '821.135.1'));
+    list.push(mk('Ultima noapte de dragoste', 'Camil Petrescu', 1934, 260, d(Y, months[1], 17), 'read', '821.135.1'));
+    list.push(mk('The Hobbit', 'J.R.R. Tolkien', 1937, 160, d(Y, months[1], 25), 'read', '821.111'));
   }
   if (months[2]) {
-    list.push(mk('Pădurea spînzuraților', 'Liviu Rebreanu', 1953, 170, d(Y, months[2], 12), 'read'));
+    list.push(mk('Pădurea spînzuraților', 'Liviu Rebreanu', 1953, 170, d(Y, months[2], 12), 'read', '821.135.1'));
     list.push(mk('Enigma lui Oanzan', 'Gh. Ciulavu', null, 200, d(Y, months[2], 3), 'bought'));
   }
   if (months[3]) {
-    list.push(mk('Moromeții', 'Marin Preda', 1955, 0, d(Y, months[3], 14), 'read'));
-    list.push(mk('Amintiri din copilărie', 'Ion Creangă', 1894, 210, d(Y, months[3], 20), 'bought'));
+    list.push(mk('Moromeții', 'Marin Preda', 1955, 0, d(Y, months[3], 14), 'read', '821.135.1'));
+    list.push(mk('Amintiri din copilărie', 'Ion Creangă', 1894, 210, d(Y, months[3], 20), 'bought', '821.135.1'));
   }
-  list.push(mk('Maitreyi', 'Mircea Eliade', 1933, 190, d(Y - 1, 6, 10), 'read'));
-  list.push(mk('Frankenstein', 'Mary Shelley', 1818, 260, d(Y - 1, 3, 2), 'bought'));
-  list.push(mk('Dracula', 'Bram Stoker', 1897, 0, d(Y - 2, 11, 5), 'bought'));
+  list.push(mk('Maitreyi', 'Mircea Eliade', 1933, 190, d(Y - 1, 6, 10), 'read', '821.135.1'));
+  list.push(mk('Frankenstein', 'Mary Shelley', 1818, 260, d(Y - 1, 3, 2), 'bought', '821.111'));
+  list.push(mk('Dracula', 'Bram Stoker', 1897, 0, d(Y - 2, 11, 5), 'bought', '821.111'));
   // dateless book → groups into the month it was added (T16); no cover → dashed pocket
   list.push({ title: 'Carte de test fără date', author: 'Anonim', year: null, demo: true });
   return list;
@@ -707,6 +822,7 @@ function addBook(data) {
     cover: data.cover || null,             // compressed data URL, or API cover URL
     purchasedOn: data.purchasedOn || null, // YYYY-MM-DD
     readOn: data.readOn || null,           // YYYY-MM-DD
+    czu: String(data.czu || '').trim() || null,   // T26 — Universal Decimal Classification
     createdAt: new Date().toISOString(),
   };
   if (data.demo) book.demo = true;   // demo data (T20) — clearDemo removes exactly these
@@ -718,7 +834,7 @@ function addBook(data) {
 function updateBook(id, patch) {
   const b = books.find(x => x.id === id);
   if (!b) return null;
-  for (const k of ['title','author','year','cover','purchasedOn','readOn']) {
+  for (const k of ['title','author','year','cover','purchasedOn','readOn','czu']) {
     if (k in patch) b[k] = patch[k];
   }
   persistBooks();
@@ -1196,11 +1312,12 @@ function bookCard(b) {
   if (b.cover) {
     const img = document.createElement('img');
     img.src = b.cover; img.alt = b.title || ''; img.loading = 'lazy';
-    img.onerror = () => img.replaceWith(coverPlaceholder());
+    img.onerror = () => img.replaceWith(generatedCover(b, 'grid'));
     wrap.appendChild(img);
   } else {
-    wrap.appendChild(coverPlaceholder());
+    wrap.appendChild(generatedCover(b, 'grid'));
   }
+  if (b.czu) wrap.appendChild(h('span', 'czu-tag', b.czu));   // T26 — library spine tag
   card.appendChild(wrap);
   const cap = h('div', 'cap');
   cap.appendChild(h('b', null, b.title || t('untitled')));
@@ -1217,6 +1334,22 @@ function renderGrid(view, list) {
   for (const b of applySort(list)) grid.appendChild(bookCard(b));
   stagger(grid);
   view.appendChild(grid);
+}
+
+// T25 · page heading — a real title + book count for month/year views, with the
+// sort tools riding on the right instead of floating above the grid.
+function viewHead(title, countText, tools) {
+  const head = h('div', 'view-head');
+  const box = h('div');
+  box.appendChild(h('h1', null, title));
+  if (countText) box.appendChild(h('span', 'vh-count', countText));
+  head.appendChild(box);
+  if (tools) head.appendChild(tools);
+  return head;
+}
+
+function booksCountText(n) {
+  return n + ' ' + (n === 1 ? t('bookWord') : t('booksWord'));
 }
 
 function renderEmptyLibrary(view) {
@@ -1252,10 +1385,10 @@ function groupTile({ label, hash, books: list }) {
     if (b.cover) {
       const img = document.createElement('img');
       img.src = b.cover; img.alt = ''; img.loading = 'eager';   // few images, top of page
-      img.onerror = () => img.replaceWith(miniPh());
+      img.onerror = () => img.replaceWith(generatedCover(b, 'mini'));
       coll.appendChild(img);
     } else {
-      coll.appendChild(miniPh());
+      coll.appendChild(generatedCover(b, 'mini'));
     }
   }
   tile.appendChild(coll);
@@ -1298,6 +1431,7 @@ function renderLibrary(view) {
   setCrumbs([]);
   if (!books.length) { renderEmptyLibrary(view); return; }
   const curYear = String(new Date().getFullYear());
+  view.appendChild(viewHead(t('libraryHeading'), booksCountText(books.length)));
   const wrap = h('div', 'groups');
   // 1) months of the current year, NEWEST FIRST (T21) — non-empty only
   for (let m = 12; m >= 1; m--) {
@@ -1323,6 +1457,7 @@ function renderYear(view, year) {
     if (list.length) wrap.appendChild(groupTile({ label: monthName(m), hash: `#/year/${year}/${m}`, books: list }));
   }
   if (!wrap.childElementCount) { view.appendChild(h('p', null, t('noBooksDated', { y: year }))); return; }
+  view.appendChild(viewHead(year, booksCountText(yearBooks(year).length)));
   stagger(wrap);
   view.appendChild(wrap);
 }
@@ -1332,7 +1467,11 @@ function renderMonth(view, year, month) {
   const mName = monthName(month);
   setCrumbs([{ label: 'Bibleoteca', hash: '#/' }, { label: year, hash: '#/year/' + year }, { label: mName }]);
   if (!inMonth.length) { view.appendChild(h('p', null, t('noBooksIn', { m: mName, y: year }))); return; }
-  renderGrid(view, inMonth);
+  view.appendChild(viewHead(mName + ' ' + year, booksCountText(inMonth.length), gridTools()));
+  const grid = h('div', 'grid');
+  for (const b of applySort(inMonth)) grid.appendChild(bookCard(b));
+  stagger(grid);
+  view.appendChild(grid);
 }
 
 // ---------------------------------------------------------------- T12 · search
@@ -1341,7 +1480,7 @@ function matchesQuery(b, q) {
   const nq = normalizeText(q);
   if (!nq) return true;
   const hay = normalizeText([b.title, b.author, b.year != null ? String(b.year) : '',
-    b.purchasedOn || '', b.readOn || ''].join(' '));
+    b.purchasedOn || '', b.readOn || '', b.czu || ''].join(' '));
   return nq.split(' ').every(t => hay.includes(t));
 }
 
@@ -1412,8 +1551,11 @@ const STRINGS = {
     coverSlotAria: 'Add or change cover photo', coverPreviewAlt: 'Cover preview',
     titleLabel: 'Title', authorLabel: 'Author', yearLabel: 'Year', purchasedLabel: 'Purchased',
     readLabel: 'Read', yearPh: 'e.g. 1965',
+    czuLabel: 'CZU', czuPh: 'e.g. 821.135.1',
+    czuHint: 'Universal Decimal Classification — optional, like a real library shelf mark.',
     coverReadFail: 'Could not read that image. Try a JPEG/PNG photo.',
     libraryEmpty: 'Your library is empty.', libraryEmptyHint: 'Add your first book to start the collection.',
+    libraryHeading: 'My library',
     noBooksIn: 'No books in {m} {y}.', noBooksDated: 'No books dated {y}.',
     bookWord: 'book', booksWord: 'books',
     bookRead: 'book read', booksRead: 'books read', bookAdded: 'book added', booksAdded: 'books added',
@@ -1432,6 +1574,7 @@ const STRINGS = {
     sortYearAsc: 'Year (oldest first)', sortYearDesc: 'Year (newest first)',
     sortPurchDesc: 'Recently purchased', sortPurchAsc: 'Least recently purchased',
     sortReadDesc: 'Recently read', sortReadAsc: 'Least recently read',
+    sortCzuAsc: 'CZU ascending', sortCzuDesc: 'CZU descending',
     readChip: 'Read', unreadChip: 'Unread', clearAll: 'Clear all',
     searchCrumb: 'Search', searchCrumbQ: 'Search “{q}”',
     shareAria: 'Share my library', shareCaption: 'My reading collection — Bibleoteca',
@@ -1460,8 +1603,11 @@ const STRINGS = {
     coverSlotAria: 'Adaugă sau schimbă poza copertei', coverPreviewAlt: 'Previzualizare copertă',
     titleLabel: 'Titlu', authorLabel: 'Autor', yearLabel: 'An', purchasedLabel: 'Cumpărată',
     readLabel: 'Citită', yearPh: 'ex. 1965',
+    czuLabel: 'CZU', czuPh: 'ex. 821.135.1',
+    czuHint: 'Clasificare Zecimală Universală — opțional, ca eticheta de raft la o bibliotecă adevărată.',
     coverReadFail: 'Nu am putut citi imaginea. Încearcă o poză JPEG/PNG.',
     libraryEmpty: 'Biblioteca ta e goală.', libraryEmptyHint: 'Adaugă prima carte ca să începi colecția.',
+    libraryHeading: 'Biblioteca mea',
     noBooksIn: 'Nici o carte în {m} {y}.', noBooksDated: 'Nici o carte din {y}.',
     bookWord: 'carte', booksWord: 'cărți',
     bookRead: 'carte citită', booksRead: 'cărți citite', bookAdded: 'carte adăugată', booksAdded: 'cărți adăugate',
@@ -1480,6 +1626,7 @@ const STRINGS = {
     sortYearAsc: 'An (cele mai vechi întâi)', sortYearDesc: 'An (cele mai noi întâi)',
     sortPurchDesc: 'Cumpărate recent', sortPurchAsc: 'Cumpărate demult',
     sortReadDesc: 'Citite recent', sortReadAsc: 'Citite demult',
+    sortCzuAsc: 'CZU crescător', sortCzuDesc: 'CZU descrescător',
     readChip: 'Citite', unreadChip: 'Necitite', clearAll: 'Curăță tot',
     searchCrumb: 'Căutare', searchCrumbQ: 'Căutare „{q}”',
     shareAria: 'Partajează biblioteca mea', shareCaption: 'Colecția mea de lectură — Bibleoteca',
@@ -1525,7 +1672,11 @@ function applyI18n() {
   document.documentElement.lang = lang === 'ro' ? 'ro' : 'en';
   document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
-  document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => {
+    const s = t(el.dataset.i18nAria);
+    el.setAttribute('aria-label', s);
+    el.title = s;   // T27 — icon buttons get visible tooltips too
+  });
   document.querySelectorAll('[data-i18n-alt]').forEach(el => { el.alt = t(el.dataset.i18nAlt); });
   document.documentElement.style.setProperty('--hover-change',
     lang === 'ro' ? '"Schimbă poza"' : '"Change photo"');
@@ -1546,6 +1697,8 @@ const SORT_OPTIONS = [
   ['purchased-asc', 'sortPurchAsc'],
   ['read-desc', 'sortReadDesc'],
   ['read-asc', 'sortReadAsc'],
+  ['czu-asc', 'sortCzuAsc'],
+  ['czu-desc', 'sortCzuDesc'],
 ];
 const DEFAULT_SORT = 'added-desc';   // T21 — newest added first
 
@@ -1555,6 +1708,7 @@ function compareBooks(key) {
   const byAuthor = (a, b) => norm(a.author).localeCompare(norm(b.author));
   const byYear = (a, b) => (a.year || 0) - (b.year || 0);
   const byDate = (f) => (a, b) => String(a[f] || '').localeCompare(String(b[f] || ''));
+  const byCzu = (a, b) => String(a.czu || '').localeCompare(String(b.czu || ''));
   const rev = (fn) => (a, b) => fn(b, a);
   const cmp = {
     'title-asc': byTitle, 'title-desc': rev(byTitle),
@@ -1562,6 +1716,7 @@ function compareBooks(key) {
     'year-asc': byYear, 'year-desc': rev(byYear),
     'purchased-asc': byDate('purchasedOn'), 'purchased-desc': rev(byDate('purchasedOn')),
     'read-asc': byDate('readOn'), 'read-desc': rev(byDate('readOn')),
+    'czu-asc': byCzu, 'czu-desc': rev(byCzu),
     'added-asc': byDate('createdAt'), 'added-desc': rev(byDate('createdAt')),
   } [key] || rev(byDate('createdAt'));   // T21 — unknown key falls back to newest added
   return (a, b) => cmp(a, b) || byTitle(a, b);   // deterministic tiebreak
@@ -1684,13 +1839,14 @@ function renderBookDetail(view, id) {
   if (b.cover) {
     const img = document.createElement('img');
     img.src = b.cover; img.alt = b.title || '';
-    img.onerror = () => img.replaceWith(coverPlaceholder());
+    img.onerror = () => img.replaceWith(generatedCover(b, 'grid'));
     card.appendChild(img);
   } else {
-    card.appendChild(coverPlaceholder());
+    card.appendChild(generatedCover(b, 'grid'));
   }
   const meta = h('div', 'meta');
   meta.appendChild(h('h2', null, b.title || t('untitled')));
+  if (b.czu) meta.appendChild(h('span', 'czu-chip', t('czuLabel') + ' ' + b.czu));
   if (b.author) meta.appendChild(h('p', 'muted', b.author));
   const facts = [];
   if (b.year) facts.push(String(b.year));
@@ -1767,6 +1923,7 @@ function fillForm(b) {
   // Add mode: purchased defaults to today; edit mode keeps what's saved.
   $('f-purchased').value = b ? (b.purchasedOn || '') : todayLocalISO();
   $('f-read').value = (b && b.readOn) || '';
+  $('f-czu').value = (b && b.czu) || '';
   setCoverPreview((b && b.cover) || null);
   $('btn-delete-book').hidden = !b;
 }
@@ -1871,6 +2028,7 @@ $('book-form').addEventListener('submit', (e) => {
     year,
     purchasedOn: $('f-purchased').value || null,
     readOn: $('f-read').value || null,
+    czu: $('f-czu').value.trim() || null,
     cover: coverDraft,
   };
   if (editingId) updateBook(editingId, data);

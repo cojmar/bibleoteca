@@ -186,6 +186,45 @@ button inside the add-book modal.
   - Acceptance: share produces a PNG of everything; `BIBLEOTECA.buildSharePoster()`
     exposes it for console testing; the rest of the UI is untouched (git state).
 
+## Round 5 — standards: CZU + product polish (user feedback, 2026-12-30)
+
+> User: the app must respect standards — simple yet complex, user-friendly
+> for everyone but also for expert users; it must look good on desktop AND
+> mobile. Expert layer = CZU (Universal Decimal Classification) codes on books,
+> like a real library. Plus the design-critic pass on the desktop views.
+
+- [x] **T25 — Desktop-first product layout + typography** (2026-12-30)
+  - Embedded fonts (no CDN): **Fraunces** (display serif — wordmark, headings,
+    book titles) + **Inter** (UI), local woff2 in `fonts/` (latin + latin-ext,
+    Romanian ăâîșț covered); `--serif`/`--sans` variables; server MIME for woff2.
+  - Container 960 → **1440px**; grid 2 / 3@600 / 4@1024 / **5@1400** columns —
+    the width is finally used; top bar + crumbs + search align to it.
+  - Month/year views get a real page heading (`viewHead`): serif title + book
+    count, sort control riding right; library gets a "Biblioteca mea" heading.
+  - Books without a cover get **generated covers** (`generatedCover` — hue
+    deterministic from title/author, gradient + spine + inner frame + title);
+    mini collage thumbs carry the title too. No dashed empty slots in grids.
+  - Acceptance: Fraunces/Inter load (incl. RO diacritics), 5 cols at 1920px,
+    headings render on month/year/library views, no h-scroll at 430px.
+
+- [x] **T26 — CZU classification (expert layer)** (2026-12-30)
+  - Optional `czu` field per book (text, e.g. `821.135.1`) with a datalist of
+    common codes; entered in the add/edit modal, never required.
+  - Surfaces: spine-style tag on book cards (bottom-left of the cover),
+    mono chip on the book detail, searchable (`821` finds Romanian literature),
+    sortable (CZU asc/desc in the sort picker).
+  - Demo data carries realistic CZU codes (821.135.1 / 821.111).
+  - Acceptance: add/edit CZU round-trips; detail shows the chip; search +
+    sort by CZU work; books without CZU are unaffected.
+
+- [x] **T27 — Product polish: desktop/mobile standards pass** (2026-12-30)
+  - View-head toolbar aligned (sort control centered against the heading);
+    icon buttons get title tooltips (from their aria labels);
+    darker muted ink for captions/counts/crumbs; bigger crumb + card titles;
+    tighter heading rhythm.
+  - Acceptance: month view reads as a product page at 1920px and 430px;
+    no console errors; `node --check` clean.
+
 ## Appendix — v1 spec (archived, verbatim)
 
 ````markdown
