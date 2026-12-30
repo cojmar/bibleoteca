@@ -169,6 +169,21 @@ button inside the add-book modal.
   - Acceptance: fresh load → page at top, RO labels everywhere, first tab fully
     visible, last tiles clear of the demo FAB.
 
+## Round 4 — share (user feedback, 2026-12-30)
+
+> User: the collage restyle was rejected — revert the interface to the git
+> state and add the Share button on top of it. The collage-rotation round was
+> dropped; the poster (below) keeps the reference-inspired styling.
+
+- [x] **T24 — Share: whole library as one image** (2026-12-30)
+  - Top-bar Share button → `buildSharePoster()` renders a 1080px-wide PNG:
+    icy field + grain, logo/title header, one collage row per group (label
+    chip + tilted postcard covers, +N overflow pill), navy year-stats panel.
+  - Web Share API with the file (FB/WhatsApp on mobile); desktop falls back
+    to a download + "saved" toast. Disabled when the library is empty.
+  - Acceptance: share produces a PNG of everything; `BIBLEOTECA.buildSharePoster()`
+    exposes it for console testing; the rest of the UI is untouched (git state).
+
 ## Appendix — v1 spec (archived, verbatim)
 
 ````markdown
