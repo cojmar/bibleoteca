@@ -1,8 +1,22 @@
 # Bibleoteca
 
-Book Cover Identifier: a front-end single-page app. User photographs/uploads a book cover; the app identifies title, author, year and cover image in the browser (Transformers.js + Florence-2 OCR), metadata from Open Library / Google Books. No backend logic, no API keys — `server.js` is a static file server only.
+Personal book library: a front-end single-page app, 100% local, mobile-first. The user builds a collection of books (cover photo + title, author, year, purchased date, read date) and browses it as a photo gallery, grouped by month and year with drill-down (years → months → books). The v1 cover-identifier (Transformers.js + Florence-2 OCR, metadata from Open Library / Google Books) survives as an **optional "auto-detect from cover" button** inside the add-book modal. No backend logic, no API keys — `server.js` is a static file server only.
 
-**Status: v1 working, e2e-verified.** Real-cover test (The Hobbit) → "The Hobbit · J.R.R. Tolkien · 1937 via Open Library". `todo.md` is the spec (it's wrapped in ```` fences — quoted content, not live markdown).
+**Status: v2 in progress.** v1 (cover identifier) works and is e2e-verified (The Hobbit → "The Hobbit · J.R.R. Tolkien · 1937 via Open Library"). The v2 work is split into tasks in `todo.md` — a **live tracker**: tasks are done one at a time, in order, and marked `[x]` there when finished. The v1 spec is archived at the bottom of `todo.md`.
+
+## Product direction (v2)
+
+- **Add book** — top-bar button opens a modal: cover photo (camera or file), title, author, year, purchased date, read date. All fields editable afterwards.
+- **Auto-detect is optional** — a button in the add-book modal runs the OCR pipeline and pre-fills title/author/year (+ API cover on a confident match). The model loads **lazily on first use**, never at boot. Failure never blocks the manual save.
+- **Library gallery** — photo-style cover grid, very mobile-first (2 cols phones / 3–4 desktop, 2:3 cards, lazy loading). Groups by year/month; each group tile is a **collage of cover thumbnails** with a label + count badge. Design reference: the user's paper reading tracker (month collages, handwritten-style labels, white pill #badges, rounded corners, uniform gutters, one contrasting accent tile for year stats).
+- **Grouping rule (deterministic)** — a book belongs to the month of its `readOn` date, else the month of `purchasedOn`, else **Unsorted**. Top level shows the current year's months as tiles + one collapsed tile per older year. Drill-down: year → months → books.
+- **Hide technical noise** — no model-size hints, no download chips, no provider badges, no "read from cover" lines on screen; those go to the console. The UI shows the user's books, not the pipeline.
+- **Persistence** — localStorage (versioned key `bibleoteca.books.v1`, covers compressed to ≤480px JPEG data URLs). No backend.
+
+## Workflow
+
+- Tasks live in `todo.md`; do them **one at a time, in order**; mark `[x]` + date when a task is done.
+- Verify inline JS edits: extract the `<script type="module">` block to a temp `.mjs` and `node --check` it. The user tests live behavior in the browser — don't run live scenarios unless asked.
 
 ## Run
 
@@ -15,30 +29,33 @@ Everything is local at runtime — no CDN: the library comes from `node_modules`
 
 ## Layout
 
-- `index.html` — the whole app (inline CSS + ES module). `?nomodel` skips model load for UI debugging.
+- `index.html` — the whole app (inline CSS + ES module): views (library / year group / month group / book detail) + modals (add-book, auto-detect). `?nomodel` skips model load for UI debugging.
 - `server.js` — zero-dependency Node static server: MIME map, traversal guard, request log (status/size/ms), COOP + COEP `credentialless` headers (enable SharedArrayBuffer for ORT's threaded WASM without breaking external cover images).
 - `models/florence-2-base-ft/` — config/tokenizer files + `onnx/{encoder_model,vision_encoder,decoder_model_merged,embed_tokens}_{q4f16,uint8}.onnx`. `decoder_with_past_*` is never loaded — don't re-add it.
 - `package.json` — only dep: `@huggingface/transformers@^3.8.1`.
+- `todo.md` — live task tracker (v2) + archived v1 spec (fenced appendix).
 
 ## Debug
 
-- `window.BIBLEOTECA` — live handle: `model`, `processor`, `photo`, `runOcr`, `extractTitleAuthor`, `findBooks`, `resolveCandidates`, `drawResized`, `enhanceCanvas`, `handleFile`, `analyze`, `manualSearch`.
+- `window.BIBLEOTECA` — live handle; grows with each task. v1 parts: `model`, `processor`, `photo`, `runOcr`, `extractTitleAuthor`, `findBooks`, `resolveCandidates`, `drawResized`, `enhanceCanvas`, `handleFile`, `analyze`, `manualSearch`. v2 adds book CRUD + storage helpers (T1).
 - The server request log shows every fetch — fastest way to spot a missing/mis-pathed file.
 - `node --inspect server.js` for the server; DevTools Sources for the front-end (http-served, no build step).
-- Verify inline JS edits: extract the `<script type="module">` block to a temp `.mjs` and `node --check` it. The user tests live behavior in the browser.
 
 ## Device/dtype strategy (verified empirically)
 
 - GPU detection = `navigator.gpu.requestAdapter()` — not just `navigator.gpu` (headless exposes the API but a null adapter).
 - Chain: WebGPU/q4f16 → WebGPU/uint8 → WASM/uint8.
 - Verified on WASM: **uint8 works fully** (all 4 sessions). **int8 fails** — vision encoder needs `ConvInteger`, missing from the wasm EP. **q4f16 fails on the decoder** (raw-number throw). q4f16 stays the WebGPU-first choice (smallest, ~213 MB).
+- In v2 the model is loaded lazily (only when the user presses Auto-detect), so boot stays fast and the library view never waits on it.
 
 ## Conventions
 
-- Project files in English (code, comments, UI strings); user communicates in Romanian.
+- Project files in English (code, comments, UI strings — month/year labels included); user communicates in Romanian.
 - Search fallback per spec: title+author → title only → fuzzy (no diacritics); same chain for both providers.
 - Preprocessing is canvas-only: resize to max 1024px; grayscale + contrast boost as OCR retry.
-- Extraction/scoring knobs: `extractTitleAuthor` (merge threshold 0.3×maxArea; name-like = 2–4 capitalized words excluded from title merge) and `scoreBook` (0.7·title Jaccard + 0.3·fuzzy author vs first-author segment, sim ≥ 0.5 cutoff). Tune there when covers misbehave.
+- Extraction/scoring knobs: `extractTitleAuthor` (merge threshold 0.3×maxArea; name-like = 2–4 capitalized words excluded from title merge) and `scoreBook` (0.7·title Jaccard + 0.3·fuzzy author vs first-author segment, sim ≥ 0.5 cutoff). Tune there when covers misbehave (T8).
+- Storage: localStorage key `bibleoteca.books.v1`; covers compressed (≤480px, JPEG ~0.75) before storing — localStorage quota is ~5 MB.
+- Grouping: `readOn` → `purchasedOn` → Unsorted (see Product direction). Dates are `YYYY-MM-DD` strings from `input[type=date]`.
 
 ## Pitfalls
 
@@ -49,4 +66,6 @@ Everything is local at runtime — no CDN: the library comes from `node_modules`
 - `batch_decode(..., { skip_special_tokens: false })`; post-processing strips `<s>`/`</s>` itself.
 - Romanian ș/ț (U+0218–021B) have no NFD decomposition — `stripDiacritics()` maps them manually.
 - Model load decodes 213–275 MB in-browser on first use; progress is aggregated in `onDownloadProgress`. ONNX files are HTTP-cached (`max-age=3600`).
-- Fallback paths (title-only search, contrast-boost retry, manual search input) are acceptance criteria, not extras. UI must cover 5 states: model loading, analyzing, confident match, ambiguous match (user picks), failure → manual search.
+- Google Books anonymous quota 429s from server IPs (daily limit) — the search chain handles it gracefully (console.warn → next provider/query); it usually works from a residential browser.
+- The v1 fallback paths (title-only search, contrast-boost retry, manual entry) are acceptance criteria, not extras — in v2 "manual entry" is the default flow and auto-detect is the enhancement.
+- localStorage writes can throw `QuotaExceededError` — compression + a try/catch fallback (keep the book, drop the full-res cover) are mandatory.

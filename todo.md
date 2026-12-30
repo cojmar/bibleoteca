@@ -1,3 +1,78 @@
+# Bibleoteca — Task Tracker (live)
+
+Product direction: **Bibleoteca = a personal book library** — beautiful, mobile-first.
+The user adds books (cover photo + title, author, year, purchased date, read date)
+and browses the collection as a photo gallery, grouped by month and year
+(drill-down: years → months → books). The v1 cover-identifier (Florence-2 OCR +
+Open Library / Google Books) survives as an **optional "auto-detect from cover"**
+button inside the add-book modal.
+
+## Workflow
+
+- Tasks are done **one at a time, in order** (T1 → T9).
+- When a task is finished, mark it `[x]` here and append the completion date.
+- Verify edits with `node --check` (extract the inline `<script type="module">`
+  block to a temp `.mjs`); the user tests live behavior in the browser.
+- Design reference (user's paper reading tracker, image attached in chat):
+  month tiles are dense collages of cover thumbnails, handwritten-style month
+  labels, white pill count badges (#N), rounded corners, uniform gutters, and one
+  contrasting accent tile for year stats.
+
+## Tasks
+
+- [ ] **T1 — Data layer: books in localStorage**
+  - Book record: `{ id, title, author, year, cover, purchasedOn, readOn, createdAt }`.
+  - Covers compressed on save (resize ≤ 480px longest side, JPEG ~0.75) — localStorage budget.
+  - API: `addBook`, `updateBook`, `deleteBook`, `listBooks`; versioned key `bibleoteca.books.v1`.
+  - Missing/corrupt storage → empty list, never crash. Expose CRUD on `window.BIBLEOTECA`.
+  - Acceptance: add/edit/delete/list round-trip survives a reload (console-verified).
+
+- [ ] **T2 — App shell & mobile-first layout**
+  - Sticky top bar: "📚 Bibleoteca" + prominent **Add book** button (opens the modal).
+  - Replace the v1 single-flow sections with a view system: Library (default), Year group, Month group, Book detail; modals on top.
+  - Remove on-screen technical noise: model chip + progress bar, "~230 MB" hint, provider badge, "Read from cover" line → console only.
+  - Keep `?nomodel`.
+  - Acceptance: 360–430px viewport, no horizontal scroll, tap targets ≥ 44px, empty library state visible, no console errors.
+
+- [ ] **T3 — Add-book modal (manual entry)**
+  - Fields: cover photo (📷 camera capture + file picker, instant preview), title, author, year, purchased date, read date (`input[type=date]`).
+  - Title required; everything else optional. Save → library.
+  - Mobile-friendly: near-fullscreen modal on small screens, large inputs.
+  - Acceptance: a manually added book appears in the library; fields are editable afterwards.
+
+- [ ] **T4 — Optional auto-detect from cover (OCR)**
+  - "Auto-detect" button inside the add-book modal; **lazy** model load on first use with progress shown in the modal (no boot-time chip).
+  - Reuse the v1 pipeline: `handleFile` → `drawResized` → `runOcr` → `extractTitleAuthor` → `findBooks` → `resolveCandidates`; pre-fill title/author/year (+ API cover on a confident match); every field stays editable.
+  - Ambiguous → candidate picker inside the modal; failure → fields stay manual, save is never blocked.
+  - Acceptance: The Hobbit cover pre-fills the fields; the model is never loaded unless the button is pressed.
+
+- [ ] **T5 — Library gallery + book detail**
+  - Cover grid: 2 columns on phones / 3–4 on desktop, 2:3 aspect-ratio cards, lazy loading, title caption.
+  - Book detail view: large cover + all metadata + edit/delete.
+  - Empty state with a CTA to add the first book.
+  - Acceptance: gallery renders from localStorage; detail/edit/delete work end to end.
+
+- [ ] **T6 — Grouping by year/month + drill-down**
+  - Grouping rule (deterministic): a book belongs to the month of its `readOn` date, else the month of `purchasedOn`, else **Unsorted**.
+  - Top level: tiles for each month **of the current year** + one collapsed tile per older year + Unsorted tile (if any). Each tile = collage of up to ~9 cover thumbnails + label + count badge (reference style).
+  - Drill-down: year tile → that year's month tiles (same collage style) → month tile → all book covers in that month. Breadcrumb + back navigation.
+  - Acceptance: seed data spread over 2 years renders the correct tiles; navigation round-trips without losing state.
+
+- [ ] **T7 — Year stats tile (accent panel)**
+  - One contrasting tile (like the orange panel in the reference): books read this year, books added this year.
+  - Acceptance: counts match `listBooks()`.
+
+- [ ] **T8 — OCR reliability: Romanian covers**
+  - The user's photographed Romanian covers were not identified. Diagnose (OCR text vs API search vs scoring), then tune the knobs: `extractTitleAuthor` thresholds, `scoreBook` cutoffs, Romanian stopwords/diacritics.
+  - Acceptance: ≥ 2 of the user's real Romanian covers produce a plausible title/author.
+
+- [ ] **T9 — Final QA & polish**
+  - Full mobile pass at 360px: transitions, safe-area insets, image loading shimmer, error toasts, keyboard handling in modals.
+  - Update `AGENTS.md` (layout, debug handles) and mark all tasks done; final `node --check` + server smoke test.
+  - Acceptance: user's live test passes; no console errors; every task above is `[x]`.
+
+## Appendix — v1 spec (archived, verbatim)
+
 ````markdown
 # Project Spec: Book Cover Identifier (100% Front-End)
 
@@ -27,7 +102,7 @@ Photo/Upload → Preview → Preprocess (canvas) → Florence-2 OCR → Text cle
 ### 1. Setup & model loading
 - Load Florence-2 pipeline (`image-to-text`) asynchronously at boot — do not block the UI
 - Show a progress bar during download/loading; after the first run it loads from cache
-- Detect WebGPU; fall back to WebGL automatically (Transformers.js handles this)
+- Detect WebGPU; fall back to WebGL automatically (Transformers.js handles it)
 
 ### 2. Input
 - `<input type="file" accept="image/*" capture="environment">` for mobile camera + drag & drop / file picker on desktop
