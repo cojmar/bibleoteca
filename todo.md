@@ -158,6 +158,17 @@ button inside the add-book modal.
   - Static markup via `data-i18n*` attributes + `applyI18n()`; `document.documentElement.lang` kept in sync.
   - Acceptance: switch to RO — whole UI in Romanian, survives reload; switch back to EN.
 
+- [x] **T23 — First-load fixes: RO default, scroll position, clipped tabs** (2026-12-30)
+  - Default language → Romanian (explicit `prefs.lang === 'en'` switches back);
+    the language was already persisted in prefs on every switch.
+  - `history.scrollRestoration = 'manual'` — a first load/reload starts at the top.
+  - 18px headroom above `.groups` — the first banner tab no longer clips under the
+    sticky topbar (it protrudes 16px above its tile).
+  - `applyI18n()` inside `render()` — static labels can never desync from the
+    persisted language (fixes the mixed RO-months/EN-chrome state from a stale cache).
+  - Acceptance: fresh load → page at top, RO labels everywhere, first tab fully
+    visible, last tiles clear of the demo FAB.
+
 ## Appendix — v1 spec (archived, verbatim)
 
 ````markdown
