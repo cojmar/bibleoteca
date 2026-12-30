@@ -491,6 +491,12 @@ that reads as a **library**, not a flat colour. Fix the layer, not the theme.
   - They sat at the bottom of the masonry while the space right of the read
     filter was free. The stat tile is now a compact pill on the filter row
     (icons-only below 420px); the stats view keeps the full wording.
+- [x] **F4 — The statistics button goes straight to the view** (2026-12-30)
+  - A one-item popover is a step too many: `#btn-stats` navigates to `#/stats`
+    on click. The popover markup, clamp logic and dead CSS are gone.
+- [x] **F5 — The Add button is icon-only at every width** (2026-12-30)
+  - It was a text pill on wide screens (icon-only ≤380px, T42). Now a 44px
+    round filled accent everywhere; the aria-label keeps it named.
 
 ## Appendix — v1 spec (archived, verbatim)
 
