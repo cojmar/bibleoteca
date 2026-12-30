@@ -104,6 +104,32 @@ button inside the add-book modal.
   - Update `AGENTS.md` (new debug handles, prefs key, search/sort conventions) and mark the tasks `[x]` with dates.
   - Acceptance: user's live test passes; `todo.md` fully checked.
 
+## Round 3 — art pass (user feedback, 2026-12-30)
+
+> User: the current look is ugly — no Unsorted category, SVG artwork instead of
+> emojis, colors in the spirit of the paper-tracker reference (icy blue field,
+> banner-tab month labels, orange stats panel, scrapbook charm).
+
+- [x] **T16 — Grouping: kill the Unsorted category** (2026-12-30)
+  - Dateless books fall into the month of `createdAt` (the month they were added).
+  - Remove the Unsorted tile, the `#/unsorted` route and `renderUnsorted`.
+  - Update `AGENTS.md` (grouping rule).
+  - Acceptance: a book with no dates appears in the month it was added; no Unsorted tile at the top level.
+
+- [x] **T17 — SVG icon system: zero emojis** (2026-12-30)
+  - `icon(name)` helper (stroke SVGs, currentColor) + inline SVGs in the static markup.
+  - Replace every emoji: logo (colorful book-spines mark), search, add (+), camera,
+    sparkle, cover placeholders, stats icons, empty-state illustrations, ✕ buttons.
+  - Acceptance: no emoji glyphs anywhere in the rendered UI; one consistent icon style.
+
+- [x] **T18 — Palette & scrapbook restyle (reference-driven)** (2026-12-30)
+  - Icy watercolor-blue background with grain; deep-navy ink; white cards.
+  - Month/year tiles: collage clusters with a blue banner-tab label (bold white caps)
+    + dark count pill — like the paper tracker.
+  - Orange stats panel with a row of tiny book glyphs; navy primary buttons.
+  - `color-scheme: light`; QA pass + screenshots.
+  - Acceptance: screenshots read like the reference (cool field, warm focal point, handmade charm).
+
 ## Appendix — v1 spec (archived, verbatim)
 
 ````markdown

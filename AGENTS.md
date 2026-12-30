@@ -9,7 +9,7 @@ Personal book library: a front-end single-page app, 100% local, mobile-first. Th
 - **Add book** — top-bar button opens a modal: cover photo (camera or file), title, author, year, purchased date, read date. All fields editable afterwards.
 - **Auto-detect is optional** — a button in the add-book modal runs the OCR pipeline and pre-fills title/author/year (+ API cover on a confident match). The model loads **lazily on first use**, never at boot. Failure never blocks the manual save.
 - **Library gallery** — photo-style cover grid, very mobile-first (2 cols phones / 3–4 desktop, 2:3 cards, lazy loading). Groups by year/month; each group tile is a **collage of cover thumbnails** with a label + count badge. Design reference: the user's paper reading tracker (month collages, handwritten-style labels, white pill #badges, rounded corners, uniform gutters, one contrasting accent tile for year stats).
-- **Grouping rule (deterministic)** — a book belongs to the month of its `readOn` date, else the month of `purchasedOn`, else **Unsorted**. Top level shows the current year's months as tiles + one collapsed tile per older year. Drill-down: year → months → books.
+- **Grouping rule (deterministic)** — a book belongs to the month of its `readOn` date, else `purchasedOn`, else the month it was **added** (`createdAt`) — no Unsorted bucket. Top level shows the current year's months as collage tiles + one tile per older year + a year-stats panel. Drill-down: year → months → books.
 - **Hide technical noise** — no model-size hints, no download chips, no provider badges, no "read from cover" lines on screen; those go to the console. The UI shows the user's books, not the pipeline.
 - **Persistence** — localStorage (versioned key `bibleoteca.books.v1`, covers compressed to ≤480px JPEG data URLs). No backend.
 
@@ -55,8 +55,9 @@ Everything is local at runtime — no CDN: the library comes from `node_modules`
 - Preprocessing is canvas-only: resize to max 1024px; grayscale + contrast boost as OCR retry.
 - Extraction/scoring knobs: `extractTitleAuthor` (merge threshold 0.3×maxArea; name-like = 2–4 capitalized words excluded from title merge) and `scoreBook` (0.7·title Jaccard + 0.3·fuzzy author vs first-author segment, sim ≥ 0.5 cutoff). Tune there when covers misbehave (T8).
 - Storage: localStorage key `bibleoteca.books.v1`; covers compressed (≤480px, JPEG ~0.75) before storing — localStorage quota is ~5 MB.
-- Grouping: `readOn` → `purchasedOn` → Unsorted (see Product direction). Dates are `YYYY-MM-DD` strings from `input[type=date]`.
+- Grouping: `readOn` → `purchasedOn` → month of `createdAt` (no Unsorted — T16). Dates are `YYYY-MM-DD` strings from `input[type=date]`.
 - Search/sort/filters: search is the route `#/search/<q>` — per-keystroke `history.replaceState` (no history spam); `matchesQuery` does AND-token, diacritics-insensitive matching over title/author/year/dates. Book grids sort via `applySort` (default `added-asc` = insertion order); group tiles stay chronological. Sort + filter chips persist under a second versioned key `bibleoteca.prefs.v1` (also spelled with `String.fromCharCode` — literals get redacted by the tooling transport).
+- Icons & palette (T17/T18): every UI icon is a stroke SVG via `icon(name)` (ICONS dict, currentColor) or a hand-built SVG string (logo, empty-state art) — **no emoji in the UI**. Colors follow the paper-tracker reference: icy watercolor-blue field `--bg #aecbe6` + SVG-grain, banner blue `--banner #1f6fd0` (banner-tab group labels, links, focus), navy `--navy #22384e` (primary buttons, count pills), one warm orange accent `--accent #e08a1e` (stats panel). Group tiles are framed collage clusters with a slight `--tilt` rotation (handmade feel); missing covers are dashed "photo pockets".
 
 ## Pitfalls
 
