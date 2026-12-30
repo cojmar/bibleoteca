@@ -306,18 +306,12 @@
     background: var(--card); border: 1px solid var(--line); border-radius: 14px;
     padding: 8px; box-shadow: var(--shadow-2); min-width: 216px;
     display: flex; flex-direction: column; gap: 2px; animation: rise .16s ease; }
-  .menu-sec { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em;
-    color: var(--muted); padding: 8px 10px 4px; font-weight: 600; }
   .menu-opt { display: flex; align-items: center; gap: 10px; padding: 9px 10px;
     border: none; background: none; border-radius: 9px; color: var(--ink);
     font: inherit; font-size: .9rem; text-align: left; cursor: pointer;
     transition: background .12s ease; }
   .menu-opt:hover { background: var(--accent-soft); }
   .menu-opt .ic { width: 1.15em; height: 1.15em; flex: none; color: var(--muted); }
-  .menu-opt.active { font-weight: 600; color: var(--banner); }
-  .menu-opt.active .ic { color: var(--banner); }
-  .menu-chips { display: flex; gap: 6px; padding: 2px 10px 8px; flex-wrap: wrap; }
-  .menu-stats { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 12px; }
 
   /* toast (T24 — share feedback) */
   .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom));
@@ -546,6 +540,20 @@
   .stat-row .ic { width: 1.15em; height: 1.15em; }
   .stat-label { font-size: .8rem; opacity: .92; }
 
+  /* T48b · the mini stats ride on the read-filter row — the top bar's free
+     space, not the bottom of the masonry */
+  .lib-top { display: flex; align-items: center; justify-content: space-between;
+    gap: 14px; flex-wrap: wrap; margin-bottom: 12px; }
+  .lib-top .filter-bar { margin: 0; }
+  .stat-tile.mini { display: flex; align-items: center; gap: 18px; padding: 9px 18px;
+    width: auto; flex: none; margin: 0 0 0 auto; border-radius: 14px; }
+  .stat-tile.mini .stat-title { margin: 0; font-size: 1rem; gap: 7px; }
+  .stat-tile.mini .stat-title .ic { width: 1.05em; height: 1.05em; }
+  .stat-tile.mini .stat-rows { display: flex; gap: 18px; }
+  .stat-tile.mini .stat-row b { font-size: 1.02rem; }
+  .stat-tile.mini .stat-row .ic { width: 1em; height: 1em; }
+  .stat-tile.mini .stat-label { font-size: .76rem; }
+
   /* ---------------------------------------------------------------- T47 · statistics view */
   .stats-panel { background: var(--card); border: 1px solid var(--line); border-radius: 18px;
     box-shadow: var(--shadow-1); padding: 18px; margin-bottom: 16px; }
@@ -706,19 +714,9 @@
         </div>
       </div>
       <div class="menu-wrap">
-        <button class="icon-btn" id="btn-menu" data-i18n-aria="menuAria" aria-haspopup="true" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17.5 6H20M4 12h2.5M11 12h9M4 18h7M15.5 18H20"/><circle cx="15" cy="6" r="2.1"/><circle cx="8.5" cy="12" r="2.1"/><circle cx="13" cy="18" r="2.1"/></svg></button>
+        <button class="icon-btn" id="btn-menu" data-i18n-aria="statsTitle" aria-haspopup="true" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 20v-6.5M12 20V5M18.5 20v-9.5M3.5 20h17"/></svg></button>
         <div class="menu-pop" id="menu-pop" hidden>
-          <div class="menu-sec" data-i18n="menuDisplay">Display</div>
-          <button class="menu-opt" data-menu-mode="grid"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span data-i18n="modeGrid">Grid</span></button>
-          <button class="menu-opt" data-menu-mode="list"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 6h11M8.5 12h11M8.5 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg><span data-i18n="modeList">List</span></button>
-          <button class="menu-opt" data-menu-mode="carousel3d"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3.5 7.5v9L12 21l8.5-4.5v-9z"/><path d="m3.5 7.5 8.5 4.5 8.5-4.5M12 12v9"/></svg><span data-i18n="mode3d">3D carousel</span></button>
-          <div class="menu-sec" data-i18n="menuFilter">Filter</div>
-          <div class="menu-chips">
-            <button class="chip" data-menu-filter="all" data-i18n="filterAll">All</button>
-            <button class="chip" data-menu-filter="read" data-i18n="readChip">Read</button>
-            <button class="chip" data-menu-filter="unread" data-i18n="unreadChip">Unread</button>
-          </div>
-          <button class="menu-opt menu-stats" id="menu-stats"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 20v-6.5M12 20V5M18.5 20v-9.5M3.5 20h17"/></svg><span data-i18n="statsTitle">Statistics</span></button>
+          <button class="menu-opt" id="menu-stats"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 20v-6.5M12 20V5M18.5 20v-9.5M3.5 20h17"/></svg><span data-i18n="statsTitle">Statistics</span></button>
         </div>
       </div>
       <button class="icon-btn" id="btn-search" data-i18n-aria="search" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.6 15.6 4.9 4.9"/></svg></button>
@@ -901,8 +899,6 @@ const ICONS = {
   list: '<path d="M8.5 6h11M8.5 12h11M8.5 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
   check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
   cube: '<path d="M12 3 3.5 7.5v9L12 21l8.5-4.5v-9z"/><path d="m3.5 7.5 8.5 4.5 8.5-4.5M12 12v9"/>',
-  sliders: '<path d="M4 6h9M17.5 6H20M4 12h2.5M11 12h9M4 18h7M15.5 18H20"/><circle cx="15" cy="6" r="2.1"/><circle cx="8.5" cy="12" r="2.1"/><circle cx="13" cy="18" r="2.1"/>',
-  chart: '<path d="M5.5 20v-6.5M12 20V5M18.5 20v-9.5M3.5 20h17"/>',
 };
 function icon(name) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -2137,11 +2133,11 @@ function statRow(ic, n, label) {
   return row;
 }
 
-function statTile() {
+function statTile(mini) {
   const curYear = String(new Date().getFullYear());
   const read = books.filter(b => b.readOn && String(b.readOn).startsWith(curYear)).length;
   const added = books.filter(b => (b.createdAt || '').startsWith(curYear)).length;
-  const tile = h('div', 'group-tile stat-tile');
+  const tile = h('div', 'group-tile stat-tile' + (mini ? ' mini' : ''));
   const title = h('div', 'stat-title');
   title.appendChild(icon('bookOpen'));
   title.appendChild(document.createTextNode(curYear));
@@ -2159,8 +2155,13 @@ function renderLibrary(view) {
   const curYear = String(new Date().getFullYear());
   view.appendChild(viewHead(t('libraryHeading'), booksCountText(books.length)));
   // T43 · the read/unread filter is a first-class citizen — visible on the
-  // library itself, not buried in the search filter bar
-  view.appendChild(readFilterBar());
+  // library itself, not buried in the search filter bar.
+  // T48b · the year's mini stats share the row on its right — the masonry no
+  // longer pushes them to the bottom of the page.
+  const top = h('div', 'lib-top');
+  top.appendChild(readFilterBar());
+  top.appendChild(statTile(true));
+  view.appendChild(top);
   const shown = books.filter(matchesFilters);
   if (!shown.length) {
     const box = h('div', 'empty');
@@ -2188,21 +2189,22 @@ function renderLibrary(view) {
   for (const y of otherYears) {
     wrap.appendChild(groupTile({ label: y, hash: '#/year/' + y, books: yearBooks(y) }));
   }
-  wrap.appendChild(statTile());   // accent panel — year at a glance
   stagger(wrap);
   view.appendChild(wrap);
 }
 
 function renderYear(view, year) {
   setCrumbs([{ label: 'Bibleoteca', hash: '#/' }, { label: year }]);
+  view.appendChild(viewHead(year, booksCountText(yearBooks(year).length)));
+  view.appendChild(readFilterBar());   // T43 — filter visible in every group view
+  // T43b · an empty result is not a dead end: the head + the chips stay, so
+  // the user can always switch back (the old early-return hid the bar itself).
+  if (!yearBooks(year).length) { view.appendChild(h('p', null, t('noBooksDated', { y: year }))); return; }
   const wrap = h('div', 'groups');
   for (let m = 12; m >= 1; m--) {   // T21 — newest month first
     const list = monthBooks(year, m);
     if (list.length) wrap.appendChild(groupTile({ label: monthName(m), hash: `#/year/${year}/${m}`, books: list }));
   }
-  if (!wrap.childElementCount) { view.appendChild(h('p', null, t('noBooksDated', { y: year }))); return; }
-  view.appendChild(viewHead(year, booksCountText(yearBooks(year).length)));
-  view.appendChild(readFilterBar());   // T43 — filter visible in every group view
   stagger(wrap);
   view.appendChild(wrap);
 }
@@ -2211,9 +2213,9 @@ function renderMonth(view, year, month) {
   const inMonth = monthBooks(year, month);
   const mName = monthName(month);
   setCrumbs([{ label: 'Bibleoteca', hash: '#/' }, { label: year, hash: '#/year/' + year }, { label: mName }]);
-  if (!inMonth.length) { view.appendChild(h('p', null, t('noBooksIn', { m: mName, y: year }))); return; }
   view.appendChild(viewHead(mName + ' ' + year, booksCountText(inMonth.length), gridTools()));
   view.appendChild(readFilterBar());   // T43 — filter visible in every group view
+  if (!inMonth.length) { view.appendChild(h('p', null, t('noBooksIn', { m: mName, y: year }))); return; }   // T43b — chips survive
   renderBookBody(view, inMonth);       // T44 — honours the listing mode
 }
 
@@ -2419,7 +2421,6 @@ const STRINGS = {
     statsPerMonth: 'Per month · {y}', statsReadWord: 'read', statsUnreadWord: 'unread',
     statsEmpty: 'Add a book and your statistics will appear here.',
     autoMetaNone: 'No match found — the details stay as you typed them.',
-    menuAria: 'Menu', menuDisplay: 'Display', menuFilter: 'Filter',
     shareAria: 'Share these books', shareCaption: 'My reading collection — Bibleoteca',
     shareSaved: 'Saved to your device', shareFail: 'Could not create the image.',
     loadDemo: 'Load demo', clearDemo: 'Clear demo',
@@ -2479,7 +2480,6 @@ const STRINGS = {
     statsPerMonth: 'Pe lună · {y}', statsReadWord: 'citite', statsUnreadWord: 'necitite',
     statsEmpty: 'Adaugă o carte și statisticile apar aici.',
     autoMetaNone: 'Niciun rezultat — datele rămân cele scrise de tine.',
-    menuAria: 'Meniu', menuDisplay: 'Afișare', menuFilter: 'Filtru',
     shareAria: 'Partajează cărțile', shareCaption: 'Colecția mea de lectură — Bibleoteca',
     shareSaved: 'Salvată pe telefonul tău', shareFail: 'Nu am putut crea imaginea.',
     loadDemo: 'Încarcă demo', clearDemo: 'Golește demo',
@@ -2924,19 +2924,8 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-// T48 · menu — listing modes, read filter, statistics: one popover, always in
-// sync with the live state (the same knobs also live inline in the views).
-function syncMenuStates() {
-  const mode = currentListMode();
-  document.querySelectorAll('[data-menu-mode]').forEach(b =>
-    b.classList.toggle('active', b.dataset.menuMode === mode));
-  const r = filters.read;
-  document.querySelectorAll('[data-menu-filter]').forEach(b => {
-    const v = b.dataset.menuFilter;
-    const on = v === 'all' ? r === null : v === 'read' ? r === true : r === false;
-    b.classList.toggle('active', on);
-  });
-}
+// T48 · the menu is the statistics door — the listing modes and the read
+// filter already live inline in the views, so the popover stays lean.
 function closeMenu() {
   const pop = $('menu-pop');
   if (pop) { pop.hidden = true; $('btn-menu').setAttribute('aria-expanded', 'false'); }
@@ -2948,7 +2937,6 @@ $('btn-menu').addEventListener('click', (e) => {
   pop.hidden = !opening;
   $('btn-menu').setAttribute('aria-expanded', String(opening));
   if (opening) {
-    syncMenuStates();
     // The button sits mid-bar on phones — a right-anchored popover would hang
     // off the left edge. Measure, then shift it back into the viewport.
     pop.style.right = '0px';
@@ -2958,21 +2946,6 @@ $('btn-menu').addEventListener('click', (e) => {
   }
 });
 $('menu-pop').addEventListener('click', (e) => {
-  const modeBtn = e.target.closest('[data-menu-mode]');
-  if (modeBtn) {
-    closeMenu();
-    setListMode(modeBtn.dataset.menuMode);
-    return;
-  }
-  const filterBtn = e.target.closest('[data-menu-filter]');
-  if (filterBtn) {
-    const v = filterBtn.dataset.menuFilter;
-    filters.read = v === 'all' ? null : v === 'read';
-    persistFilters();
-    closeMenu();
-    render();
-    return;
-  }
   if (e.target.closest('#menu-stats')) {
     closeMenu();
     navigate('#/stats');
