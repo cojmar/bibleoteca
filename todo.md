@@ -283,6 +283,39 @@ button inside the add-book modal.
   - Acceptance: desktop + mobile screenshots show readable lettering everywhere
     (covers, crumbs, meta); `node --check` clean; share poster regenerated.
 
+## Round 8 — Instagram finish (user feedback, 2026-12-30)
+
+> User: the blend and labels look like a sketch ("un site din 2000"), not viable
+> for the public — the end goal is a social network of books and book groups, so
+> the design must be Instagram-grade. Plus: black on blue reads badly, group
+> tiles share the background's surface, and a 5-book group renders 3+1+1 with
+> holes (photo 2).
+
+- [x] **T31 — Group cards, hole-free collages, clean covers** (2026-12-30)
+  - Group tiles = **white paper cards** (18px radius, hairline border, layered
+    soft shadows, no outline, no tilt) — clear figure/ground against the icy
+    field; hover lift + active scale kept.
+  - **In-card header row** (`.group-head`): banner-blue label pill (left,
+    sentence-case, 999px radius) + **white count pill with navy text** (right) —
+    the old black count badge and the corner stickers that overlapped covers
+    are gone.
+  - **Collage fix**: 6-column subgrid + explicit placement (`collagePlacements`)
+    — uniform cover sizes, leftover rows **centered** (5 books = 3 + centered
+    pair, 7 = 3+3+1 centered, 4 = 2×2, 1 = centered ⅔ feature). No holes, no
+    solo orphan, no mismatched widths.
+  - **Clean cloth covers** (CSS + SVG, one language): cloth gradient + linen +
+    spine shading + title-as-hero; the double-rule frame, diamond ornament and
+    title box were removed (wireframe clutter at collage size). `COVER_GEN` 6.
+    Cover titles scale WITH the cover (container query units: `min(1.5rem,
+    16cqw)` full / `min(.72rem, 15cqw)` mini) so CSS and SVG covers share one
+    title scale at card AND collage size (verified 23.9 vs 24.9px / 6.6 vs
+    6.7px).
+  - Stats panel lightened (#2c4a68→#33689f gradient — accent, not a black
+    block); the glyph strip was removed (read as unfinished).
+  - Acceptance: 5-book group renders 3 + centered pair at 430px and 1440px;
+    cards read as distinct polished objects; labels/badges friendly;
+    `node --check` clean.
+
 ## Appendix — v1 spec (archived, verbatim)
 
 ````markdown

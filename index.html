@@ -245,7 +245,7 @@
   .gen-cover { position: relative; width: 100%; aspect-ratio: 2/3; border-radius: 10px;
     overflow: hidden; display: flex; flex-direction: column; gap: 8px;
     align-items: center; justify-content: center; text-align: center; padding: 10%;
-    color: #fff;
+    color: #fff; container-type: inline-size;
     background:
       repeating-linear-gradient(0deg, rgba(255, 255, 255, .03) 0 1px, transparent 1px 3px),
       repeating-linear-gradient(90deg, rgba(0, 0, 0, .055) 0 1px, transparent 1px 3px),
@@ -253,23 +253,23 @@
   .gen-cover::before { content: ''; position: absolute; inset: 0;
     background: linear-gradient(90deg, rgba(0, 0, 0, .26), rgba(0, 0, 0, 0) 12%),
       linear-gradient(0deg, rgba(255, 255, 255, .07), transparent 30%); }
-  .gen-cover::after { content: ''; position: absolute; inset: 6px;
-    border: 1px solid rgba(255, 255, 255, .42); border-radius: 4px;
-    box-shadow: inset 0 0 0 4px rgba(255, 255, 255, .12); pointer-events: none; }
+  /* T31 · clean cloth covers — no frame, no ornament, no title box: the title is
+     the hero. (The framed/stamped version read as a wireframe template at
+     collage size; a soft text-shadow keeps the white lettering readable.)
+     The title scales WITH the cover (container query units, capped at 1.5rem) so
+     CSS covers match the SVG mock covers' 40/300 title proportion at any size. */
   .gc-title { position: relative; z-index: 1; font-family: var(--serif); font-weight: 600;
     font-optical-sizing: auto; letter-spacing: .015em;
-    font-size: 1rem; line-height: 1.25;
-    border: 1px solid rgba(255, 255, 255, .35); border-radius: 3px; padding: 9px 7px;
+    font-size: min(1.5rem, 16cqw); line-height: 1.25; text-shadow: 0 1px 2px rgba(0, 0, 0, .28);
     display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-  .gc-orn { position: relative; z-index: 1; display: block; width: 7px; height: 7px;
-    transform: rotate(45deg); border: 1px solid rgba(255, 255, 255, .6);
-    background: rgba(255, 255, 255, .16); }
   .gc-sub { position: relative; z-index: 1; font-size: .64rem; letter-spacing: .14em;
     text-transform: uppercase; opacity: .92; max-width: 100%;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .gen-cover.mini { padding: 6%; gap: 0; }
-  .gen-cover.mini .gc-title { border: none; padding: 0; font-size: .7rem;
-    -webkit-line-clamp: 3; }
+  .gen-cover.mini { padding: 6%; gap: 0; container-type: inline-size; }
+  /* T31 · thumb titles scale WITH the cover (container query units), capped at a
+     readable .72rem — so CSS covers and SVG covers share one title scale in the
+     collage instead of 12px-vs-6px mismatched families. */
+  .gen-cover.mini .gc-title { font-size: min(.72rem, 15cqw); -webkit-line-clamp: 3; }
 
   /* T26 · CZU — a library spine tag on the card cover, mono chip on detail */
   .czu-tag { position: absolute; left: 8px; bottom: 8px; z-index: 2;
@@ -292,54 +292,57 @@
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   /* ---------------------------------------------------------------- group tiles (masonry) */
-  .groups { columns: 2; column-gap: 20px;
-    margin-top: 18px; }   /* T23 — headroom so the first banner tab clears the sticky topbar */
+  .groups { columns: 2; column-gap: 22px;
+    margin-top: 18px; }   /* T23 — headroom so the first label pill clears the sticky topbar */
   @media (min-width: 700px) { .groups { columns: 3; } }
   @media (min-width: 1000px) { .groups { columns: 4; } }
+  /* T31 · Instagram-finish pass: group tiles are real white paper cards with soft
+     layered shadows — no sketchy outline, no tilt. The icy field stays the backdrop
+     and every group reads as an object pinned on it. */
   .group-tile { position: relative; display: block; width: 100%; break-inside: avoid;
-    margin-bottom: 26px; border: 3px solid var(--banner); background: rgba(255, 255, 255, .22);
-    border-radius: 14px; padding: 10px; text-align: left; cursor: pointer;
-    box-shadow: var(--shadow-1);
-    transform: rotate(var(--tilt, 0deg));
+    margin-bottom: 26px; border: 1px solid rgba(34, 56, 78, .07);
+    background: #fff; border-radius: 18px; padding: 11px; text-align: left; cursor: pointer;
+    box-shadow: 0 1px 2px rgba(20, 45, 70, .06), 0 10px 26px -10px rgba(20, 45, 70, .30);
     transition: transform .15s ease, box-shadow .15s ease; }
-  /* handmade tilt — each cluster sits a hair off-axis, like pasted paper */
-  .group-tile:nth-child(odd) { --tilt: -.45deg; }
-  .group-tile:nth-child(even) { --tilt: .4deg; }
-  .group-tile:hover { transform: translateY(-3px) rotate(var(--tilt, 0deg));
-    box-shadow: var(--shadow-2); }
-  .group-tile:active { transform: scale(.985) rotate(var(--tilt, 0deg)); }
+  .group-tile:hover { transform: translateY(-3px);
+    box-shadow: 0 2px 4px rgba(20, 45, 70, .08), 0 18px 36px -12px rgba(20, 45, 70, .38); }
+  .group-tile:active { transform: scale(.985); }
   /* staggered entrance — JS sets --i per item */
   @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
   .book-card, .group-tile { animation: rise .32s ease backwards;
     animation-delay: calc(var(--i, 0) * 40ms); }
-  .collage { display: grid; gap: 5px; }
-  .collage img, .collage .mini-ph { width: 100%; aspect-ratio: 2/3; object-fit: cover;
-    border-radius: 7px; }
+  /* T31 · collage = a 6-column subgrid with explicit placement: uniform cover
+     sizes and leftover rows centered — 5 books render 3 + a centered pair,
+     never the old 3+1+1 with holes (the user's grouping bug). */
+  .collage { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+  .collage img, .collage .mini-ph, .collage .gen-cover { width: 100%;
+    aspect-ratio: 2/3; object-fit: cover; border-radius: 10px; }
   .collage img { background: var(--accent-soft); display: block; }
+  .collage img, .collage .gen-cover {
+    box-shadow: 0 1px 2px rgba(20, 45, 70, .12), 0 4px 10px -3px rgba(20, 45, 70, .30); }
   .mini-ph { background: #d9e7f4; color: #8ba5bf; display: flex; align-items: center;
     justify-content: center; border: 1.5px dashed rgba(31, 111, 208, .26); }
   .mini-ph .ic { width: 52%; height: 52%; }
-  .collage.single .mini-ph .ic { width: 50%; height: 50%; }
-  /* T30 · odd-count collages: the last cover stands alone, centered */
-  .collage > .solo { grid-column: 1 / -1; justify-self: center; }
-  /* banner tab — bold white caps on the banner blue, flush on the frame (the reference) */
-  .group-label { position: absolute; top: -16px; left: 12px;
-    background: var(--banner); color: #fff; border-radius: 7px;
-    padding: 4px 12px; font-size: .78rem; font-weight: 700; letter-spacing: .09em;
-    text-transform: uppercase;
-    max-width: calc(100% - 24px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    box-shadow: 0 2px 6px rgba(20, 50, 80, .3); }
-  /* count pill tucked inside the cluster corner — like the reference's #tabs */
-  .group-badge { position: absolute; top: 16px; right: 16px; background: var(--navy);
-    color: #fff; border-radius: 999px; padding: 3px 9px; font-size: .7rem;
-    font-weight: 700; box-shadow: 0 2px 6px rgba(20, 50, 80, .3); z-index: 1; }
+  /* T31 · friendly label — a soft blue pill sticker on the card corner */
+  .group-head { display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; margin: 1px 2px 9px; }
+  .group-label { background: var(--banner); color: #fff; border-radius: 999px;
+    padding: 4px 13px; font-size: .8rem; font-weight: 700; letter-spacing: .015em;
+    max-width: 72%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    box-shadow: 0 2px 6px rgba(20, 50, 80, .25); }
+  /* T31 · count = white pill with navy text (the reference's #tabs) — no black */
+  .group-badge { background: #fff; color: var(--navy); border: 1px solid rgba(34, 56, 78, .14);
+    border-radius: 999px; padding: 2px 10px; font-size: .72rem;
+    font-weight: 700; box-shadow: 0 1px 4px rgba(20, 45, 70, .16); flex: none; }
 
   /* ---------------------------------------------------------------- year stats tile */
-  .stat-tile { background: linear-gradient(160deg, #2c4a68, #1e3349); border: none;
+  /* T31 · accent panel, lightened — a mid banner-blue gradient, not a black block
+     on the icy field (the user's "negru pe albastru" complaint). */
+  .stat-tile { background: linear-gradient(160deg, #33689f, #22456e); border: none;
     color: #fff; cursor: default; padding: 16px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 3px 12px rgba(20, 45, 70, .45); }
-  .stat-tile:hover { transform: rotate(var(--tilt, 0deg));
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 3px 12px rgba(20, 45, 70, .45); }
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 3px 14px rgba(20, 45, 70, .35); }
+  .stat-tile:hover { transform: none;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 3px 14px rgba(20, 45, 70, .35); }
   .stat-title { display: flex; align-items: center; gap: 8px; font-size: 1.12rem;
     font-weight: 600; margin-bottom: 10px; color: #fff; font-family: var(--serif); }
   .stat-rows { display: grid; gap: 8px; }
@@ -347,8 +350,6 @@
   .stat-row b { font-size: 1.3rem; }
   .stat-row .ic { width: 1.15em; height: 1.15em; }
   .stat-label { font-size: .8rem; opacity: .92; }
-  .stat-glyphs { display: flex; gap: 7px; margin-top: 14px; opacity: .7; }
-  .stat-glyphs .ic { width: 17px; height: 17px; }
 
   /* ---------------------------------------------------------------- detail card */
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px;
@@ -686,7 +687,6 @@ function generatedCover(b, ctx) {
     return d;
   }
   d.appendChild(h('span', 'gc-title', b.title || t('untitled')));
-  d.appendChild(h('i', 'gc-orn'));                       // T30 · diamond ornament
   const sub = [b.author, b.year].filter(Boolean).join(' · ');
   if (sub) d.appendChild(h('span', 'gc-sub', sub));
   return d;
@@ -723,10 +723,12 @@ function emptyArt(kind) {
 // T30b · demo covers are data URLs persisted in localStorage; bump this when
 // the mockCover design changes — older generations regenerate at boot, so the
 // deepened cloth (white lettering that pops) always shows, even on old data.
-const COVER_GEN = 3;
-// T30 · book-cloth design (same language as the CSS generated covers): cloth
-// hues deepened so the white lettering always pops, linen texture, spine
-// shading, double-rule frame, stamped title panel, ornament, small-caps author.
+const COVER_GEN = 6;
+// T31 · clean cloth cover (same language as the CSS generated covers): cloth
+// gradient + linen + spine shading, and the title is the hero — the double-rule
+// frame, diamond ornament and title panel read as wireframe clutter at collage
+// size. Font 40/300 ≈ 13% of the cover, so it survives a 50px thumbnail and
+// matches the CSS mini covers' container-query title scale.
 function mockCover(title, author, year, hue) {
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const words = String(title).split(/\s+/);
@@ -738,13 +740,10 @@ function mockCover(title, author, year, hue) {
   }
   if (cur) lines.push(cur);
   const shown = lines.slice(0, 4);
-  // T30c · title-only cover (the caption under the card carries author·year —
-  // the author line was clutter at collage size); panel centered on the cloth.
-  const panelH = shown.length * 40 + 30;
+  const panelH = shown.length * 48;
   const panelY = Math.round((450 - panelH) / 2);
-  const ornY = panelY - 44;
   const titleSvg = shown.map((ln, i) =>
-    `<text x="150" y="${panelY + 40 + i * 40}" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="600" font-size="32" letter-spacing=".5" fill="#fff">${esc(ln)}</text>`).join('');
+    `<text x="150" y="${panelY + 38 + i * 48}" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="600" font-size="40" letter-spacing=".5" fill="#fff">${esc(ln)}</text>`).join('');
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450">'
     + '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">'
     + `<stop offset="0" stop-color="hsl(${hue}, 44%, 42%)"/><stop offset="1" stop-color="hsl(${hue}, 48%, 28%)"/>`
@@ -752,15 +751,14 @@ function mockCover(title, author, year, hue) {
     + '<pattern id="lin" width="3" height="3" patternUnits="userSpaceOnUse">'
     + '<rect width="1" height="3" fill="rgba(255,255,255,.035)"/>'
     + '<rect width="3" height="1" fill="rgba(0,0,0,.05)"/>'
-    + '</pattern></defs>'
+    + '</pattern>'
+    + '<linearGradient id="bw" x1="0" y1="1" x2="0" y2="0">'
+    + '<stop offset="0" stop-color="rgba(255,255,255,.09)"/><stop offset="1" stop-color="rgba(255,255,255,0)"/>'
+    + '</linearGradient></defs>'
     + '<rect width="300" height="450" fill="url(#g)"/>'
     + '<rect width="300" height="450" fill="url(#lin)"/>'
     + '<rect width="13" height="450" fill="rgba(0,0,0,.26)"/>'
-    + '<rect y="315" width="300" height="135" fill="rgba(255,255,255,.07)"/>'
-    + '<rect x="16" y="16" width="268" height="418" rx="3" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="2.5"/>'
-    + '<rect x="23" y="23" width="254" height="404" rx="2" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="1"/>'
-    + `<rect x="145" y="${ornY}" width="10" height="10" transform="rotate(45 150 ${ornY + 5})" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="1.6"/>`
-    + `<rect x="42" y="${panelY}" width="216" height="${panelH}" rx="3" fill="none" stroke="rgba(255,255,255,.38)" stroke-width="1.6"/>`
+    + '<rect y="315" width="300" height="135" fill="url(#bw)"/>'
     + titleSvg
     + '</svg>';
   return 'data:image/svg+xml,' + encodeURIComponent(svg);
@@ -1452,34 +1450,59 @@ function yearBooks(year) {
   return books.filter(b => { const k = groupKeyOf(b); return k && k.year === String(year); });
 }
 
-// A group tile: collage of up to 9 cover thumbnails + label banner + count badge.
+// A group tile: collage of up to 9 cover thumbnails + label pill + count badge.
+// T31 · collagePlacements() gives every cover an explicit cell on the 6-column
+// subgrid: uniform cover sizes, and a leftover row is CENTERED under the full
+// rows — 5 books render 3 + a centered pair, 7 render 3+3+1 centered. No holes,
+// no mismatched widths (the old 3+1+1 solo layout read as broken).
+function collagePlacements(n) {
+  const out = [];
+  if (n <= 0) return out;
+  if (n === 1) { out.push({ col: 2, span: 4 }); return out; }        // single cover, centered feature
+  if (n === 2) return [{ col: 1, span: 3 }, { col: 4, span: 3 }];    // a pair
+  if (n === 3) return [{ col: 1, span: 2 }, { col: 3, span: 2 }, { col: 5, span: 2 }];
+  if (n === 4) {                                                     // 2×2
+    for (const col of [1, 4]) out.push({ col, span: 3 });
+    for (const col of [1, 4]) out.push({ col, span: 3 });
+    return out;
+  }
+  let i = 0;                                                         // n >= 5: rows of three
+  while (i + 3 <= n) {
+    for (let k = 0; k < 3; k++) out.push({ col: 1 + 2 * k, span: 2 });
+    i += 3;
+  }
+  const rem = n - i;                                                 // leftover row, centered
+  if (rem === 2) out.push({ col: 2, span: 2 }, { col: 4, span: 2 });
+  else if (rem === 1) out.push({ col: 3, span: 2 });
+  return out;
+}
+
 function groupTile({ label, hash, books: list }) {
   const tile = h('button', 'group-tile');
   tile.type = 'button';
-  // 1 book: single column so the cover fills the tile; 2-4: two columns; many: three.
-  const cols = list.length === 1 ? 1 : list.length <= 4 ? 2 : 3;
-  const coll = h('div', 'collage' + (cols === 1 ? ' single' : ''));
-  coll.style.gridTemplateColumns = 'repeat(' + cols + ', 1fr)';
   const shown = applySort(list).slice(0, 9);   // T21 — newest covers first inside the tile
-  for (const b of shown) {
-    if (b.cover) {
-      const img = document.createElement('img');
-      img.src = b.cover; img.alt = ''; img.loading = 'eager';   // few images, top of page
-      img.onerror = () => img.replaceWith(generatedCover(b, 'mini'));
-      coll.appendChild(img);
-    } else {
-      coll.appendChild(generatedCover(b, 'mini'));
-    }
-  }
-  // T30 · odd collages: center the lone last cover instead of leaving a hole
-  if (shown.length > 1 && shown.length % 2 === 1 && coll.lastElementChild) {
-    const el = coll.lastElementChild;
-    el.classList.add('solo');
-    el.style.width = cols === 3 ? 'calc(33.33% - 3.4px)' : 'calc(50% - 2.5px)';
-  }
+  const thumb = (b) => {
+    if (!b.cover) return generatedCover(b, 'mini');
+    const img = document.createElement('img');
+    img.src = b.cover; img.alt = ''; img.loading = 'eager';   // few images, top of page
+    img.onerror = () => img.replaceWith(generatedCover(b, 'mini'));
+    return img;
+  };
+  const coll = h('div', 'collage');
+  const placements = collagePlacements(shown.length);
+  shown.forEach((b, i) => {
+    const el = thumb(b);
+    const p = placements[i];
+    el.style.gridColumn = p.col + ' / span ' + p.span;
+    coll.appendChild(el);
+  });
   tile.appendChild(coll);
-  tile.appendChild(h('div', 'group-label', label));
-  tile.appendChild(h('div', 'group-badge', '#' + list.length));
+  // T31 · header row INSIDE the card — the label pill and the count badge sit
+  // above the collage, never overlapping a cover (the old corner stickers did).
+  const head = h('div', 'group-head');
+  head.appendChild(h('span', 'group-label', label));
+  head.appendChild(h('span', 'group-badge', '#' + list.length));
+  tile.insertBefore(head, coll);
   tile.onclick = () => navigate(hash);
   tile.setAttribute('aria-label', label + ' — ' + list.length + ' ' + (list.length === 1 ? t('bookWord') : t('booksWord')));
   return tile;
@@ -1507,9 +1530,6 @@ function statTile() {
   rows.appendChild(statRow(icon('book'), read, read === 1 ? t('bookRead') : t('booksRead')));
   rows.appendChild(statRow(icon('plusCircle'), added, added === 1 ? t('bookAdded') : t('booksAdded')));
   tile.appendChild(rows);
-  const glyphs = h('div', 'stat-glyphs');            // the reference's tiny book row
-  for (let i = 0; i < 6; i++) glyphs.appendChild(icon('book'));
-  tile.appendChild(glyphs);
   return tile;
 }
 
