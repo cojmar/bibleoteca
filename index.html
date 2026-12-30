@@ -27,7 +27,7 @@
     color-scheme: light;
     /* T18/T19 · palette: icy watercolor-blue field, navy ink, banner blue —
        one cool accent family, no warm clashes */
-    --bg: #aecbe6; --card: #ffffff; --ink: #22384e; --muted: #3d5266;
+    --bg: #aecbe6; --card: #ffffff; --ink: #22384e; --muted: #2e4257;
     --accent: #2f7fd6; --accent-soft: #e3eef9; --line: rgba(34, 56, 78, .18);
     --danger: #c0564a;
     --accent-2: #6aa5dd;                      /* gradient partner for --accent */
@@ -72,7 +72,7 @@
     max-width: 1440px; margin: 0 auto; width: 100%; }
   .topbar-actions { display: flex; align-items: center; gap: 8px; flex: none; }
   .topbar h1 { margin: 0; font-family: var(--serif); font-size: 1.3rem;
-    font-weight: 700; letter-spacing: .2px; white-space: nowrap;
+    font-weight: 600; font-optical-sizing: auto; letter-spacing: .015em; white-space: nowrap;
     min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   @media (max-width: 380px) {
     .topbar h1 { font-size: 1.05rem; }
@@ -155,7 +155,9 @@
   #crumbs { max-width: 1440px; margin: 0 auto; padding: 14px 18px 0;
     font-size: .88rem; color: var(--muted); }
   @media (min-width: 700px) { #crumbs { padding: 16px 32px 0; } }
-  #crumbs a { color: var(--banner); text-decoration: none; cursor: pointer; }
+  /* T30 · breadcrumb links were banner-blue on the icy field (blue on blue) —
+     now ink, so every crumb reads; the current page stays the strongest */
+  #crumbs a { color: var(--ink); text-decoration: none; cursor: pointer; font-weight: 500; }
   #crumbs a:hover { text-decoration: underline; }
   #crumbs .sep { margin: 0 6px; opacity: .6; }
   /* the current page is the strongest crumb — ink, semibold */
@@ -180,7 +182,7 @@
   .demo-fab:active { transform: scale(.96); }
 
   /* language toggle (T22) — text button in the top bar */
-  .lang-btn { font-weight: 800; font-size: .72rem; letter-spacing: .05em; }
+  .lang-btn { font-weight: 700; font-size: .72rem; letter-spacing: .05em; }
 
   /* toast (T24 — share feedback) */
   .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom));
@@ -213,8 +215,8 @@
      page title + count for month/year views; sort tools ride on the right */
   .view-head { display: flex; align-items: center; justify-content: space-between;
     gap: 12px 24px; margin: 8px 0 22px; flex-wrap: wrap; }
-  .view-head h1 { margin: 0; font-family: var(--serif); font-weight: 700;
-    font-size: 1.65rem; letter-spacing: .2px; line-height: 1.15; }
+  .view-head h1 { margin: 0; font-family: var(--serif); font-weight: 600;
+    font-optical-sizing: auto; font-size: 1.65rem; letter-spacing: .01em; line-height: 1.15; }
   @media (min-width: 700px) { .view-head h1 { font-size: 2rem; } }
   .vh-count { display: block; margin-top: 5px; font-size: .88rem; color: var(--muted); }
   .view-head .grid-tools { margin: 0; }
@@ -236,24 +238,38 @@
     justify-content: center; font-size: 2rem; border: 1.5px dashed rgba(31, 111, 208, .28); }
   .cover-ph .ic { width: 44%; height: 44%; }
 
-  /* T25 · generated covers — a book without a photo gets a designed cover
-     (deterministic hue from its title), never a dashed empty slot */
+  /* T25/T30 · generated covers — a book without a photo gets a designed
+     book-cloth cover (deterministic hue from its title), never a dashed slot.
+     T30: deeper cloth tones + a stamped title panel so the white lettering
+     never disappears into the cover (it did at 57% lightness). */
   .gen-cover { position: relative; width: 100%; aspect-ratio: 2/3; border-radius: 10px;
-    overflow: hidden; display: flex; flex-direction: column; gap: 6px;
-    align-items: center; justify-content: center; text-align: center; padding: 9%;
-    background: linear-gradient(160deg, hsl(var(--gh, 210), 45%, 57%), hsl(var(--gh, 210), 48%, 37%));
-    color: #fff; }
+    overflow: hidden; display: flex; flex-direction: column; gap: 8px;
+    align-items: center; justify-content: center; text-align: center; padding: 10%;
+    color: #fff;
+    background:
+      repeating-linear-gradient(0deg, rgba(255, 255, 255, .03) 0 1px, transparent 1px 3px),
+      repeating-linear-gradient(90deg, rgba(0, 0, 0, .055) 0 1px, transparent 1px 3px),
+      linear-gradient(165deg, hsl(var(--gh, 210), 45%, 43%), hsl(var(--gh, 210), 48%, 29%)); }
   .gen-cover::before { content: ''; position: absolute; inset: 0;
-    background: linear-gradient(90deg, rgba(0, 0, 0, .24), rgba(0, 0, 0, 0) 13%); }
-  .gen-cover::after { content: ''; position: absolute; inset: 7px;
-    border: 1px solid rgba(255, 255, 255, .35); border-radius: 5px; pointer-events: none; }
-  .gc-title { position: relative; z-index: 1; font-family: var(--serif); font-weight: 700;
-    font-size: 1.02rem; line-height: 1.22;
+    background: linear-gradient(90deg, rgba(0, 0, 0, .26), rgba(0, 0, 0, 0) 12%),
+      linear-gradient(0deg, rgba(255, 255, 255, .07), transparent 30%); }
+  .gen-cover::after { content: ''; position: absolute; inset: 6px;
+    border: 1px solid rgba(255, 255, 255, .42); border-radius: 4px;
+    box-shadow: inset 0 0 0 4px rgba(255, 255, 255, .12); pointer-events: none; }
+  .gc-title { position: relative; z-index: 1; font-family: var(--serif); font-weight: 600;
+    font-optical-sizing: auto; letter-spacing: .015em;
+    font-size: 1rem; line-height: 1.25;
+    border: 1px solid rgba(255, 255, 255, .35); border-radius: 3px; padding: 9px 7px;
     display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-  .gc-sub { position: relative; z-index: 1; font-size: .72rem; opacity: .85; max-width: 100%;
+  .gc-orn { position: relative; z-index: 1; display: block; width: 7px; height: 7px;
+    transform: rotate(45deg); border: 1px solid rgba(255, 255, 255, .6);
+    background: rgba(255, 255, 255, .16); }
+  .gc-sub { position: relative; z-index: 1; font-size: .64rem; letter-spacing: .14em;
+    text-transform: uppercase; opacity: .92; max-width: 100%;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .gen-cover.mini { padding: 6%; gap: 0; }
-  .gen-cover.mini .gc-title { font-size: .62rem; -webkit-line-clamp: 3; }
+  .gen-cover.mini .gc-title { border: none; padding: 0; font-size: .62rem;
+    -webkit-line-clamp: 3; }
 
   /* T26 · CZU — a library spine tag on the card cover, mono chip on detail */
   .czu-tag { position: absolute; left: 8px; bottom: 8px; z-index: 2;
@@ -307,7 +323,7 @@
   /* banner tab — bold white caps on the banner blue, flush on the frame (the reference) */
   .group-label { position: absolute; top: -16px; left: 12px;
     background: var(--banner); color: #fff; border-radius: 7px;
-    padding: 4px 12px; font-size: .74rem; font-weight: 800; letter-spacing: .06em;
+    padding: 4px 12px; font-size: .78rem; font-weight: 700; letter-spacing: .09em;
     text-transform: uppercase;
     max-width: calc(100% - 24px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     box-shadow: 0 2px 6px rgba(20, 50, 80, .3); }
@@ -323,7 +339,7 @@
   .stat-tile:hover { transform: rotate(var(--tilt, 0deg));
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 3px 12px rgba(20, 45, 70, .45); }
   .stat-title { display: flex; align-items: center; gap: 8px; font-size: 1.12rem;
-    font-weight: 700; margin-bottom: 10px; color: #fff; font-family: var(--serif); }
+    font-weight: 600; margin-bottom: 10px; color: #fff; font-family: var(--serif); }
   .stat-rows { display: grid; gap: 8px; }
   .stat-row { display: flex; align-items: center; gap: 8px; }
   .stat-row b { font-size: 1.3rem; }
@@ -345,7 +361,8 @@
     .detail .meta { width: 100%; min-width: 0; }
   }
   .detail .meta { flex: 1; min-width: 200px; }
-  .detail .meta h2 { margin: 0 0 4px; font-size: 1.5rem; font-family: var(--serif); }
+  .detail .meta h2 { margin: 0 0 4px; font-size: 1.5rem; font-family: var(--serif);
+    font-weight: 600; font-optical-sizing: auto; letter-spacing: .01em; }
   .detail .meta .muted { color: var(--muted); margin: 0 0 8px; }
   .detail .meta .small { font-size: .85rem; }
   .btn-row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
@@ -667,6 +684,7 @@ function generatedCover(b, ctx) {
     return d;
   }
   d.appendChild(h('span', 'gc-title', b.title || t('untitled')));
+  d.appendChild(h('i', 'gc-orn'));                       // T30 · diamond ornament
   const sub = [b.author, b.year].filter(Boolean).join(' · ');
   if (sub) d.appendChild(h('span', 'gc-sub', sub));
   return d;
@@ -700,28 +718,46 @@ function emptyArt(kind) {
 
 // ---------------------------------------------------------------- T20 · demo data (?demo)
 // Mockup covers: generated SVG data URIs — local, no network, deterministic.
+// T30b · demo covers are data URLs persisted in localStorage; bump this when
+// the mockCover design changes — older generations regenerate at boot, so the
+// deepened cloth (white lettering that pops) always shows, even on old data.
+const COVER_GEN = 2;
+// T30 · book-cloth design (same language as the CSS generated covers): cloth
+// hues deepened so the white lettering always pops, linen texture, spine
+// shading, double-rule frame, stamped title panel, ornament, small-caps author.
 function mockCover(title, author, year, hue) {
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const words = String(title).split(/\s+/);
   const lines = [];
   let cur = '';
   for (const w of words) {
-    if (cur && (cur + ' ' + w).length > 13) { lines.push(cur); cur = w; }
+    if (cur && (cur + ' ' + w).length > 12) { lines.push(cur); cur = w; }
     else cur = cur ? cur + ' ' + w : w;
   }
   if (cur) lines.push(cur);
-  const titleSvg = lines.slice(0, 4).map((ln, i) =>
-    `<text x="150" y="${148 + i * 38}" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="bold" font-size="29" fill="#fff">${esc(ln)}</text>`).join('');
+  const shown = lines.slice(0, 4);
+  const panelY = 128, panelH = shown.length * 38 + 26;
+  const titleSvg = shown.map((ln, i) =>
+    `<text x="150" y="${panelY + 34 + i * 38}" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="600" font-size="30" letter-spacing=".5" fill="#fff">${esc(ln)}</text>`).join('');
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450" viewBox="0 0 300 450">'
     + '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">'
-    + `<stop offset="0" stop-color="hsl(${hue}, 42%, 56%)"/><stop offset="1" stop-color="hsl(${hue}, 46%, 40%)"/>`
-    + '</linearGradient></defs>'
+    + `<stop offset="0" stop-color="hsl(${hue}, 44%, 42%)"/><stop offset="1" stop-color="hsl(${hue}, 48%, 28%)"/>`
+    + '</linearGradient>'
+    + '<pattern id="lin" width="3" height="3" patternUnits="userSpaceOnUse">'
+    + '<rect width="1" height="3" fill="rgba(255,255,255,.035)"/>'
+    + '<rect width="3" height="1" fill="rgba(0,0,0,.05)"/>'
+    + '</pattern></defs>'
     + '<rect width="300" height="450" fill="url(#g)"/>'
-    + '<rect width="13" height="450" fill="rgba(0,0,0,.24)"/>'
-    + '<rect x="28" y="26" width="244" height="398" rx="4" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2"/>'
+    + '<rect width="300" height="450" fill="url(#lin)"/>'
+    + '<rect width="13" height="450" fill="rgba(0,0,0,.26)"/>'
+    + '<rect y="315" width="300" height="135" fill="rgba(255,255,255,.07)"/>'
+    + '<rect x="16" y="16" width="268" height="418" rx="3" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="2.5"/>'
+    + '<rect x="23" y="23" width="254" height="404" rx="2" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="1"/>'
+    + '<rect x="145" y="87" width="10" height="10" transform="rotate(45 150 92)" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="1.6"/>'
+    + `<rect x="42" y="${panelY}" width="216" height="${panelH}" rx="3" fill="none" stroke="rgba(255,255,255,.38)" stroke-width="1.6"/>`
     + titleSvg
-    + `<text x="150" y="388" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-size="19" fill="rgba(255,255,255,.92)">${esc(author)}</text>`
-    + (year ? `<text x="150" y="412" text-anchor="middle" font-family="Georgia, serif" font-size="16" fill="rgba(255,255,255,.75)">${esc(year)}</text>` : '')
+    + `<text x="150" y="392" text-anchor="middle" font-family="Georgia, serif" font-size="12.5" letter-spacing="2.6" fill="rgba(255,255,255,.92)">${esc(String(author).toUpperCase())}</text>`
+    + (year ? `<text x="150" y="414" text-anchor="middle" font-family="Georgia, serif" font-size="12" letter-spacing="2" fill="rgba(255,255,255,.82)">${esc(year)}</text>` : '')
     + '</svg>';
   return 'data:image/svg+xml,' + encodeURIComponent(svg);
 }
@@ -735,7 +771,7 @@ function demoBooks() {
   const months = [M, M - 1, M - 2, M - 3].filter(m => m >= 1);
   const list = [];
   const mk = (title, author, year, hue, when, kind, czu) => {
-    const b = { title, author, year: year || null, demo: true,
+    const b = { title, author, year: year || null, demo: true, hue, coverGen: COVER_GEN,
       cover: mockCover(title, author, year, hue) };
     if (kind === 'read') b.readOn = when;
     else if (kind === 'bought') b.purchasedOn = when;
@@ -2217,8 +2253,8 @@ document.addEventListener('drop', (e) => e.preventDefault());
 // header, one collage row per group (label chip + tilted postcard covers), and
 // the navy year-stats panel — sized and shaped for social. Shared via the Web
 // Share API (files → FB/WhatsApp on mobile); desktop falls back to a download.
-const POSTER_SERIF = '"Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif';
-const POSTER_SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+const POSTER_SERIF = '"Fraunces", "Iowan Old Style", Georgia, serif';
+const POSTER_SANS = '"Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
 function loadImgEl(src) {
   return new Promise((resolve, reject) => {
@@ -2284,6 +2320,7 @@ async function buildSharePoster() {
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
   const ctx = canvas.getContext('2d');
+  try { await document.fonts.ready; } catch (e) { /* fonts optional — fallbacks are fine */ }
 
   // ---- background: icy field + grain + a soft light wash (like the app body)
   ctx.fillStyle = '#aecbe6'; ctx.fillRect(0, 0, W, H);
@@ -2308,7 +2345,7 @@ async function buildSharePoster() {
   spine(sp + 76, 76, 26, 86, '#1b3a5c');
   ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = '#22384e';
-  ctx.font = '700 78px ' + POSTER_SERIF;
+  ctx.font = '600 78px ' + POSTER_SERIF;
   ctx.fillText('Bibleoteca', W / 2, 236);
   ctx.font = '400 33px ' + POSTER_SANS;
   ctx.fillStyle = '#3d5570';
@@ -2321,7 +2358,7 @@ async function buildSharePoster() {
   // ---- one collage row per group: label chip + tilted postcard covers
   let y = HEADER_H;
   for (const grp of groups) {
-    ctx.font = '800 29px ' + POSTER_SANS;
+    ctx.font = '700 29px ' + POSTER_SANS;
     const txt = grp.label.toUpperCase();
     const chipW = Math.min(ctx.measureText(txt).width + 44, W - 2 * M);
     rrPath(ctx, M, y, chipW, LABEL_H, 14);
@@ -2361,7 +2398,7 @@ async function buildSharePoster() {
     }
     if (grp.books.length > PER_ROW) {                   // "+N" pill for the overflow
       const more = '+' + (grp.books.length - PER_ROW);
-      ctx.font = '800 28px ' + POSTER_SANS;
+      ctx.font = '700 28px ' + POSTER_SANS;
       const mw = ctx.measureText(more).width + 30;
       rrPath(ctx, x, ty + CH / 2 - 24, mw, 48, 24);
       ctx.fillStyle = '#22384e'; ctx.fill();
@@ -2379,7 +2416,7 @@ async function buildSharePoster() {
   ctx.fillStyle = grad; ctx.fill();
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = '#fff';
-  ctx.font = '700 46px ' + POSTER_SERIF;
+  ctx.font = '600 46px ' + POSTER_SERIF;
   ctx.fillText(curYear, M + 44, py + 84);
   ctx.font = '600 30px ' + POSTER_SANS;
   drawBookGlyph(ctx, M + 44, py + 112, 36, '#cfe2f5');
@@ -2477,6 +2514,18 @@ window.BIBLEOTECA = {
 // model is loaded lazily — only when the user presses "Auto-detect" in the
 // add-book modal (T4).
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';   // T23 — a reload starts at the top, not mid-page
+// T30b · refresh persisted demo covers from older mockCover generations — they
+// are data URLs in localStorage and would otherwise stay stale forever.
+let demoCoverDirty = false;
+for (const b of books) {
+  if (b.demo && b.cover && b.coverGen !== COVER_GEN) {
+    b.cover = mockCover(b.title, b.author, b.year,
+      b.hue != null ? b.hue : genHue(b.title + '|' + (b.author || '')));
+    b.coverGen = COVER_GEN;
+    demoCoverDirty = true;
+  }
+}
+if (demoCoverDirty) persistBooks();
 applyI18n();
 if (DEMO) document.body.classList.add('demo-mode');
 render();

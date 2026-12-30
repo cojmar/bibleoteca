@@ -254,6 +254,31 @@ button inside the add-book modal.
     `http://host/` and `http://host/bibleoteca/`; probe the live site after
     push.
 
+## Round 7 — production aesthetics: fonts + contrast (user feedback, 2026-12-30)
+
+> User: the aesthetics are junior-level — clunky fonts ("din topor") and text
+> in the same color as its background. The blue theme stays; the craft is fixed.
+> (A warm-paper palette was tried and rejected — "you changed all the colors";
+> the problem was never the palette.)
+
+- [x] **T30 — Typography + cover-contrast pass (blue theme kept)** — 2026-12-30
+  - Fonts: Fraunces 700 → **600** with `font-optical-sizing: auto` + slight
+    tracking (wordmark, view headings, detail title, stat title, cover titles);
+    800 → 700 (group labels, language button); poster canvas fonts switch to
+    **Fraunces/Inter** at the same weights, awaited via `document.fonts.ready`.
+  - Contrast (text = background fixes): generated/mock covers deepen their
+    cloth gradient (57%/37% → 43%/29% lightness) so the white lettering pops;
+    `--muted` darkened (#3d5266 → #33475c, same blue family) for the meta text
+    on the icy field; breadcrumb links banner-blue-on-blue → ink.
+  - Cover design (same language in CSS + SVG): linen texture, spine shading,
+    double-rule frame, stamped title panel, diamond ornament, small-caps author.
+  - Stale demo covers: they are data URLs persisted in localStorage — `COVER_GEN`
+    stamps each demo book and the boot loop regenerates older generations, so an
+    old install never keeps showing pale covers. `--muted` → #2e4257 (readable
+    meta text on the icy field).
+  - Acceptance: desktop + mobile screenshots show readable lettering everywhere
+    (covers, crumbs, meta); `node --check` clean; share poster regenerated.
+
 ## Appendix — v1 spec (archived, verbatim)
 
 ````markdown
