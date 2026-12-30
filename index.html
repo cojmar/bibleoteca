@@ -571,7 +571,9 @@ function loadTransformers() {
       // Everything is served locally by server.js — no CDN, no HF hub at runtime.
       m.env.allowLocalModels = true;
       m.env.allowRemoteModels = false;
-      m.env.localModelPath = '/';
+      // Same subpath story as wasmPaths: the model dir is page-relative, not
+      // root-absolute ('/' would 404 under GitHub Pages' /bibleoteca/ subpath).
+      m.env.localModelPath = new URL('.', location.href).pathname;
       // ONNX Runtime fetches its .wasm binaries at runtime; point them at the local ort dist.
       // Absolute URL anchored to the PAGE: a bare relative path resolves against the ort
       // module URL and doubles, and a root-absolute path breaks subpath deploys
