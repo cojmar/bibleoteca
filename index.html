@@ -2210,15 +2210,25 @@ function showToast(msg) {
   toastTimer = setTimeout(() => { el.hidden = true; }, 2200);
 }
 
+// Unique, nicely formatted share filename — e.g. Bibleoteca-2026-12-30_14-25-08.png.
+// A fresh name per share means the browser never asks to re-download/replace.
+function shareFileName() {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, '0');
+  return 'Bibleoteca-' + d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) +
+    '_' + p(d.getHours()) + '-' + p(d.getMinutes()) + '-' + p(d.getSeconds()) + '.png';
+}
+
 async function shareLibrary() {
   if (!books.length) return;
   const btn = $('btn-share');
   btn.disabled = true;
+  const name = shareFileName();
   try {
     const canvas = await buildSharePoster();
     const blob = await new Promise((res) => canvas.toBlob(res, 'image/png'));
     if (!blob) throw new Error('poster encoding failed');
-    const file = new File([blob], 'bibleoteca.png', { type: 'image/png' });
+    const file = new File([blob], name, { type: 'image/png' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       // mobile: the OS share sheet → Facebook / WhatsApp / save to gallery
       await navigator.share({ files: [file], title: 'Bibleoteca', text: t('shareCaption') });
@@ -2226,7 +2236,7 @@ async function shareLibrary() {
       // desktop: download + toast
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      a.href = url; a.download = 'bibleoteca.png';
+      a.href = url; a.download = name;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -2256,7 +2266,7 @@ window.BIBLEOTECA = {
   loadDemo, clearDemo,
   get lang() { return lang; }, setLang, t, monthName,
   get filters() { return filters; },
-  buildSharePoster, shareLibrary,
+  buildSharePoster, shareLibrary, shareFileName,
   runOcr, extractTitleAuthor, findBooks, resolveCandidates,
   drawResized, enhanceCanvas, ensureModel, startModelLoad,
   render, navigate, parseRoute, openBookModal, closeBookModal,

@@ -181,6 +181,8 @@ button inside the add-book modal.
     chip + tilted postcard covers, +N overflow pill), navy year-stats panel.
   - Web Share API with the file (FB/WhatsApp on mobile); desktop falls back
     to a download + "saved" toast. Disabled when the library is empty.
+  - Unique dated filename — `Bibleoteca-YYYY-MM-DD_HH-MM-SS.png` — so the
+    browser never asks to re-download/replace a previous share.
   - Acceptance: share produces a PNG of everything; `BIBLEOTECA.buildSharePoster()`
     exposes it for console testing; the rest of the UI is untouched (git state).
 
