@@ -25,31 +25,105 @@
 
   :root {
     color-scheme: light;
-    /* T18/T19 · palette: icy watercolor-blue field, navy ink, banner blue —
-       one cool accent family, no warm clashes */
-    --bg: #aecbe6; --card: #ffffff; --ink: #22384e; --muted: #2e4257;
-    --accent: #2f7fd6; --accent-soft: #e3eef9; --line: rgba(34, 56, 78, .18);
-    --danger: #c0564a;
-    --accent-2: #6aa5dd;                      /* gradient partner for --accent */
-    --banner: #1f6fd0;                        /* month banner tabs / links / focus */
-    --navy: #22384e;                          /* primary buttons, count pills */
-    --serif: 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
-    --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    /* T37 · theme tokens — every color the UI consumes; html[data-theme] swaps
+       the whole set. Three curated themes, user-selectable + persisted (never
+       OS-driven, so every device shows the same chosen look):
+       biblioteca = icy watercolor blue (default) · noapte = dark reading room ·
+       papiro = warm old-library parchment. */
+    --bg: #aecbe6;                 /* field base */
+    --bg-top: #d0e2f2;             /* field gradient — light from above */
+    --bg-bot: #85a7c9;             /* field gradient — depth below */
+    --card: #ffffff;               /* elevated surface: cards, modal, inputs */
+    --card-line: rgba(34, 56, 78, .10);
+    --surface: rgba(255, 255, 255, .85);   /* icon buttons / search controls */
+    --topbar: rgba(235, 244, 251, .78);    /* sticky bar (blurred) */
+    --ink: #22384e; --muted: #2e4257;
+    --line: rgba(34, 56, 78, .18);
+    --accent: #2f7fd6; --accent-2: #6aa5dd; --accent-soft: #e3eef9;
+    --banner: #1f6fd0;             /* label pills, links, focus rings */
+    --primary-a: #2c4a68; --primary-b: #22384e; --primary-ink: #ffffff;
+    --badge-bg: #ffffff; --badge-ink: #22384e; --badge-line: rgba(34, 56, 78, .14);
+    --danger: #c0564a; --danger-soft: #fbeae7; --danger-line: #eccdc8;
+    --stat-a: #33689f; --stat-b: #22456e; --stat-ink: #ffffff;
+    --wash-1: rgba(255, 255, 255, .40);    /* top-left light wash */
+    --wash-2: rgba(46, 84, 122, .22);      /* bottom-right depth wash */
+    --wash-3: rgba(255, 255, 255, .16);
+    --spine: rgba(34, 56, 78, .05);        /* bookshelf-spine texture */
+    --spine-2: rgba(34, 56, 78, .032);
+    --vig: rgba(34, 56, 78, .15);          /* vignette — library lighting */
     --shadow-1: 0 1px 3px rgba(20, 45, 70, .10);
     --shadow-2: 0 4px 14px rgba(20, 45, 70, .18);
+    --serif: 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+    --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  }
+  /* T37 · Noapte — a dark reading room: deep navy field, elevated slate cards,
+     light ink. color-scheme:dark keeps form controls native + stops the UA
+     force-dark from double-inverting. */
+  html[data-theme="noapte"] {
+    color-scheme: dark;
+    --bg: #17222d; --bg-top: #253546; --bg-bot: #0e1620;
+    --card: #22303d; --card-line: rgba(255, 255, 255, .09);
+    --surface: rgba(255, 255, 255, .08);
+    --topbar: rgba(19, 28, 38, .80);
+    --ink: #e9eff5; --muted: #b3c2d1;
+    --line: rgba(255, 255, 255, .14);
+    --accent: #5fa3e3; --accent-2: #3d7fc4; --accent-soft: #2a3d50;
+    --banner: #4d92d8;
+    --primary-a: #4a8ed0; --primary-b: #3672b2; --primary-ink: #ffffff;
+    --badge-bg: #2a3947; --badge-ink: #dce7f1; --badge-line: rgba(255, 255, 255, .14);
+    --danger: #e08573; --danger-soft: #3a2a28; --danger-line: #5a3a34;
+    --stat-a: #2c4a68; --stat-b: #1a2c40; --stat-ink: #eaf1f8;
+    --wash-1: rgba(122, 162, 202, .10);
+    --wash-2: rgba(0, 0, 0, .32);
+    --wash-3: rgba(122, 162, 202, .06);
+    --spine: rgba(255, 255, 255, .035); --spine-2: rgba(255, 255, 255, .022);
+    --vig: rgba(0, 0, 0, .30);
+    --shadow-1: 0 1px 3px rgba(0, 0, 0, .30);
+    --shadow-2: 0 4px 14px rgba(0, 0, 0, .42);
+  }
+  /* T37 · Papiro — an old library: warm parchment field, ivory cards, sepia
+     ink, leather-brown accents. */
+  html[data-theme="papiro"] {
+    color-scheme: light;
+    --bg: #e0d3b4; --bg-top: #ece2ca; --bg-bot: #c9ba92;
+    --card: #fbf7ec; --card-line: rgba(122, 96, 58, .20);
+    --surface: rgba(251, 247, 236, .85);
+    --topbar: rgba(240, 232, 214, .82);
+    --ink: #3b3222; --muted: #5f523c;
+    --line: rgba(122, 96, 58, .24);
+    --accent: #a8763e; --accent-2: #c19a5f; --accent-soft: #f0e6d0;
+    --banner: #8a5a28;
+    --primary-a: #7a5a30; --primary-b: #5f4522; --primary-ink: #fbf7ec;
+    --badge-bg: #f4edda; --badge-ink: #5a4630; --badge-line: rgba(122, 96, 58, .20);
+    --danger: #b0563f; --danger-soft: #f3e2da; --danger-line: #e0c4b8;
+    --stat-a: #7a5a30; --stat-b: #563d1e; --stat-ink: #fbf7ec;
+    --wash-1: rgba(255, 250, 235, .50);
+    --wash-2: rgba(150, 120, 70, .16);
+    --wash-3: rgba(255, 250, 235, .30);
+    --spine: rgba(122, 96, 58, .06); --spine-2: rgba(122, 96, 58, .04);
+    --vig: rgba(122, 96, 58, .17);
+    --shadow-1: 0 1px 3px rgba(122, 96, 58, .14);
+    --shadow-2: 0 4px 14px rgba(122, 96, 58, .22);
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
   body { margin: 0; font-family: var(--sans);
     color: var(--ink);
     -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
-    /* icy watercolor paper: grain + soft washes, no external assets */
+    /* T38 · a library, not a color: paper grain + bookshelf-spine texture +
+       soft washes + a vignette, layered over a light-from-above gradient —
+       every layer a theme token, so all three themes get the depth. */
     background:
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .13 0 0 0 0 .22 0 0 0 0 .31 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E"),
-      radial-gradient(1200px 540px at 12% -80px, rgba(255, 255, 255, .40), transparent 70%),
-      radial-gradient(900px 460px at 100% 100%, rgba(46, 84, 122, .22), transparent 65%),
-      radial-gradient(700px 380px at 85% 22%, rgba(255, 255, 255, .16), transparent 60%),
-      var(--bg);
+      repeating-linear-gradient(90deg,
+        var(--spine) 0 3px, transparent 3px 8px,
+        var(--spine-2) 8px 12px, transparent 12px 21px,
+        var(--spine) 21px 23px, transparent 23px 34px),
+      radial-gradient(120% 90% at 50% 0%, transparent 55%, var(--vig)),
+      radial-gradient(1200px 540px at 12% -80px, var(--wash-1), transparent 70%),
+      radial-gradient(900px 460px at 100% 100%, var(--wash-2), transparent 65%),
+      radial-gradient(700px 380px at 85% 22%, var(--wash-3), transparent 60%),
+      linear-gradient(180deg, var(--bg-top), var(--bg) 46%, var(--bg-bot));
     background-attachment: fixed; }
   [hidden] { display: none !important; }
 
@@ -64,9 +138,9 @@
   .topbar { position: sticky; top: 0; z-index: 20;
     display: flex; flex-direction: column; align-items: stretch;
     padding: 10px 16px; padding-top: calc(10px + env(safe-area-inset-top));
-    background: rgba(235, 244, 251, .78);
+    background: var(--topbar);
     -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
-    border-bottom: 1px solid rgba(34, 56, 78, .12);
+    border-bottom: 1px solid var(--card-line);
     box-shadow: 0 1px 10px rgba(20, 45, 70, .07); }
   .topbar-row { display: flex; align-items: center; justify-content: space-between; gap: 10px;
     max-width: 1440px; margin: 0 auto; width: 100%; }
@@ -78,28 +152,34 @@
     .topbar h1 { font-size: 1.05rem; }
     .topbar .primary { padding: 10px 12px; font-size: .9rem; }
   }
-  .icon-btn { border: 1px solid var(--line); background: rgba(255, 255, 255, .85); color: var(--ink);
+  @media (max-width: 400px) {
+    /* five controls + the logo get tight — reclaim edge room so the Add button
+       never touches the viewport edge on small phones */
+    .topbar { padding-left: 12px; padding-right: 12px; }
+    .topbar-actions { gap: 6px; }
+  }
+  .icon-btn { border: 1px solid var(--line); background: var(--surface); color: var(--ink);
     border-radius: 999px; width: 40px; height: 40px; flex: none;
     display: flex; align-items: center; justify-content: center; font-size: 1rem;
     transition: border-color .12s ease, transform .12s ease, background .12s ease; }
   .icon-btn:hover { border-color: var(--banner); }
   .icon-btn:active { transform: scale(.94); }
-  .icon-btn.active { background: #d9e9fa; border-color: var(--banner); color: var(--banner); }
+  .icon-btn.active { background: var(--accent-soft); border-color: var(--banner); color: var(--banner); }
   #search-bar { display: flex; align-items: center; gap: 6px; margin-top: 10px;
     max-width: 1440px; margin-left: auto; margin-right: auto; width: 100%;
     animation: rise .2s ease; }
   #search-bar input { flex: 1; min-width: 0; padding: 10px 14px;
     border: 1px solid var(--line); border-radius: 999px; font: inherit; font-size: 1rem;
-    color: var(--ink); background: #fff;
+    color: var(--ink); background: var(--card);
     transition: border-color .12s ease, box-shadow .12s ease; }
   #search-bar input:focus { outline: none; border-color: var(--banner);
     box-shadow: 0 0 0 3px rgba(31, 111, 208, .18); }
   #search-bar input::-webkit-search-cancel-button { display: none; }
-  #search-bar button { border: 1px solid var(--line); background: rgba(255, 255, 255, .85);
+  #search-bar button { border: 1px solid var(--line); background: var(--surface);
     color: var(--muted); width: 34px; height: 34px; flex: none; border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
     transition: background .12s ease, border-color .12s ease, color .12s ease; }
-  #search-bar button:hover { background: #fff; border-color: var(--banner); color: var(--ink); }
+  #search-bar button:hover { background: var(--card); border-color: var(--banner); color: var(--ink); }
   .search-count { margin: 2px 0 12px; font-size: .9rem; color: var(--ink); }
 
   /* ---------------------------------------------------------------- sort tools */
@@ -122,9 +202,9 @@
     transition: border-color .12s ease, background .12s ease, color .12s ease, transform .12s ease; }
   .chip:hover { border-color: var(--banner); }
   .chip:active { transform: scale(.95); }
-  .chip.active { background: var(--navy); border-color: var(--navy); color: #fff; }
-  .chip-clear { color: var(--danger); border-color: #eccdc8; }
-  .chip-clear:hover { background: #fbeae7; border-color: var(--danger); }
+  .chip.active { background: var(--primary-b); border-color: var(--primary-b); color: var(--primary-ink); }
+  .chip-clear { color: var(--danger); border-color: var(--danger-line); }
+  .chip-clear:hover { background: var(--danger-soft); border-color: var(--danger); }
 
   button { font: inherit; cursor: pointer; }
   /* T17 · one icon system: stroke SVGs inherit currentColor — no emoji in the UI */
@@ -133,8 +213,8 @@
   .ic.logo { width: 1.45em; height: 1.45em; vertical-align: -0.3em; }
   .primary, .secondary, .danger { display: inline-flex; align-items: center;
     justify-content: center; gap: 8px; }
-  .primary { background: linear-gradient(180deg, #2c4a68, var(--navy));
-    color: #fff; border: 1px solid transparent; border-radius: 999px; padding: 10px 18px;
+  .primary { background: linear-gradient(180deg, var(--primary-a), var(--primary-b));
+    color: var(--primary-ink); border: 1px solid transparent; border-radius: 999px; padding: 10px 18px;
     font-weight: 600; box-shadow: 0 2px 8px rgba(34, 56, 78, .35);
     transition: transform .12s ease, box-shadow .12s ease, filter .12s ease; }
   .primary:hover { filter: brightness(1.15); box-shadow: 0 3px 12px rgba(34, 56, 78, .45); }
@@ -144,10 +224,10 @@
     transition: transform .12s ease, border-color .12s ease; }
   .secondary:hover { border-color: var(--banner); }
   .secondary:active { transform: scale(.97); }
-  .danger { background: #fff; color: var(--danger); border: 1px solid #eccdc8;
+  .danger { background: var(--card); color: var(--danger); border: 1px solid var(--danger-line);
     border-radius: 999px; padding: 10px 18px;
     transition: transform .12s ease, background .12s ease; }
-  .danger:hover { background: #fbeae7; }
+  .danger:hover { background: var(--danger-soft); }
   .danger:active { transform: scale(.97); }
   .primary:disabled, .secondary:disabled, .danger:disabled { opacity: .5; cursor: default;
     transform: none; filter: none; box-shadow: none; }
@@ -174,7 +254,7 @@
   /* demo button (T20) — floating, only with ?demo */
   .demo-fab { position: fixed; right: 14px; bottom: calc(18px + env(safe-area-inset-bottom));
     z-index: 45; display: inline-flex; align-items: center; gap: 8px;
-    background: linear-gradient(180deg, #2c4a68, var(--navy)); color: #fff;
+    background: linear-gradient(180deg, var(--primary-a), var(--primary-b)); color: var(--primary-ink);
     border: none; border-radius: 999px; padding: 12px 18px;
     font-weight: 600; font-size: .9rem; box-shadow: 0 4px 16px rgba(20, 45, 70, .4);
     transition: transform .12s ease, box-shadow .12s ease, filter .12s ease; }
@@ -184,9 +264,27 @@
   /* language toggle (T22) — text button in the top bar */
   .lang-btn { font-weight: 700; font-size: .72rem; letter-spacing: .05em; }
 
+  /* T37 · theme picker — a visible, user-controlled choice (never OS-driven),
+     so the same theme shows on every device. Each swatch = that theme's field. */
+  .theme-wrap { position: relative; flex: none; }
+  .theme-pop { position: absolute; top: calc(100% + 8px); right: 0; z-index: 55;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 6px; box-shadow: var(--shadow-2); min-width: 190px;
+    display: flex; flex-direction: column; gap: 2px; animation: rise .16s ease; }
+  .theme-opt { display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+    border: none; background: none; border-radius: 9px; color: var(--ink);
+    font: inherit; font-size: .9rem; text-align: left; cursor: pointer;
+    transition: background .12s ease; }
+  .theme-opt:hover { background: var(--accent-soft); }
+  .theme-sw { width: 28px; height: 19px; border-radius: 5px; flex: none;
+    border: 1px solid var(--card-line); }
+  .theme-opt .tick { margin-left: auto; width: 1em; height: 1em; color: var(--banner); opacity: 0; }
+  .theme-opt.active .tick { opacity: 1; }
+  .theme-opt.active { font-weight: 600; }
+
   /* toast (T24 — share feedback) */
   .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom));
-    transform: translateX(-50%); z-index: 60; background: var(--navy); color: #fff;
+    transform: translateX(-50%); z-index: 60; background: var(--primary-b); color: var(--primary-ink);
     padding: 10px 18px; border-radius: 999px; font-size: .88rem; font-weight: 600;
     box-shadow: 0 6px 20px rgba(20, 45, 70, .4); animation: rise .2s ease; }
 
@@ -198,7 +296,7 @@
   .empty { text-align: center; padding: 56px 20px; min-height: calc(100dvh - 160px);
     display: flex; flex-direction: column; justify-content: center; }
   .empty-art { display: block; width: min(220px, 62%); margin: 0 auto 14px;
-    animation: float 3.2s ease-in-out infinite; }
+    color: var(--ink); animation: float 3.2s ease-in-out infinite; }
   .empty-art svg { display: block; width: 100%; height: auto; }
   .empty p { color: var(--muted); margin: 0 0 18px; line-height: 1.55;
     font-family: var(--serif); font-size: 1.02rem; }
@@ -224,7 +322,7 @@
   /* T32 · book cards are Instagram post cards: a white surface, the full-bleed
      cover on top, and the caption in a padded footer — no more small ink text
      floating on the icy field. */
-  .book-card { border: 1px solid rgba(34, 56, 78, .07); background: #fff; padding: 0;
+  .book-card { border: 1px solid var(--card-line); background: var(--card); padding: 0;
     text-align: left; display: block; width: 100%; color: inherit;
     border-radius: 16px; overflow: hidden;
     box-shadow: 0 1px 2px rgba(20, 45, 70, .06), 0 8px 22px -8px rgba(20, 45, 70, .26);
@@ -238,8 +336,8 @@
     display: block; }
   .book-card img { background: var(--accent-soft); transition: transform .3s ease; }
   .book-card:hover img { transform: scale(1.05); }
-  .cover-ph { background: var(--accent-soft); color: #8ba5bf; display: flex; align-items: center;
-    justify-content: center; font-size: 2rem; border: 1.5px dashed rgba(31, 111, 208, .28);
+  .cover-ph { background: var(--accent-soft); color: var(--muted); display: flex; align-items: center;
+    justify-content: center; font-size: 2rem; border: 1.5px dashed var(--line);
     border-radius: 10px; }
   .cover-ph .ic { width: 44%; height: 44%; }
 
@@ -288,7 +386,7 @@
     max-width: calc(100% - 12px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .czu-chip { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 10px;
     font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    font-size: .8rem; font-weight: 700; color: var(--navy);
+    font-size: .8rem; font-weight: 700; color: var(--ink);
     background: var(--accent-soft); border: 1px solid rgba(31, 111, 208, .3);
     border-radius: 999px; padding: 3px 11px; }
 
@@ -310,8 +408,8 @@
      layered shadows — no sketchy outline, no tilt. The icy field stays the backdrop
      and every group reads as an object pinned on it. */
   .group-tile { position: relative; display: block; width: 100%; break-inside: avoid;
-    margin-bottom: 26px; border: 1px solid rgba(34, 56, 78, .07);
-    background: #fff; border-radius: 18px; padding: 11px; text-align: left; cursor: pointer;
+    margin-bottom: 26px; border: 1px solid var(--card-line);
+    background: var(--card); border-radius: 18px; padding: 11px; text-align: left; cursor: pointer;
     box-shadow: 0 1px 2px rgba(20, 45, 70, .06), 0 10px 26px -10px rgba(20, 45, 70, .30);
     transition: transform .15s ease, box-shadow .15s ease; }
   .group-tile:hover { transform: translateY(-3px);
@@ -330,8 +428,8 @@
   .collage img { background: var(--accent-soft); display: block; }
   .collage img, .collage .gen-cover {
     box-shadow: 0 1px 2px rgba(20, 45, 70, .12), 0 4px 10px -3px rgba(20, 45, 70, .30); }
-  .mini-ph { background: #d9e7f4; color: #8ba5bf; display: flex; align-items: center;
-    justify-content: center; border: 1.5px dashed rgba(31, 111, 208, .26); }
+  .mini-ph { background: var(--accent-soft); color: var(--muted); display: flex; align-items: center;
+    justify-content: center; border: 1.5px dashed var(--line); }
   .mini-ph .ic { width: 52%; height: 52%; }
   /* T31 · friendly label — a soft blue pill sticker on the card corner */
   .group-head { display: flex; align-items: center; justify-content: space-between;
@@ -341,20 +439,20 @@
     max-width: 72%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     box-shadow: 0 2px 6px rgba(20, 50, 80, .25); }
   /* T31 · count = white pill with navy text (the reference's #tabs) — no black */
-  .group-badge { background: #fff; color: var(--navy); border: 1px solid rgba(34, 56, 78, .14);
+  .group-badge { background: var(--badge-bg); color: var(--badge-ink); border: 1px solid var(--badge-line);
     border-radius: 999px; padding: 2px 10px; font-size: .72rem;
     font-weight: 700; box-shadow: 0 1px 4px rgba(20, 45, 70, .16); flex: none; }
 
   /* ---------------------------------------------------------------- year stats tile */
   /* T31 · accent panel, lightened — a mid banner-blue gradient, not a black block
      on the icy field (the user's "negru pe albastru" complaint). */
-  .stat-tile { background: linear-gradient(160deg, #33689f, #22456e); border: none;
-    color: #fff; cursor: default; padding: 16px;
+  .stat-tile { background: linear-gradient(160deg, var(--stat-a), var(--stat-b)); border: none;
+    color: var(--stat-ink); cursor: default; padding: 16px;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 3px 14px rgba(20, 45, 70, .35); }
   .stat-tile:hover { transform: none;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 3px 14px rgba(20, 45, 70, .35); }
   .stat-title { display: flex; align-items: center; gap: 8px; font-size: 1.12rem;
-    font-weight: 600; margin-bottom: 10px; color: #fff; font-family: var(--serif); }
+    font-weight: 600; margin-bottom: 10px; color: var(--stat-ink); font-family: var(--serif); }
   .stat-rows { display: grid; gap: 8px; }
   .stat-row { display: flex; align-items: center; gap: 8px; }
   .stat-row b { font-size: 1.3rem; }
@@ -396,7 +494,7 @@
   /* drag handle — bottom-sheet affordance on small screens */
   @media (max-width: 639px) {
     .modal::before { content: ''; display: block; width: 38px; height: 4px;
-      border-radius: 2px; background: #a8bdd2; margin: 2px auto 12px; }
+      border-radius: 2px; background: var(--muted); margin: 2px auto 12px; }
   }
   /* closing animations — JS toggles .closing, hides after the transition */
   .modal-backdrop.closing { animation: fade-out .16s ease forwards; }
@@ -410,7 +508,7 @@
   .modal-head button { border: none; background: none; font-size: 1.3rem;
     color: var(--muted); padding: 10px 14px; margin: -10px -14px -10px 0;
     border-radius: 50%; transition: background .12s ease; }
-  .modal-head button:hover { background: rgba(34, 56, 78, .07); }
+  .modal-head button:hover { background: var(--accent-soft); }
   .modal-head button .ic { width: 1.25em; height: 1.25em; }
 
   /* ---------------------------------------------------------------- add/edit form */
@@ -443,7 +541,7 @@
   .field { display: block; margin-bottom: 12px; font-size: .86rem; color: var(--muted); }
   .field input { display: block; width: 100%; margin-top: 4px; padding: 11px 12px;
     border: 1px solid var(--line); border-radius: 12px; font: inherit; font-size: 1rem;
-    color: var(--ink); background: #fff;
+    color: var(--ink); background: var(--card);
     transition: border-color .12s ease, box-shadow .12s ease; }
   .field input:focus { outline: none; border-color: var(--banner);
     box-shadow: 0 0 0 3px rgba(31, 111, 208, .18); }
@@ -463,7 +561,7 @@
 
   /* ---------------------------------------------------------------- auto-detect */
   .auto-box { margin: 2px 0 12px; }
-  .auto-bar { height: 4px; border-radius: 2px; background: #d7e4f0; overflow: hidden; }
+  .auto-bar { height: 4px; border-radius: 2px; background: var(--accent-soft); overflow: hidden; }
   .auto-bar > div { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
   .auto-msg { margin: 6px 0 0; font-size: .8rem; color: var(--muted); line-height: 1.4; }
   .candidates { display: grid; gap: 8px; margin-top: 8px; }
@@ -488,6 +586,14 @@
     <h1><svg class="ic logo" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="4.2" width="5.2" height="15.6" rx="1.1" fill="#7fb3e3"/><rect x="9.4" y="6.6" width="5.2" height="13.2" rx="1.1" fill="#2f7fd6"/><rect x="15.6" y="3" width="5.2" height="16.8" rx="1.1" fill="#1b3a5c"/></svg><span class="wordmark">Bibleoteca</span></h1>
     <div class="topbar-actions">
       <button class="icon-btn lang-btn" id="btn-lang" data-i18n-aria="switchLang">EN</button>
+      <div class="theme-wrap">
+        <button class="icon-btn" id="btn-theme" data-i18n-aria="themeAria" aria-haspopup="true" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2c-4.9 0-8.8 3.6-8.8 8.4 0 4.3 3.3 7.6 7.4 7.6 1 0 1.7-.6 1.7-1.5 0-.4-.2-.7-.4-1-.2-.3-.4-.6-.4-1 0-.9.7-1.5 1.7-1.5h1.8c3.2 0 5.8-2.4 5.8-5.6 0-3.4-3.6-5.4-8.8-5.4z"/><circle cx="8" cy="10.2" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="7.6" r="1.1" fill="currentColor" stroke="none"/><circle cx="16" cy="10.2" r="1.1" fill="currentColor" stroke="none"/></svg></button>
+        <div class="theme-pop" id="theme-pop" hidden>
+          <button class="theme-opt" data-theme-opt="biblioteca"><span class="theme-sw" style="background:linear-gradient(135deg,#c6dbee,#93b3d2)"></span><span data-i18n="themeLibrary">Library</span><svg class="ic tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>
+          <button class="theme-opt" data-theme-opt="noapte"><span class="theme-sw" style="background:linear-gradient(135deg,#1e2b38,#111a23)"></span><span data-i18n="themeNight">Night</span><svg class="ic tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>
+          <button class="theme-opt" data-theme-opt="papiro"><span class="theme-sw" style="background:linear-gradient(135deg,#f2ead6,#dcd0ae)"></span><span data-i18n="themePaper">Parchment</span><svg class="ic tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>
+        </div>
+      </div>
       <button class="icon-btn" id="btn-search" data-i18n-aria="search" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.6 15.6 4.9 4.9"/></svg></button>
       <button class="icon-btn" id="btn-share" data-i18n-aria="shareAria"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6.2" cy="12" r="2.5"/><circle cx="17.3" cy="5.8" r="2.5"/><circle cx="17.3" cy="18.2" r="2.5"/><path d="m8.5 10.8 6.5-3.7M8.5 13.2l6.5 3.7"/></svg></button>
       <button class="primary" id="btn-add"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="addBook">Add book</span></button>
@@ -718,18 +824,18 @@ const ART_LIBRARY = '<svg viewBox="0 0 150 104" fill="none" aria-hidden="true">'
   + '<rect x="27" y="76" width="76" height="15" rx="3.5" fill="#1b3a5c" opacity=".85"/>'
   + '<rect x="34" y="61" width="66" height="15" rx="3.5" fill="#2f7fd6" opacity=".9"/>'
   + '<rect x="30" y="46" width="60" height="15" rx="3.5" fill="#7fb3e3" opacity=".95"/>'
-  + '<path d="M42 30c8.5-5.5 19-5.5 26.5 0 7.5-5.5 18-5.5 26.5 0v9.5c-8.5-5.5-19-5.5-26.5 0-7.5-5.5-18-5.5-26.5 0z" fill="#fff" stroke="#22384e" stroke-width="2.4" stroke-linejoin="round"/>'
-  + '<path d="M68.5 30v9.5" stroke="#22384e" stroke-width="2.4" stroke-linecap="round"/>'
+  + '<path d="M42 30c8.5-5.5 19-5.5 26.5 0 7.5-5.5 18-5.5 26.5 0v9.5c-8.5-5.5-19-5.5-26.5 0-7.5-5.5-18-5.5-26.5 0z" fill="#fff" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>'
+  + '<path d="M68.5 30v9.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>'
   + '<path d="m112 22 2.2 5.8 5.8 2.2-5.8 2.2-2.2 5.8-2.2-5.8-5.8-2.2 5.8-2.2z" fill="#4a90e2"/>'
   + '<circle cx="124" cy="44" r="2.4" fill="#2f7fd6"/>'
   + '<circle cx="20" cy="52" r="2" fill="#7fb3e3" opacity=".8"/>'
   + '</svg>';
 const ART_SEARCH = '<svg viewBox="0 0 150 104" fill="none" aria-hidden="true">'
   + '<rect x="26" y="52" width="62" height="38" rx="4" fill="#2f7fd6" opacity=".28"/>'
-  + '<rect x="26" y="52" width="62" height="38" rx="4" stroke="#22384e" stroke-width="2.4"/>'
-  + '<path d="M33 52v38" stroke="#22384e" stroke-width="2.4"/>'
-  + '<circle cx="84" cy="42" r="24" fill="rgba(255,255,255,.72)" stroke="#22384e" stroke-width="3"/>'
-  + '<path d="m101 59 15 15" stroke="#22384e" stroke-width="4.5" stroke-linecap="round"/>'
+  + '<rect x="26" y="52" width="62" height="38" rx="4" stroke="currentColor" stroke-width="2.4"/>'
+  + '<path d="M33 52v38" stroke="currentColor" stroke-width="2.4"/>'
+  + '<circle cx="84" cy="42" r="24" fill="rgba(255,255,255,.72)" stroke="currentColor" stroke-width="3"/>'
+  + '<path d="m101 59 15 15" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>'
   + '<path d="m84 30 1.8 4.7 4.7 1.8-4.7 1.8L84 43l-1.8-4.7-4.7-1.8 4.7-1.8z" fill="#4a90e2"/>'
   + '<circle cx="112" cy="26" r="2.2" fill="#2f7fd6"/>'
   + '</svg>';
@@ -1748,6 +1854,7 @@ const STRINGS = {
     months: ['January', 'February', 'March', 'April', 'May', 'June',
       'July', 'August', 'September', 'October', 'November', 'December'],
     switchLang: 'Switch language',
+    themeAria: 'Change theme', themeLibrary: 'Library', themeNight: 'Night', themePaper: 'Parchment',
   },
   ro: {
     addBook: 'Adaugă carte', editBook: 'Editează carte', saveBook: 'Salvează carte', saveChanges: 'Salvează modificările',
@@ -1801,10 +1908,16 @@ const STRINGS = {
     months: ['Ianuarie', 'Februarie', 'Martie', 'Aprilie', 'Mai', 'Iunie',
       'Iulie', 'August', 'Septembrie', 'Octombrie', 'Noiembrie', 'Decembrie'],
     switchLang: 'Schimbă limba',
+    themeAria: 'Schimbă tema', themeLibrary: 'Bibliotecă', themeNight: 'Noapte', themePaper: 'Pergament',
   },
 };
 
 let lang = loadPrefs().lang === 'en' ? 'en' : 'ro';   // T23 — Romanian by default; prefs.lang switches back
+
+// T37 · themes — user-selectable + persisted in prefs; NEVER OS-driven, so the
+// chosen look is identical on every device. data-theme on <html> swaps the token set.
+const THEMES = ['biblioteca', 'noapte', 'papiro'];
+let theme = THEMES.includes(loadPrefs().theme) ? loadPrefs().theme : 'biblioteca';
 
 function t(key, vars) {
   let s = (STRINGS[lang] && STRINGS[lang][key]) || STRINGS.en[key] || key;
@@ -1822,6 +1935,20 @@ function setLang(l) {
   savePrefs({ lang });
   applyI18n();
   render();
+}
+
+// T37 · apply the active theme: swap the token set + mark the picker's option.
+// Pure CSS variables — no re-render needed, covers/poster are theme-independent.
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', theme);
+  document.querySelectorAll('.theme-opt').forEach(el =>
+    el.classList.toggle('active', el.dataset.themeOpt === theme));
+}
+function setTheme(t) {
+  if (!THEMES.includes(t)) return;
+  theme = t;
+  savePrefs({ theme });
+  applyTheme();
 }
 
 // Refresh every data-i18n* element + the language button + <html lang>.
@@ -2139,6 +2266,34 @@ $('btn-demo').addEventListener('click', () => {
   if (books.some(b => b.demo)) clearDemo(); else loadDemo();
 });
 $('btn-lang').addEventListener('click', () => setLang(lang === 'ro' ? 'en' : 'ro'));
+// T37 · theme picker — open/close + choose; outside-click and Escape dismiss.
+$('btn-theme').addEventListener('click', (e) => {
+  e.stopPropagation();
+  const pop = $('theme-pop');
+  pop.hidden = !pop.hidden;
+  $('btn-theme').setAttribute('aria-expanded', String(!pop.hidden));
+});
+$('theme-pop').addEventListener('click', (e) => {
+  const opt = e.target.closest('.theme-opt');
+  if (!opt) return;
+  setTheme(opt.dataset.themeOpt);
+  $('theme-pop').hidden = true;
+  $('btn-theme').setAttribute('aria-expanded', 'false');
+});
+document.addEventListener('click', (e) => {
+  const pop = $('theme-pop');
+  if (pop && !pop.hidden && !e.target.closest('.theme-wrap')) {
+    pop.hidden = true;
+    $('btn-theme').setAttribute('aria-expanded', 'false');
+  }
+});
+document.addEventListener('keydown', (e) => {
+  const pop = $('theme-pop');
+  if (e.key === 'Escape' && pop && !pop.hidden) {
+    pop.hidden = true;
+    $('btn-theme').setAttribute('aria-expanded', 'false');
+  }
+});
 $('btn-share').addEventListener('click', shareLibrary);
 $('btn-cancel').addEventListener('click', closeBookModal);
 $('modal-book').addEventListener('click', (e) => { if (e.target === $('modal-book')) closeBookModal(); });
@@ -2603,6 +2758,7 @@ window.BIBLEOTECA = {
   applySort, currentSort, savePrefs, loadPrefs, matchesFilters,
   loadDemo, clearDemo,
   get lang() { return lang; }, setLang, t, monthName,
+  get theme() { return theme; }, setTheme, applyTheme, THEMES,
   get filters() { return filters; },
   buildSharePoster, shareLibrary, shareFileName,
   runOcr, extractTitleAuthor, findBooks, resolveCandidates,
@@ -2627,6 +2783,7 @@ for (const b of books) {
 }
 if (demoCoverDirty) persistBooks();
 applyI18n();
+applyTheme();   // T37 — set the persisted theme before first paint
 if (DEMO) document.body.classList.add('demo-mode');
 render();
 </script>

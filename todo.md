@@ -365,6 +365,36 @@ button inside the add-book modal.
   - Acceptance: ≥ 2 Romanian covers produce a confident pre-fill in the live
     browser; `node --check` clean.
 
+## Round 10 — selectable themes, a library background, device parity (user feedback, 2026-12-30)
+
+The user's phone (Samsung S24) was showing an **inverted** page — the browser's
+force-dark was recolouring it even though `color-scheme: light` was declared, so
+the CSS wasn't self-sufficient. The ask: the same look on **every device**, colour
+themes that are **selectable** (never auto-activated by the OS), and a background
+that reads as a **library**, not a flat colour. Fix the layer, not the theme.
+
+- [x] **T37 — Selectable theme system (parity on every device)** (2026-12-30)
+  - Every UI colour moved onto `:root` tokens; `html[data-theme]` swaps the whole
+    set. Three curated themes: **biblioteca** (icy watercolor blue, default),
+    **noapte** (dark reading room — `color-scheme: dark`), **papiro** (warm
+    parchment / old library). No `prefers-color-scheme` — the chosen theme is
+    identical on every device, so the S24 matches the desktop.
+  - Theme picker: a palette button in the top bar opens a popover with three
+    swatches + names (EN/RO). Selection persists in prefs (`theme`) and is applied
+    at boot before first paint; outside-click / Escape dismiss; the active option
+    is ticked. Hardcoded colours (topbar, cards, badges, stats, inputs, buttons,
+    empty-state art) all variabilised so each theme is complete.
+  - Acceptance: switching themes repaints the entire UI; it survives a reload; the
+    picker marks the active theme; the top bar (now 5 controls) fits at 360px with
+    the Add button clear of the edge. `node --check` clean.
+
+- [x] **T38 — A library background, not a colour** (2026-12-30)
+  - The body backdrop is now paper grain + a bookshelf-spine texture (repeating
+    vertical stripes) + soft washes + a vignette, layered over a **light-from-above
+    gradient** — every layer a theme token, so all three themes get the depth.
+  - Acceptance: the field reads as a lit library surface (texture + vignette +
+    directional light), not a flat fill, on every theme and at every width.
+
 ## Appendix — v1 spec (archived, verbatim)
 
 ````markdown
