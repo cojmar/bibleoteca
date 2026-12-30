@@ -446,17 +446,17 @@ that reads as a **library**, not a flat colour. Fix the layer, not the theme.
   - The user picks how books are listed; a switcher makes every mode reachable.
   - **List mode** (the poster-style list) is accepted as one mode.
 
-- [ ] **T45 — 3D carousel mode (three.js)**
+- [x] **T45 — 3D carousel mode (three.js)** (2026-12-30)
   - Books shown **in 3D with three.js** as a **carousel gallery** you slide
     through (swipe / drag). three.js joins the import map as a local dep (no CDN).
 
-- [ ] **T46 — Share = a photo of the books, nothing else**
+- [x] **T46 — Share = a photo of the books, nothing else** (2026-12-30)
   - The shared PNG lists the books of the **current group and its subgroups**,
     all listed beautifully. **No logo, no stats, no other info** — just books.
   - Context-aware: share what's on screen (library → all; a year → that year;
     a month → that month; search → the results).
 
-- [ ] **T47 — Statistics**
+- [x] **T47 — Statistics** (2026-12-30)
   - A statistics view: read vs unread, counts per year / month, etc.
 
 - [ ] **T48 — Menu buttons for the new powers**

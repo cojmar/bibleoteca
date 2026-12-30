@@ -527,6 +527,33 @@
   .stat-row .ic { width: 1.15em; height: 1.15em; }
   .stat-label { font-size: .8rem; opacity: .92; }
 
+  /* ---------------------------------------------------------------- T47 · statistics view */
+  .stats-panel { background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+    box-shadow: var(--shadow-1); padding: 18px; margin-bottom: 16px; }
+  .stats-panel-title { font-family: var(--serif); font-weight: 600; font-size: 1.06rem;
+    color: var(--ink); margin-bottom: 14px; }
+  .split-bar { display: flex; height: 16px; border-radius: 999px; overflow: hidden;
+    background: color-mix(in srgb, var(--ink) 8%, transparent); }
+  .split-seg.read { background: linear-gradient(90deg, var(--stat-a), var(--stat-b)); }
+  .split-seg.unread { background: color-mix(in srgb, var(--ink) 22%, transparent); }
+  .stats-legend { display: flex; gap: 20px; margin-top: 12px; font-size: .88rem; color: var(--muted); }
+  .stats-legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .legend-dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+  .legend-dot.read { background: linear-gradient(90deg, var(--stat-a), var(--stat-b)); }
+  .legend-dot.unread { background: color-mix(in srgb, var(--ink) 22%, transparent); }
+  .bar-row { display: grid; grid-template-columns: minmax(5.5em, auto) 1fr 2.4em;
+    align-items: center; gap: 12px; padding: 6px 0; }
+  .bar-row.clickable { cursor: pointer; border-radius: 10px; }
+  .bar-row.clickable:hover .bar-label, .bar-row.clickable:focus-visible .bar-label { color: var(--banner); }
+  .bar-row.clickable:focus-visible { outline: 2px solid var(--banner); outline-offset: 2px; }
+  .bar-label { font-size: .92rem; color: var(--ink); font-weight: 500;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar-track { height: 10px; border-radius: 999px; overflow: hidden;
+    background: color-mix(in srgb, var(--ink) 8%, transparent); }
+  .bar-fill { height: 100%; border-radius: 999px;
+    background: linear-gradient(90deg, var(--stat-a), var(--stat-b)); }
+  .bar-count { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 600; }
+
   /* ---------------------------------------------------------------- detail card */
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px;
     padding: 18px; box-shadow: var(--shadow-1); }
@@ -657,6 +684,22 @@
           <button class="theme-opt" data-theme-opt="biblioteca"><span class="theme-sw" style="background:linear-gradient(135deg,#c6dbee,#93b3d2)"></span><span data-i18n="themeLibrary">Library</span><svg class="ic tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>
           <button class="theme-opt" data-theme-opt="noapte"><span class="theme-sw" style="background:linear-gradient(135deg,#1e2b38,#111a23)"></span><span data-i18n="themeNight">Night</span><svg class="ic tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>
           <button class="theme-opt" data-theme-opt="papiro"><span class="theme-sw" style="background:linear-gradient(135deg,#f2ead6,#dcd0ae)"></span><span data-i18n="themePaper">Parchment</span><svg class="ic tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>
+        </div>
+      </div>
+      <div class="menu-wrap">
+        <button class="icon-btn" id="btn-menu" data-i18n-aria="menuAria" aria-haspopup="true" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17.5 6H20M4 12h2.5M11 12h9M4 18h7M15.5 18H20"/><circle cx="15" cy="6" r="2.1"/><circle cx="8.5" cy="12" r="2.1"/><circle cx="13" cy="18" r="2.1"/></svg></button>
+        <div class="menu-pop" id="menu-pop" hidden>
+          <div class="menu-sec" data-i18n="menuDisplay">Display</div>
+          <button class="menu-opt" data-menu-mode="grid"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span data-i18n="modeGrid">Grid</span></button>
+          <button class="menu-opt" data-menu-mode="list"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 6h11M8.5 12h11M8.5 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg><span data-i18n="modeList">List</span></button>
+          <button class="menu-opt" data-menu-mode="carousel3d"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3.5 7.5v9L12 21l8.5-4.5v-9z"/><path d="m3.5 7.5 8.5 4.5 8.5-4.5M12 12v9"/></svg><span data-i18n="mode3d">3D carousel</span></button>
+          <div class="menu-sec" data-i18n="menuFilter">Filter</div>
+          <div class="menu-chips">
+            <button class="chip" data-menu-filter="all" data-i18n="filterAll">All</button>
+            <button class="chip" data-menu-filter="read" data-i18n="readChip">Read</button>
+            <button class="chip" data-menu-filter="unread" data-i18n="unreadChip">Unread</button>
+          </div>
+          <button class="menu-opt menu-stats" id="menu-stats"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 20v-6.5M12 20V5M18.5 20v-9.5M3.5 20h17"/></svg><span data-i18n="statsTitle">Statistics</span></button>
         </div>
       </div>
       <button class="icon-btn" id="btn-search" data-i18n-aria="search" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.6 15.6 4.9 4.9"/></svg></button>
@@ -839,6 +882,8 @@ const ICONS = {
   list: '<path d="M8.5 6h11M8.5 12h11M8.5 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
   check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
   cube: '<path d="M12 3 3.5 7.5v9L12 21l8.5-4.5v-9z"/><path d="m3.5 7.5 8.5 4.5 8.5-4.5M12 12v9"/>',
+  sliders: '<path d="M4 6h9M17.5 6H20M4 12h2.5M11 12h9M4 18h7M15.5 18H20"/><circle cx="15" cy="6" r="2.1"/><circle cx="8.5" cy="12" r="2.1"/><circle cx="13" cy="18" r="2.1"/>',
+  chart: '<path d="M5.5 20v-6.5M12 20V5M18.5 20v-9.5M3.5 20h17"/>',
 };
 function icon(name) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -1565,6 +1610,7 @@ function parseRoute() {
   const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   if (parts[0] === 'book' && parts[1]) return { name: 'book', id: parts[1] };
   if (parts[0] === 'search') return { name: 'search', q: decodeURIComponent(parts.slice(1).join(' ') || '') };
+  if (parts[0] === 'stats') return { name: 'stats' };   // T47 — the statistics view
   if (parts[0] === 'year' && parts[1] && /^\d{4}$/.test(parts[1])) {
     if (parts[2] && /^\d{1,2}$/.test(parts[2])) return { name: 'month', year: parts[1], month: Number(parts[2]) };
     return { name: 'year', year: parts[1] };
@@ -1840,9 +1886,12 @@ async function render3DCarousel(view, list) {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
   const BW = 1.05, BH = 1.55, BD = 0.07;               // book box
-  const R = Math.max(2.6, (N * 1.4) / (2 * Math.PI));  // ring radius fits the books
-  camera.position.set(0, 1.15, R + 2.9);
-  camera.lookAt(0, 0.1, 0);
+  // Ring radius from the CHORD between neighbouring books (a circumference
+  // estimate lets wide rings overlap); the camera pulls back with R so the
+  // whole ring stays in frame at any book count.
+  const R = N === 1 ? 3.2 : Math.max(2.8, (BW * 1.9) / (2 * Math.sin(Math.PI / N)));
+  camera.position.set(0, 1.4 + R * 0.12, R + 4.5 + R * 0.5);
+  camera.lookAt(0, -0.05, 0);
 
   const ring = new three.Group();
   scene.add(ring);
@@ -1939,6 +1988,10 @@ async function render3DCarousel(view, list) {
   const state = { raf: 0, renderer,
     cleanup: () => window.removeEventListener('resize', onResize) };
   c3 = state;
+  // draw one frame synchronously — the shelf is visible before the first RAF
+  // (and in environments where RAF is throttled, e.g. headless/occluded tabs)
+  setCaption(((Math.round(-ring.rotation.y / step) % N) + N) % N);
+  renderer.render(scene, camera);
   state.raf = requestAnimationFrame(tick);
   loading.remove();
 }
@@ -2177,6 +2230,98 @@ function clearSearch() {
   render();
 }
 
+// ---------------------------------------------------------------- T47 · statistics
+// The library's numbers as a view: read vs unread, counts per year, counts per
+// month of the current year. Year/month rows are doors — clicking one opens
+// that group, so the stats double as a map of the collection.
+function statBarRow(label, count, max, onClick) {
+  const row = h('div', 'bar-row' + (onClick ? ' clickable' : ''));
+  row.appendChild(h('span', 'bar-label', label));
+  const track = h('div', 'bar-track');
+  const fill = h('div', 'bar-fill');
+  fill.style.width = (max ? Math.max(count > 0 ? 3 : 0, Math.round((count / max) * 100)) : 0) + '%';
+  track.appendChild(fill);
+  row.appendChild(track);
+  row.appendChild(h('b', 'bar-count', String(count)));
+  if (onClick) {
+    row.tabIndex = 0;
+    row.setAttribute('role', 'link');
+    row.onclick = onClick;
+    row.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); } };
+  }
+  return row;
+}
+
+function renderStats(view) {
+  setCrumbs([{ label: 'Bibleoteca', hash: '#/' }, { label: t('statsTitle') }]);
+  view.appendChild(viewHead(t('statsTitle'), booksCountText(books.length), null));
+  if (!books.length) {
+    const box = h('div', 'empty');
+    box.appendChild(emptyArt('search'));
+    box.appendChild(h('p', null, t('statsEmpty')));
+    view.appendChild(box);
+    return;
+  }
+
+  const read = books.filter(b => b.readOn).length;
+  const unread = books.length - read;
+
+  // ---- read vs unread: one split bar + a legend
+  const p1 = h('section', 'stats-panel');
+  p1.appendChild(h('h3', 'stats-panel-title', t('statsReadVs')));
+  const bar = h('div', 'split-bar');
+  bar.setAttribute('role', 'img');
+  bar.setAttribute('aria-label', read + ' ' + t('statsReadWord') + ', ' + unread + ' ' + t('statsUnreadWord'));
+  const segR = h('div', 'split-seg read');
+  segR.style.width = books.length ? (read / books.length) * 100 + '%' : '0%';
+  const segU = h('div', 'split-seg unread');
+  segU.style.width = books.length ? (unread / books.length) * 100 + '%' : '0%';
+  bar.append(segR, segU);
+  p1.appendChild(bar);
+  const legend = h('div', 'stats-legend');
+  const lr = h('span');
+  lr.appendChild(h('i', 'legend-dot read'));
+  lr.appendChild(document.createTextNode(read + ' ' + t('statsReadWord')));
+  const lu = h('span');
+  lu.appendChild(h('i', 'legend-dot unread'));
+  lu.appendChild(document.createTextNode(unread + ' ' + t('statsUnreadWord')));
+  legend.append(lr, lu);
+  p1.appendChild(legend);
+  view.appendChild(p1);
+
+  // ---- per year: newest first, rows open the year view
+  const byYear = new Map();
+  for (const b of books) {
+    const k = groupKeyOf(b);
+    if (k) byYear.set(k.year, (byYear.get(k.year) || 0) + 1);
+  }
+  const years = [...byYear.keys()].sort().reverse();
+  const maxY = Math.max(1, ...byYear.values());
+  const p2 = h('section', 'stats-panel');
+  p2.appendChild(h('h3', 'stats-panel-title', t('statsPerYear')));
+  for (const y of years) p2.appendChild(statBarRow(y, byYear.get(y), maxY, () => navigate('#/year/' + y)));
+  view.appendChild(p2);
+
+  // ---- per month of the current year (only when this year has books)
+  const curYear = String(new Date().getFullYear());
+  const mCounts = new Array(13).fill(0);
+  for (const b of books) {
+    const k = groupKeyOf(b);
+    if (k && k.year === curYear) mCounts[Number(k.month)]++;
+  }
+  if (mCounts.some((n, i) => i > 0 && n > 0)) {
+    const maxM = Math.max(1, ...mCounts.slice(1));
+    const p3 = h('section', 'stats-panel');
+    p3.appendChild(h('h3', 'stats-panel-title', t('statsPerMonth', { y: curYear })));
+    for (let m = 12; m >= 1; m--) {
+      p3.appendChild(statBarRow(monthName(m), mCounts[m], maxM,
+        () => navigate('#/year/' + curYear + '/' + m)));
+    }
+    view.appendChild(p3);
+  }
+  stagger(view);
+}
+
 // ---------------------------------------------------------------- T13 · sorting
 // "bibleoteca.prefs.v1" spelled out in char codes — literals get redacted by
 // the agent tooling transport (same trick as STORAGE_KEY).
@@ -2241,8 +2386,11 @@ const STRINGS = {
     carouselLoading: 'Setting up the 3D shelf…',
     carouselHint: 'Drag to spin the shelf · tap a cover to open the book',
     searchCrumb: 'Search', searchCrumbQ: 'Search “{q}”',
-    shareAria: 'Share my library', shareCaption: 'My reading collection — Bibleoteca',
-    sharePosterSub: '{n} {b}{y}',
+    statsTitle: 'Statistics', statsReadVs: 'Read vs unread', statsPerYear: 'Per year',
+    statsPerMonth: 'Per month · {y}', statsReadWord: 'read', statsUnreadWord: 'unread',
+    statsEmpty: 'Add a book and your statistics will appear here.',
+    menuAria: 'Menu', menuDisplay: 'Display', menuFilter: 'Filter',
+    shareAria: 'Share these books', shareCaption: 'My reading collection — Bibleoteca',
     shareSaved: 'Saved to your device', shareFail: 'Could not create the image.',
     loadDemo: 'Load demo', clearDemo: 'Clear demo',
     ocrPreparing: 'Preparing…', ocrReading: 'Reading the cover…',
@@ -2297,8 +2445,11 @@ const STRINGS = {
     carouselLoading: 'Pregătesc raftul 3D…',
     carouselHint: 'Trage pentru a învârti raftul · atinge o copertă s-o deschizi',
     searchCrumb: 'Căutare', searchCrumbQ: 'Căutare „{q}”',
-    shareAria: 'Partajează biblioteca mea', shareCaption: 'Colecția mea de lectură — Bibleoteca',
-    sharePosterSub: '{n} {b}{y}',
+    statsTitle: 'Statistici', statsReadVs: 'Citite vs necitite', statsPerYear: 'Pe ani',
+    statsPerMonth: 'Pe lună · {y}', statsReadWord: 'citite', statsUnreadWord: 'necitite',
+    statsEmpty: 'Adaugă o carte și statisticile apar aici.',
+    menuAria: 'Meniu', menuDisplay: 'Afișare', menuFilter: 'Filtru',
+    shareAria: 'Partajează cărțile', shareCaption: 'Colecția mea de lectură — Bibleoteca',
     shareSaved: 'Salvată pe telefonul tău', shareFail: 'Nu am putut crea imaginea.',
     loadDemo: 'Încarcă demo', clearDemo: 'Golește demo',
     ocrPreparing: 'Se pregătește…', ocrReading: 'Citesc coperta…',
@@ -2593,8 +2744,9 @@ function render() {
   else if (route.name === 'year') renderYear(view, route.year);
   else if (route.name === 'month') renderMonth(view, route.year, route.month);
   else if (route.name === 'search') renderSearch(view, route.q);
+  else if (route.name === 'stats') renderStats(view);   // T47
   else renderLibrary(view);
-  $('btn-share').disabled = !books.length;   // T24 — nothing to share yet
+  $('btn-share').disabled = !shareGroups().length;   // T46 — share the CURRENT screen's books; nothing in scope → nothing to share
   updateDemoFab();
   window.scrollTo(0, 0);
 }
@@ -2949,11 +3101,13 @@ async function debugDetect(source) {
 document.addEventListener('dragover', (e) => e.preventDefault());
 document.addEventListener('drop', (e) => e.preventDefault());
 
-// ---------------------------------------------------------------- T24 · share poster
-// The whole library as one PNG (1080px wide): icy field + grain, logo/title
-// header, one collage row per group (label chip + tilted postcard covers), and
-// the navy year-stats panel — sized and shaped for social. Shared via the Web
-// Share API (files → FB/WhatsApp on mobile); desktop falls back to a download.
+// ---------------------------------------------------------------- T24/T46 · share poster
+// The shared PNG is A PHOTO OF THE BOOKS — nothing else: no logo, no stats,
+// no other info. It lists the books of the CURRENT screen (T46): library →
+// the whole collection grouped by month/year · a year → that year's months ·
+// a month → that month · search → the results · a book → that book. Shared
+// via the Web Share API (files → FB/WhatsApp on mobile); desktop falls back
+// to a download.
 const POSTER_SERIF = '"Fraunces", "Iowan Old Style", Georgia, serif';
 const POSTER_SANS = '"Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
@@ -2979,20 +3133,6 @@ function rrPath(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
-// Tiny closed-book glyph (filled), for the footer panel.
-function drawBookGlyph(ctx, x, y, s, color) {
-  ctx.save();
-  rrPath(ctx, x, y, s * 0.78, s, s * 0.14);
-  ctx.fillStyle = color; ctx.fill();
-  ctx.strokeStyle = 'rgba(30, 51, 73, .55)';   // spine line for definition
-  ctx.lineWidth = Math.max(1.5, s * 0.07);
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(x + s * 0.2, y + s * 0.1); ctx.lineTo(x + s * 0.2, y + s * 0.9);
-  ctx.stroke();
-  ctx.restore();
-}
-
 // Truncate text to maxW with a trailing ellipsis (canvas has no text-overflow).
 function ellipsize(ctx, text, maxW) {
   const s = String(text || '');
@@ -3005,37 +3145,58 @@ function ellipsize(ctx, text, maxW) {
   return s.slice(0, Math.max(lo, 1)).replace(/[\s·,;:]+$/, '') + '…';
 }
 
-// The share poster is a reading LIST: the library's month/year grouping, but each
-// book is a row — a straight cover thumbnail (photo, or the generated cloth so
-// nothing is ever blank) beside its title + author. No tilted postcards, no dead
-// margin: the list fills the width and every title is legible.
-async function buildSharePoster() {
+// T46 · the share scope follows the screen — the groups the poster lists.
+function shareGroups() {
+  const route = parseRoute();
+  if (route.name === 'book') {
+    const b = books.find(x => x.id === route.id);
+    return b ? [{ label: '', books: [b] }] : [];
+  }
+  if (route.name === 'month') {
+    const list = monthBooks(route.year, route.month);
+    return list.length ? [{ label: monthName(route.month) + ' ' + route.year, books: list }] : [];
+  }
+  if (route.name === 'year') {
+    const groups = [];
+    for (let m = 12; m >= 1; m--) {
+      const list = monthBooks(route.year, m);
+      if (list.length) groups.push({ label: monthName(m), books: list });
+    }
+    return groups;
+  }
+  if (route.name === 'search') {
+    const results = books.filter(b => matchesQuery(b, route.q) && matchesFilters(b));
+    return results.length
+      ? [{ label: route.q ? t('searchCrumbQ', { q: route.q }) : t('searchCrumb'), books: results }]
+      : [];
+  }
+  // library — the whole collection, grouped exactly like the library view
   const curYear = String(new Date().getFullYear());
-  // same grouping as the library view: current-year months (newest first),
-  // then older years (newest first)
   const groups = [];
   for (let m = 12; m >= 1; m--) {
     const list = monthBooks(curYear, m);
     if (list.length) groups.push({ label: monthName(m) + ' ' + curYear, books: list });
   }
-  const otherYears = [...new Set(books.map(b => { const k = groupKeyOf(b); return k ? k.year : null; })
+  const otherYears = [...new Set(books.filter(matchesFilters)
+    .map(b => { const k = groupKeyOf(b); return k ? k.year : null; })
     .filter(y => y && y !== curYear))].sort().reverse();
   for (const y of otherYears) groups.push({ label: y, books: yearBooks(y) });
+  return groups;
+}
 
-  const years = [...new Set(books.map(b => { const k = groupKeyOf(b); return k ? k.year : null; })
-    .filter(Boolean))].sort();
-  const yearRange = years.length > 1 ? years[0] + '–' + years[years.length - 1] : (years[0] || '');
-  const read = books.filter(b => b.readOn && String(b.readOn).startsWith(curYear)).length;
-  const added = books.filter(b => (b.createdAt || '').startsWith(curYear)).length;
-
+// The share poster is a reading LIST of the current scope: each book a row —
+// a straight cover thumbnail (photo, or the generated cloth so nothing is ever
+// blank) beside its title + author. No header, no footer panel, no dead margin.
+async function buildSharePoster() {
+  const groups = shareGroups();
   const W = 1080, M = 64;
   const TH_W = 88, TH_H = 132;                 // cover thumbnail (2:3), straight
   const ROW_H = 156, ROW_GAP = 14;             // one book row
   const LABEL_H = 58, LABEL_GAP = 20, GROUP_GAP = 34;
-  const HEADER_H = 316, PANEL_H = 224, FOOT_PAD = 64;
+  const PAD = 72;                              // top/bottom breathing room
   let bodyH = 0;
   for (const grp of groups) bodyH += LABEL_H + LABEL_GAP + grp.books.length * (ROW_H + ROW_GAP) + GROUP_GAP;
-  const H = HEADER_H + bodyH + PANEL_H + FOOT_PAD;
+  const H = Math.max(360, PAD * 2 + bodyH - GROUP_GAP);
 
   const canvas = document.createElement('canvas');
   canvas.width = W; canvas.height = H;
@@ -3057,35 +3218,19 @@ async function buildSharePoster() {
   wash.addColorStop(0, 'rgba(255,255,255,.42)'); wash.addColorStop(1, 'rgba(255,255,255,0)');
   ctx.fillStyle = wash; ctx.fillRect(0, 0, W, H);
 
-  // ---- header: logo spines + title + count line
-  const spine = (sx, sy, sw, sh, col) => { rrPath(ctx, sx, sy, sw, sh, 4); ctx.fillStyle = col; ctx.fill(); };
-  const sp = (W - (3 * 26 + 2 * 12)) / 2;
-  spine(sp, 84, 26, 78, '#7fb3e3');
-  spine(sp + 38, 96, 26, 66, '#2f7fd6');
-  spine(sp + 76, 76, 26, 86, '#1b3a5c');
-  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = '#22384e';
-  ctx.font = '600 78px ' + POSTER_SERIF;
-  ctx.fillText('Bibleoteca', W / 2, 236);
-  ctx.font = '400 33px ' + POSTER_SANS;
-  ctx.fillStyle = '#3d5570';
-  ctx.fillText(t('sharePosterSub', {
-    n: books.length,
-    b: books.length === 1 ? t('bookWord') : t('booksWord'),
-    y: yearRange ? ' · ' + yearRange : '',
-  }), W / 2, 286);
-
   // ---- the list: one section per group, each book a readable row
-  let y = HEADER_H;
+  let y = PAD;
   for (const grp of groups) {
-    ctx.font = '700 29px ' + POSTER_SANS;
-    const txt = grp.label.toUpperCase();
-    const chipW = Math.min(ctx.measureText(txt).width + 44, W - 2 * M);
-    rrPath(ctx, M, y, chipW, LABEL_H, 14);
-    ctx.fillStyle = '#1f6fd0'; ctx.fill();
-    ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.fillText(txt, M + 22, y + LABEL_H / 2 + 2, chipW - 44);
-    y += LABEL_H + LABEL_GAP;
+    if (grp.label) {
+      ctx.font = '700 29px ' + POSTER_SANS;
+      const txt = grp.label.toUpperCase();
+      const chipW = Math.min(ctx.measureText(txt).width + 44, W - 2 * M);
+      rrPath(ctx, M, y, chipW, LABEL_H, 14);
+      ctx.fillStyle = '#1f6fd0'; ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText(txt, M + 22, y + LABEL_H / 2 + 2, chipW - 44);
+      y += LABEL_H + LABEL_GAP;
+    }
 
     const list = applySort(grp.books);
     for (let bi = 0; bi < list.length; bi++) {
@@ -3155,30 +3300,6 @@ async function buildSharePoster() {
     }
     y += GROUP_GAP;
   }
-
-  // ---- footer: the year-stats panel (navy, like the app's stat tile)
-  const py = y + 8;
-  const grad = ctx.createLinearGradient(0, py, 0, py + PANEL_H);
-  grad.addColorStop(0, '#2c4a68'); grad.addColorStop(1, '#1e3349');
-  rrPath(ctx, M, py, W - 2 * M, PANEL_H, 26);
-  ctx.fillStyle = grad; ctx.fill();
-  ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-  ctx.fillStyle = '#fff';
-  ctx.font = '600 46px ' + POSTER_SERIF;
-  ctx.fillText(curYear, M + 44, py + 76);
-  ctx.font = '600 30px ' + POSTER_SANS;
-  drawBookGlyph(ctx, M + 44, py + 104, 36, '#cfe2f5');
-  ctx.fillText(read + ' ' + (read === 1 ? t('bookRead') : t('booksRead')), M + 98, py + 132);
-  ctx.save();   // plus-circle glyph for "added"
-  ctx.strokeStyle = '#cfe2f5'; ctx.lineWidth = 3.4; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.arc(M + 62, py + 176, 18, 0, Math.PI * 2); ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(M + 53, py + 176); ctx.lineTo(M + 71, py + 176);
-  ctx.moveTo(M + 62, py + 167); ctx.lineTo(M + 62, py + 185);
-  ctx.stroke();
-  ctx.restore();
-  ctx.fillStyle = '#fff';
-  ctx.fillText(added + ' ' + (added === 1 ? t('bookAdded') : t('booksAdded')), M + 98, py + 186);
   return canvas;
 }
 
@@ -3201,7 +3322,7 @@ function shareFileName() {
 }
 
 async function shareLibrary() {
-  if (!books.length) return;
+  if (!shareGroups().length) return;
   const btn = $('btn-share');
   btn.disabled = true;
   const name = shareFileName();
