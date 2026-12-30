@@ -3081,22 +3081,43 @@ function updateAutoBtnState() {
     $('f-title').value.trim() || $('f-author').value.trim());
 }
 
-// T49 · the decode bridge. RawImage.read chokes on some camera Files and
-// data URLs ("The source image could not be decoded"); the compression
-// flow's rasterizer (createImageBitmap with an <img> fallback) is the proven
-// path on those devices, so retry through it and hand the pipeline a
-// canvas-built RawImage.
+// T49 · the decode bridge. RawImage.read chokes on some sources — camera
+// Files in odd formats, and SVG covers without intrinsic size ("The source
+// image could not be decoded"). Two proven fallbacks, in order: the native
+// rasterizer (createImageBitmap), then a plain <img> element — which rasterizes
+// SVGs the bitmap API refuses. The pipeline always gets a RawImage.
 async function ocrRaster(source) {
   const { load_image, RawImage } = await loadTransformers();
   try { return await load_image(source); }
   catch (e) {
     console.warn('[bibleoteca] load_image failed — rasterizing natively', e);
+  }
+  const toCanvas = (drawable, w, h) => {
+    const cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    cv.getContext('2d').drawImage(drawable, 0, 0, w, h);
+    return RawImage.fromCanvas(cv);
+  };
+  // fallback 1: createImageBitmap via readRaster (the compression flow's path)
+  try {
     const blob = source instanceof Blob ? source : await (await fetch(source)).blob();
     const bmp = await readRaster(blob);
-    const cv = document.createElement('canvas');
-    cv.width = bmp.width; cv.height = bmp.height;
-    cv.getContext('2d').drawImage(bmp, 0, 0);
-    return RawImage.fromCanvas(cv);
+    return toCanvas(bmp, bmp.width, bmp.height);
+  } catch (e) { /* fall through to <img> */ }
+  // fallback 2: an <img> element — rasterizes SVGs the bitmap API refuses
+  const objUrl = typeof source === 'string' && !source.startsWith('data:')
+    ? URL.createObjectURL(source) : null;
+  const src = objUrl || source;
+  const im = await new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => res(img);
+    img.onerror = () => rej(new Error('image decode failed'));
+    img.src = src;
+  });
+  try {
+    return toCanvas(im, im.naturalWidth || 300, im.naturalHeight || 450);
+  } finally {
+    if (objUrl) URL.revokeObjectURL(objUrl);
   }
 }
 
@@ -3538,7 +3559,7 @@ window.BIBLEOTECA = {
   get theme() { return theme; }, setTheme, applyTheme, THEMES,
   get filters() { return filters; },
   get listMode() { return currentListMode(); }, setListMode, LIST_MODES,
-  loadThree, get three() { return THREE; },
+  loadThree, get three() { return THREE; }, shareGroups,
   buildSharePoster, shareLibrary, shareFileName,
   runOcr, extractTitleAuthor, findBooks, resolveCandidates,
   drawResized, enhanceCanvas, ensureModel, startModelLoad,

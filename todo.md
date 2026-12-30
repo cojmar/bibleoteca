@@ -465,7 +465,7 @@ that reads as a **library**, not a flat colour. Fix the layer, not the theme.
 
 ### Auto-detect — LAST (the model bugs belong here, not up front)
 
-- [ ] **T49 — Re-think auto-detect (it has never worked; it floods the console)**
+- [x] **T49 — Re-think auto-detect (it has never worked; it floods the console)** (2026-12-30)
   - The user has **never** seen it work, and the console fills with ORT warnings
     (`VerifyEachNodesAssignedToAnEp` …) plus
     `InvalidStateError: The source image could not be decoded`.
