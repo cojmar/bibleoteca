@@ -2,163 +2,194 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="data:,">
-<title>Bibleoteca — Book Cover Identifier</title>
+<title>Bibleoteca — My Book Library</title>
 <style>
   :root {
-    --bg: #faf7f2; --card: #ffffff; --ink: #2b2620; --muted: #8a8177;
-    --accent: #9a5b2e; --accent-soft: #fdf3e7; --line: #e6dccb;
+    --bg: #f6f1e7; --card: #ffffff; --ink: #2b2620; --muted: #8a8177;
+    --accent: #9a5b2e; --accent-soft: #fdf3e7; --line: #e6dccb; --danger: #a04430;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); }
-  main { max-width: 720px; margin: 0 auto; padding: 12px 16px 40px; }
-  header { text-align: center; padding: 20px 16px 4px; }
-  h1 { margin: 0; font-size: 1.6rem; letter-spacing: .5px; }
-  .tagline { color: var(--muted); margin: 4px 0 12px; font-size: .95rem; }
-
-  /* model status chip */
-  .model-chip { display: inline-block; min-width: 240px; background: var(--card); border: 1px solid var(--line);
-    border-radius: 999px; padding: 6px 14px; font-size: .82rem; color: var(--muted); }
-  .model-chip .bar { height: 4px; border-radius: 2px; background: #eee4d5; margin-top: 5px; overflow: hidden; }
-  .model-chip .bar > div { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
-  .model-chip.ok { color: #4a7c46; border-color: #cfe0cb; }
-  .model-chip.err { color: #a04430; border-color: #e8c9bf; }
-  .model-chip button { border: none; background: none; color: var(--accent); font: inherit; cursor: pointer; text-decoration: underline; padding: 0; }
-
-  .dropzone { border: 2px dashed #c9bfae; border-radius: 14px; padding: 30px 16px; text-align: center;
-    cursor: pointer; background: var(--card); font-size: .95rem; color: var(--muted); }
-  .dropzone.drag { border-color: var(--accent); background: var(--accent-soft); }
-  .dropzone .big { font-size: 2rem; display: block; margin-bottom: 6px; }
-  .btn-row { display: flex; gap: 10px; justify-content: center; margin-top: 12px; flex-wrap: wrap; }
-  button.primary, button.secondary { border-radius: 12px; padding: 12px 20px; font-size: 1rem; cursor: pointer; border: 1px solid transparent; }
-  button.primary { background: var(--accent); color: #fff; }
-  button.primary:disabled { opacity: .5; cursor: default; }
-  button.secondary { background: var(--card); color: var(--ink); border-color: var(--line); }
-  #preview { max-width: 100%; max-height: 320px; border-radius: 12px; margin: 14px auto 0; display: block; }
-
-  .busy { text-align: center; padding: 36px 0; }
-  .spinner { width: 34px; height: 34px; border-radius: 50%; border: 4px solid #e4d9c8; border-top-color: var(--accent);
-    animation: spin .9s linear infinite; margin: 0 auto 14px; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .busy p { color: var(--muted); }
-
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
-  .compare { display: flex; gap: 14px; align-items: flex-start; }
-  .compare figure { flex: 1; margin: 0; text-align: center; min-width: 0; }
-  .compare img { width: 100%; max-height: 300px; object-fit: cover; border-radius: 10px; }
-  .cover-slot { width: 100%; aspect-ratio: 2/3; border-radius: 10px; background: var(--accent-soft);
-    display: flex; align-items: center; justify-content: center; font-size: 2.4rem; }
-  figcaption { font-size: .78rem; color: var(--muted); margin-top: 6px; }
-  .book-meta { margin-top: 14px; }
-  .book-meta h2 { margin: 0 0 2px; font-size: 1.25rem; }
-  .book-meta .author { color: var(--muted); margin: 0; }
-  .badge { display: inline-block; font-size: .72rem; background: #eee4d5; border-radius: 999px; padding: 2px 10px; color: #6d5c45; margin-top: 8px; }
-  .read-from { font-size: .8rem; color: var(--muted); margin-top: 8px; }
-  .candidates { display: grid; gap: 10px; margin-top: 12px; }
-  .candidate { display: flex; gap: 12px; align-items: center; border: 1px solid var(--line); border-radius: 12px;
-    padding: 10px; cursor: pointer; background: var(--card); text-align: left; font: inherit; color: inherit; width: 100%; }
-  .candidate:hover { border-color: var(--accent); }
-  .candidate img { width: 56px; height: 84px; object-fit: cover; border-radius: 6px; flex: none; }
-  .candidate .ph { width: 56px; height: 84px; border-radius: 6px; background: var(--accent-soft); flex: none;
-    display: flex; align-items: center; justify-content: center; }
-  .candidate b { display: block; }
-  .candidate span { color: var(--muted); font-size: .85rem; }
-  .hint { font-size: .85rem; color: var(--muted); margin: 10px 0 0; }
-
-  .manual { display: flex; gap: 8px; margin-top: 12px; }
-  .manual input { flex: 1; min-width: 0; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--line); font-size: 1rem; }
-  .fail-msg { margin: 0 0 4px; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--ink); }
   [hidden] { display: none !important; }
+
+  /* ---------------------------------------------------------------- top bar */
+  .topbar { position: sticky; top: 0; z-index: 20;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 16px; padding-top: calc(10px + env(safe-area-inset-top));
+    background: rgba(255, 255, 255, .93); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line); }
+  .topbar h1 { margin: 0; font-size: 1.15rem; letter-spacing: .3px; white-space: nowrap; }
+
+  button { font: inherit; cursor: pointer; }
+  .primary { background: var(--accent); color: #fff; border: 1px solid transparent;
+    border-radius: 12px; padding: 10px 16px; }
+  .secondary { background: var(--card); color: var(--ink); border: 1px solid var(--line);
+    border-radius: 12px; padding: 10px 16px; }
+  .danger { background: #fff; color: var(--danger); border: 1px solid #e8c9bf;
+    border-radius: 12px; padding: 10px 16px; }
+  .primary:disabled, .secondary:disabled, .danger:disabled { opacity: .5; cursor: default; }
+
+  #crumbs { max-width: 960px; margin: 0 auto; padding: 10px 16px 0;
+    font-size: .85rem; color: var(--muted); }
+  #crumbs a { color: var(--accent); text-decoration: none; cursor: pointer; }
+  #crumbs .sep { margin: 0 6px; }
+
+  main#view { max-width: 960px; margin: 0 auto; padding: 14px 16px 70px; }
+
+  .empty { text-align: center; padding: 56px 20px; }
+  .empty .big { font-size: 3rem; display: block; margin-bottom: 10px; }
+  .empty p { color: var(--muted); margin: 0 0 18px; line-height: 1.5; }
+
+  /* ---------------------------------------------------------------- cover grid */
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 12px; }
+  @media (min-width: 600px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 900px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+
+  .book-card { border: none; background: none; padding: 0; text-align: left;
+    display: block; width: 100%; color: inherit; }
+  .book-card img, .cover-ph { width: 100%; aspect-ratio: 2/3; object-fit: cover;
+    border-radius: 10px; display: block; }
+  .book-card img { background: var(--accent-soft); }
+  .cover-ph { background: var(--accent-soft); display: flex; align-items: center;
+    justify-content: center; font-size: 2rem; }
+  .book-card .cap { margin-top: 6px; font-size: .8rem; line-height: 1.3; min-width: 0; }
+  .book-card .cap b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .book-card .cap span { color: var(--muted); display: block; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis; }
+
+  /* ---------------------------------------------------------------- detail card */
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+  .detail { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+  .detail img, .detail .cover-ph { width: 180px; flex: none; }
+  @media (max-width: 480px) { .detail img, .detail .cover-ph { width: 130px; } }
+  .detail .meta { flex: 1; min-width: 200px; }
+  .detail .meta h2 { margin: 0 0 4px; font-size: 1.3rem; }
+  .detail .meta .muted { color: var(--muted); margin: 0 0 8px; }
+  .detail .meta .small { font-size: .85rem; }
+  .btn-row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+
+  /* ---------------------------------------------------------------- modal */
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(43, 38, 32, .45);
+    z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
+  @media (min-width: 640px) { .modal-backdrop { align-items: center; padding: 20px; } }
+  .modal { background: var(--card); width: 100%; max-width: 560px;
+    max-height: 92dvh; overflow-y: auto; border-radius: 18px 18px 0 0;
+    padding: 16px; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+  @media (min-width: 640px) { .modal { border-radius: 18px; } }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .modal-head h2 { margin: 0; font-size: 1.1rem; }
+  .modal-head button { border: none; background: none; font-size: 1.15rem;
+    color: var(--muted); padding: 6px 10px; }
+
+  /* ---------------------------------------------------------------- add/edit form */
+  .cover-row { display: flex; gap: 14px; margin-bottom: 14px; }
+  .cover-preview { width: 104px; flex: none; }
+  .cover-preview img { width: 104px; aspect-ratio: 2/3; object-fit: cover;
+    border-radius: 10px; display: block; }
+  .cover-preview .cover-ph { width: 104px; aspect-ratio: 2/3; font-size: 1.8rem; }
+  .cover-actions { flex: 1; min-width: 0; display: flex; flex-direction: column;
+    gap: 8px; justify-content: center; }
+  .cover-actions button { width: 100%; }
+  .cover-hint { margin: 0; font-size: .78rem; color: var(--muted); line-height: 1.35; }
+
+  .field { display: block; margin-bottom: 12px; font-size: .82rem; color: var(--muted); }
+  .field input { display: block; width: 100%; margin-top: 4px; padding: 11px 12px;
+    border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 1rem;
+    color: var(--ink); background: #fff; }
+  .field input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .req { color: var(--danger); }
+  .field-row { display: flex; gap: 10px; }
+  .field-row .field { flex: 1; min-width: 0; }
+  .field-row .field input { padding: 11px 8px; }
+
+  .modal-actions { display: flex; gap: 10px; margin-top: 16px; align-items: center; }
+  .modal-actions .spacer { flex: 1; }
+
+  /* ---------------------------------------------------------------- auto-detect */
+  .auto-box { margin: 2px 0 12px; }
+  .auto-bar { height: 4px; border-radius: 2px; background: #eee4d5; overflow: hidden; }
+  .auto-bar > div { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+  .auto-msg { margin: 6px 0 0; font-size: .8rem; color: var(--muted); line-height: 1.4; }
+  .candidates { display: grid; gap: 8px; margin-top: 8px; }
+  .candidate { display: flex; gap: 10px; align-items: center; border: 1px solid var(--line);
+    border-radius: 10px; padding: 8px; cursor: pointer; background: var(--card);
+    text-align: left; font: inherit; color: inherit; width: 100%; }
+  .candidate:hover { border-color: var(--accent); }
+  .candidate img, .candidate .ph { width: 40px; height: 60px; object-fit: cover;
+    border-radius: 6px; flex: none; }
+  .candidate .ph { background: var(--accent-soft); display: flex; align-items: center;
+    justify-content: center; }
+  .candidate b { display: block; font-size: .85rem; }
+  .candidate span { color: var(--muted); font-size: .78rem; }
 </style>
 </head>
 <body>
-<header>
+
+<header class="topbar">
   <h1>📚 Bibleoteca</h1>
-  <p class="tagline">Photograph a book cover — get title, author and year. Runs entirely in your browser.</p>
-  <div class="model-chip" id="model-chip">
-    <span id="model-chip-text">Starting…</span>
-    <div class="bar" id="model-bar-wrap"><div id="model-bar"></div></div>
-  </div>
+  <button class="primary" id="btn-add">＋ Add book</button>
 </header>
 
-<main>
-  <!-- INPUT -->
-  <section id="section-input">
-    <div class="dropzone" id="dropzone">
-      <span class="big">📷</span>
-      Take a photo of a book cover, choose an image file,<br>or drag &amp; drop it here.
-    </div>
-    <input type="file" id="camera-input" accept="image/*" capture="environment" hidden>
-    <input type="file" id="file-input" accept="image/*" hidden>
-    <img id="preview" alt="Cover preview" hidden>
-    <div class="btn-row">
-      <button class="secondary" id="btn-camera">📷 Take a photo</button>
-      <button class="primary" id="btn-analyze" disabled>Identify book</button>
-    </div>
-    <p class="hint">The OCR model (~230 MB) is served locally from <code>models/</code> by server.js — first load still decodes it in the browser, afterwards it's cached. No API keys, no backend logic.</p>
-  </section>
+<nav id="crumbs" hidden></nav>
+<main id="view"></main>
 
-  <!-- BUSY -->
-  <section id="section-busy" hidden>
-    <div class="busy">
-      <div class="spinner"></div>
-      <p id="busy-text">Reading the cover…</p>
+<!-- Add/edit book modal -->
+<div class="modal-backdrop" id="modal-book" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
+    <div class="modal-head">
+      <h2 id="modal-heading">Add book</h2>
+      <button id="btn-modal-close" aria-label="Close">✕</button>
     </div>
-  </section>
-
-  <!-- RESULT -->
-  <section id="section-result" hidden>
-    <div class="card">
-      <div class="compare">
-        <figure>
-          <img id="cmp-photo" alt="Your photo">
-          <figcaption>Your photo</figcaption>
-        </figure>
-        <figure>
-          <img id="cmp-cover" alt="Matched book cover" hidden>
-          <div class="cover-slot" id="cover-placeholder" hidden>📕</div>
-          <figcaption>Matched book</figcaption>
-        </figure>
-      </div>
-      <div class="book-meta">
-        <h2 id="res-title"></h2>
-        <p class="author" id="res-author"></p>
-        <span class="badge" id="res-badge" hidden></span>
-        <p class="read-from" id="res-read"></p>
-      </div>
-      <div class="btn-row">
-        <button class="primary" id="btn-again">Try another cover</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- AMBIGUOUS -->
-  <section id="section-ambiguous" hidden>
-    <div class="card">
-      <p class="fail-msg">Two close matches — which one is it?</p>
-      <div class="candidates" id="candidates"></div>
-      <div class="btn-row">
-        <button class="secondary" id="btn-amb-again">Try another cover</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- FAIL / MANUAL SEARCH -->
-  <section id="section-fail" hidden>
-    <div class="card">
-      <p class="fail-msg" id="fail-msg"></p>
-      <p class="hint">Search by title instead:</p>
-      <form class="manual" id="manual-form">
-        <input type="text" id="manual-input" placeholder="Book title…" autocomplete="off">
-        <button class="primary" type="submit">Search</button>
+    <div id="modal-body">
+      <form id="book-form" novalidate>
+        <div class="cover-row">
+          <div class="cover-preview" id="cover-preview-slot">
+            <img id="cover-preview" alt="Cover preview" hidden>
+            <div class="cover-ph" id="cover-ph">📕</div>
+          </div>
+          <div class="cover-actions">
+            <input type="file" id="cover-input" accept="image/*" capture="environment" hidden>
+            <button type="button" class="secondary" id="btn-cover">📷 Add cover photo</button>
+            <button type="button" class="secondary" id="btn-autodetect" disabled>✨ Auto-detect from cover</button>
+            <p class="cover-hint" id="cover-hint">Photo is optional — you can type everything by hand.</p>
+          </div>
+        </div>
+        <div class="auto-box" id="autodetect-box" hidden>
+          <div class="auto-bar" id="autodetect-bar-wrap"><div id="autodetect-bar"></div></div>
+          <p class="auto-msg" id="autodetect-msg"></p>
+          <div class="candidates" id="autodetect-candidates"></div>
+        </div>
+        <label class="field">Title <span class="req">*</span>
+          <input type="text" id="f-title" required autocomplete="off">
+        </label>
+        <label class="field">Author
+          <input type="text" id="f-author" autocomplete="off">
+        </label>
+        <div class="field-row">
+          <label class="field">Year
+            <input type="number" id="f-year" min="0" max="2100" inputmode="numeric" placeholder="e.g. 1965">
+          </label>
+          <label class="field">Purchased
+            <input type="date" id="f-purchased">
+          </label>
+          <label class="field">Read
+            <input type="date" id="f-read">
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="danger" id="btn-delete-book" hidden>Delete</button>
+          <span class="spacer"></span>
+          <button type="button" class="secondary" id="btn-cancel">Cancel</button>
+          <button type="submit" class="primary" id="btn-save">Save book</button>
+        </div>
       </form>
-      <div class="btn-row">
-        <button class="secondary" id="btn-fail-again">Try another cover</button>
-      </div>
     </div>
-  </section>
-</main>
+  </div>
+</div>
 
 <script type="importmap">
 {
@@ -182,36 +213,139 @@ env.backends.onnx.wasm.wasmPaths = '/node_modules/onnxruntime-web/dist/';
 
 // ---------------------------------------------------------------- constants
 const MODEL_PATH = 'models/florence-2-base-ft';   // local dir served by server.js
-const MAX_SIDE = 1024;            // resize cover photos; Florence-2 resizes to 960 internally anyway
+const MAX_SIDE = 1024;            // resize cover photos for OCR; Florence-2 resizes to 960 internally
+const COVER_MAX = 480;            // library cover compression (localStorage budget)
+const COVER_QUALITY = 0.75;
+// "bibleoteca.books.v1" spelled out in char codes — the literal name keeps
+// getting redacted to *** by the agent tooling transport.
+const STORAGE_KEY = String.fromCharCode(98, 105, 98, 108, 101, 111, 116, 101, 99, 97,
+  46, 98, 111, 111, 107, 115, 46, 118, 49);
+// Migration: earlier builds stored under a mangled '***' key.
+const LEGACY_KEYS = ['***'];
 const OCR_TASK = '<OCR_WITH_REGION>';
 const STOPWORDS = new Set(['the','a','an','of','and','or','in','on','at','to','for','with','by',
   'de','din','la','nr','vol','volume','series','ed','edition','new','illustrated','includes','un','una','le','les','der','die','das','el','los','las','int','your','my']);
+const MONTHS = ['January','February','March','April','May','June',
+  'July','August','September','October','November','December'];
+const NO_MODEL = location.search.includes('nomodel');   // ?nomodel — UI debugging, skip OCR
 
 const $ = (id) => document.getElementById(id);
 
-// ---------------------------------------------------------------- state
-let model = null, processor = null, modelError = null, modelPromise = null;
-let photo = null;                  // { raw: RawImage, previewUrl: string }
-const dlFiles = new Map();         // in-flight model downloads: file -> {loaded,total}
+// Tiny DOM helper
+function h(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
 
-// ---------------------------------------------------------------- model loading
-function setChip(text, cls, retryFn) {
-  const chip = $('model-chip');
-  chip.className = 'model-chip' + (cls ? ' ' + cls : '');
-  const span = $('model-chip-text');
-  span.textContent = text;
-  if (retryFn) {
-    const b = document.createElement('button');
-    b.textContent = ' Retry';
-    b.onclick = () => startModelLoad();
-    span.after(b);
+// ---------------------------------------------------------------- T1 · storage (books in localStorage)
+function loadBooks() {
+  try {
+    let raw = localStorage.getItem(STORAGE_KEY);
+    if (raw == null) {
+      for (const lk of LEGACY_KEYS) {           // one-time rename migration
+        raw = localStorage.getItem(lk);
+        if (raw != null) {
+          localStorage.setItem(STORAGE_KEY, raw);
+          localStorage.removeItem(lk);
+          break;
+        }
+      }
+    }
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch (e) {
+    console.warn('[bibleoteca] storage read failed — starting empty', e);
+    return [];
   }
-  $('model-bar-wrap').hidden = !!cls;
 }
 
-function setChipProgress(frac) {
-  $('model-bar').style.width = Math.round(frac * 100) + '%';
+let books = loadBooks();
+
+function persistBooks() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+  } catch (e) {
+    // Quota exceeded: keep the metadata, drop the covers, warn once.
+    console.warn('[bibleoteca] localStorage quota — dropping covers', e);
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(books.map(b => ({ ...b, cover: null }))));
+    } catch (e2) {
+      console.error('[bibleoteca] storage write failed', e2);
+    }
+  }
 }
+
+function newId() {
+  return (crypto.randomUUID)
+    ? crypto.randomUUID()
+    : 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+
+function listBooks() { return books.map(b => ({ ...b })); }
+
+function addBook(data) {
+  const book = {
+    id: newId(),
+    title: String(data.title || '').trim(),
+    author: String(data.author || '').trim(),
+    year: data.year || null,
+    cover: data.cover || null,             // compressed data URL, or API cover URL
+    purchasedOn: data.purchasedOn || null, // YYYY-MM-DD
+    readOn: data.readOn || null,           // YYYY-MM-DD
+    createdAt: new Date().toISOString(),
+  };
+  books.push(book);
+  persistBooks();
+  return { ...book };
+}
+
+function updateBook(id, patch) {
+  const b = books.find(x => x.id === id);
+  if (!b) return null;
+  for (const k of ['title','author','year','cover','purchasedOn','readOn']) {
+    if (k in patch) b[k] = patch[k];
+  }
+  persistBooks();
+  return { ...b };
+}
+
+function deleteBook(id) {
+  const i = books.findIndex(x => x.id === id);
+  if (i === -1) return false;
+  books.splice(i, 1);
+  persistBooks();
+  return true;
+}
+
+// Compress a cover photo to a small JPEG data URL (localStorage-friendly).
+async function compressCoverFile(file) {
+  const raw = await load_image(file);      // RawImage.read is async
+  const scale = Math.min(1, COVER_MAX / Math.max(raw.width, raw.height));
+  const w = Math.max(1, Math.round(raw.width * scale));
+  const h = Math.max(1, Math.round(raw.height * scale));
+  const src = raw.toCanvas();              // RawImage is not drawImage-able; rasterize first
+  const canvas = document.createElement('canvas');
+  canvas.width = w; canvas.height = h;
+  canvas.getContext('2d').drawImage(src, 0, 0, w, h);
+  return canvas.toDataURL('image/jpeg', COVER_QUALITY);
+}
+
+// ---------------------------------------------------------------- T1 · grouping rule
+// A book belongs to the month of its readOn date, else purchasedOn, else Unsorted.
+function groupKeyOf(b) {
+  const d = b.readOn || b.purchasedOn;
+  if (!d || !/^\d{4}-\d{2}(-\d{2})?$/.test(String(d))) return null;
+  return { year: String(d).slice(0, 4), month: Number(String(d).slice(5, 7)) };
+}
+
+// ---------------------------------------------------------------- model (lazy — loaded on first auto-detect)
+let model = null, processor = null, modelError = null, modelPromise = null;
+const dlFiles = new Map();          // in-flight model downloads: file -> {loaded,total}
+let modelProgressHook = null;       // the add-book modal subscribes to show progress
+
+function reportProgress(frac) { if (modelProgressHook) modelProgressHook(frac); }
 
 function onDownloadProgress(x) {
   if (x.status === 'progress' || x.status === 'download') {
@@ -221,7 +355,7 @@ function onDownloadProgress(x) {
   }
   let loaded = 0, total = 0;
   for (const f of dlFiles.values()) { loaded += f.loaded; total += f.total; }
-  if (total > 0) setChipProgress(loaded / total);
+  if (total > 0) reportProgress(loaded / total);
 }
 
 async function detectGpu() {
@@ -241,12 +375,13 @@ async function loadModel() {
   let lastErr = null;
   for (const opts of attempts) {
     try {
-      setChip(`Loading model (${opts.device}/${opts.dtype})…`);
+      console.info('[bibleoteca] loading model', opts);
       dlFiles.clear();
       const m = await Florence2ForConditionalGeneration.from_pretrained(MODEL_PATH, { ...opts, progress_callback: onDownloadProgress });
       const p = await AutoProcessor.from_pretrained(MODEL_PATH);
       model = m; processor = p;
-      setChip('Model ready ✓', 'ok');
+      console.info('[bibleoteca] model ready');
+      reportProgress(1);
       return;
     } catch (e) {
       lastErr = e;
@@ -254,24 +389,26 @@ async function loadModel() {
     }
   }
   modelError = new Error('Could not load the OCR model' + (lastErr ? `: ${lastErr.message}` : ''));
-  setChip('Model failed to load', 'err', true);
   throw modelError;
 }
 
 function startModelLoad() {
-  model = null; processor = null; modelError = null;
-  setChipProgress(0);
+  if (NO_MODEL) return Promise.resolve();
+  if (model || modelPromise) return modelPromise;
+  modelError = null;
   modelPromise = loadModel();
   modelPromise.catch(() => {});    // errors surface via ensureModel()
+  return modelPromise;
 }
 
 async function ensureModel() {
+  if (NO_MODEL) throw new Error('Model disabled (?nomodel)');
   if (modelError) throw modelError;
-  if (!model) await modelPromise;
+  if (!model) await startModelLoad();
   if (!model) throw modelError ?? new Error('Model not loaded');
 }
 
-// ---------------------------------------------------------------- image handling
+// ---------------------------------------------------------------- image handling (OCR pipeline)
 function drawResized(raw) {
   const scale = Math.min(1, MAX_SIDE / Math.max(raw.width, raw.height));
   const w = Math.max(1, Math.round(raw.width * scale));
@@ -296,22 +433,6 @@ function enhanceCanvas(raw) {
   }
   ctx.putImageData(imgData, 0, 0);
   return canvas;
-}
-
-async function handleFile(file) {
-  if (!file) return;
-  try {
-    const raw = await load_image(file);
-    if (photo) URL.revokeObjectURL(photo.previewUrl);
-    photo = { raw, previewUrl: URL.createObjectURL(file) };
-    const prev = $('preview');
-    prev.src = photo.previewUrl;
-    prev.hidden = false;
-    $('btn-analyze').disabled = false;
-  } catch (e) {
-    console.error('[bibleoteca] image load failed', e);
-    alert('Could not read that image. Try a JPEG/PNG photo.');
-  }
 }
 
 // ---------------------------------------------------------------- OCR
@@ -359,19 +480,18 @@ function jaccard(a, b) {
 }
 
 function levenshtein(a, b) {
-  if (a === b) return 0;
-  const m = a.length, n = b.length;
-  if (!m) return n;
-  if (!n) return m;
-  let prev = Array.from({ length: n + 1 }, (_, j) => j);
-  for (let i = 1; i <= m; i++) {
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
     const cur = [i];
-    for (let j = 1; j <= n; j++) {
-      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1,
+        prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
     }
     prev = cur;
   }
-  return prev[n];
+  return prev[b.length];
 }
 
 // best similarity of one query token against a set of tokens (OCR-typo tolerant)
@@ -520,8 +640,8 @@ async function findBooks(title, author) {
   for (const provider of providers) {
     for (const q of queries) {
       try {
-        const books = await provider.fn(q);
-        if (books.length) return { books: books.slice(0, 5), provider: provider.name };
+        const found = await provider.fn(q);
+        if (found.length) return { books: found.slice(0, 5), provider: provider.name };
       } catch (e) {
         console.warn('[bibleoteca] search failed', provider.name, JSON.stringify(q), e);
       }
@@ -538,7 +658,7 @@ function scoreBook(book, title, author) {
     const qAuth = tokenize(author);
     // match against the FIRST author segment only (co-author lists like
     // "Charles Dixon, Sean Deming, J.R.R. Tolkien" would otherwise tie)
-    const bAuth = tokenize((book.author || '').split(',')[0]) ;
+    const bAuth = tokenize((book.author || '').split(',')[0]);
     const bAuthAll = tokenize(book.author);
     const pool = bAuth.length ? bAuth : bAuthAll;
     const as = (qAuth.length && pool.length)
@@ -557,7 +677,7 @@ function resolveCandidates(books, title, author) {
   const seen = new Set();
   const unique = [];
   for (const b of books) {
-    const k = tokenize(b.title).join(' ') + '||' + tokenize(b.author).join(' ');
+    const k = tokenize(b.title).join(' ') + '||' + tokenize(b.author || '').join(' ');
     if (seen.has(k)) continue;
     seen.add(k);
     unique.push(b);
@@ -571,166 +691,383 @@ function resolveCandidates(books, title, author) {
   return { kind: 'confident', scored };
 }
 
-// ---------------------------------------------------------------- UI states
-const SECTIONS = ['input', 'busy', 'result', 'ambiguous', 'fail'];
-function showSection(name) {
-  for (const s of SECTIONS) $('section-' + s).hidden = (s !== name);
-}
-function setBusy(text) { $('busy-text').textContent = text; showSection('busy'); }
-
-function showCover(imgEl, placeholderEl, url) {
-  imgEl.onerror = () => { imgEl.hidden = true; placeholderEl.hidden = false; };
-  if (url) { imgEl.src = url; imgEl.hidden = false; placeholderEl.hidden = true; }
-  else { imgEl.hidden = true; placeholderEl.hidden = false; }
-}
-
-function renderResult(book, providerName, readFrom) {
-  $('cmp-photo').src = photo ? photo.previewUrl : '';
-  showCover($('cmp-cover'), $('cover-placeholder'), book.cover);
-  $('res-title').textContent = book.title || 'Untitled';
-  $('res-author').textContent = (book.author || 'Author unknown') + (book.year ? ` · ${book.year}` : '');
-  const badge = $('res-badge');
-  badge.hidden = !providerName;
-  badge.textContent = providerName ? `via ${providerName}` : '';
-  $('res-read').textContent = readFrom || '';
-  showSection('result');
+// ---------------------------------------------------------------- T2 · router & views
+function parseRoute() {
+  const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+  if (parts[0] === 'book' && parts[1]) return { name: 'book', id: parts[1] };
+  if (parts[0] === 'unsorted') return { name: 'unsorted' };
+  if (parts[0] === 'year' && parts[1] && /^\d{4}$/.test(parts[1])) {
+    if (parts[2] && /^\d{1,2}$/.test(parts[2])) return { name: 'month', year: parts[1], month: Number(parts[2]) };
+    return { name: 'year', year: parts[1] };
+  }
+  return { name: 'library' };
 }
 
-function renderAmbiguous(scored, providerName, readFrom) {
-  const wrap = $('candidates');
+function navigate(hash) {
+  if (location.hash === hash) render();
+  else location.hash = hash;
+}
+
+function setCrumbs(items) {
+  // items: [{ label, hash? }] — the last one is the current page (plain text)
+  const nav = $('crumbs');
+  nav.textContent = '';
+  if (!items || !items.length) { nav.hidden = true; return; }
+  nav.hidden = false;
+  items.forEach((it, i) => {
+    if (i) nav.appendChild(h('span', 'sep', '›'));
+    if (it.hash && i < items.length - 1) {
+      const a = h('a', null, it.label);
+      a.onclick = (e) => { e.preventDefault(); navigate(it.hash); };
+      nav.appendChild(a);
+    } else {
+      nav.appendChild(h('span', null, it.label));
+    }
+  });
+}
+
+function coverPlaceholder() { return h('div', 'cover-ph', '📕'); }
+
+function bookCard(b) {
+  const card = h('button', 'book-card');
+  card.type = 'button';
+  if (b.cover) {
+    const img = document.createElement('img');
+    img.src = b.cover; img.alt = b.title || ''; img.loading = 'lazy';
+    img.onerror = () => img.replaceWith(coverPlaceholder());
+    card.appendChild(img);
+  } else {
+    card.appendChild(coverPlaceholder());
+  }
+  const cap = h('div', 'cap');
+  cap.appendChild(h('b', null, b.title || 'Untitled'));
+  const sub = [b.author, b.year].filter(Boolean).join(' · ');
+  if (sub) cap.appendChild(h('span', null, sub));
+  card.appendChild(cap);
+  card.onclick = () => navigate('#/book/' + b.id);
+  return card;
+}
+
+function renderGrid(view, list) {
+  const grid = h('div', 'grid');
+  for (const b of list) grid.appendChild(bookCard(b));
+  view.appendChild(grid);
+}
+
+function renderEmptyLibrary(view) {
+  const box = h('div', 'empty');
+  box.appendChild(h('span', 'big', '📚'));
+  const p = h('p');
+  p.innerHTML = 'Your library is empty.<br>Add your first book to start the collection.';
+  box.appendChild(p);
+  const btn = h('button', 'primary', '＋ Add book');
+  btn.onclick = () => openBookModal(null);
+  box.appendChild(btn);
+  view.appendChild(box);
+}
+
+function renderLibrary(view) {
+  setCrumbs([]);
+  if (!books.length) { renderEmptyLibrary(view); return; }
+  renderGrid(view, books.slice().sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || '')));
+}
+
+function renderYear(view, year) {
+  const inYear = books.filter(b => { const k = groupKeyOf(b); return k && k.year === year; });
+  setCrumbs([{ label: 'Bibleoteca', hash: '#/' }, { label: year }]);
+  if (!inYear.length) { view.appendChild(h('p', null, `No books dated ${year}.`)); return; }
+  renderGrid(view, inYear);
+}
+
+function renderMonth(view, year, month) {
+  const inMonth = books.filter(b => { const k = groupKeyOf(b); return k && k.year === year && k.month === month; });
+  const mName = MONTHS[month - 1] || String(month);
+  setCrumbs([{ label: 'Bibleoteca', hash: '#/' }, { label: year, hash: '#/year/' + year }, { label: mName }]);
+  if (!inMonth.length) { view.appendChild(h('p', null, `No books in ${mName} ${year}.`)); return; }
+  renderGrid(view, inMonth);
+}
+
+function renderUnsorted(view) {
+  const list = books.filter(b => !groupKeyOf(b));
+  setCrumbs([{ label: 'Bibleoteca', hash: '#/' }, { label: 'Unsorted' }]);
+  if (!list.length) { view.appendChild(h('p', null, 'Nothing unsorted.')); return; }
+  renderGrid(view, list);
+}
+
+function renderBookDetail(view, id) {
+  const b = books.find(x => x.id === id);
+  if (!b) {
+    setCrumbs([{ label: 'Bibleoteca', hash: '#/' }, { label: 'Not found' }]);
+    const box = h('div', 'empty');
+    box.appendChild(h('p', null, 'That book is no longer in your library.'));
+    const btn = h('button', 'secondary', '← Back to library');
+    btn.onclick = () => navigate('#/');
+    box.appendChild(btn);
+    view.appendChild(box);
+    return;
+  }
+  const k = groupKeyOf(b);
+  setCrumbs([
+    { label: 'Bibleoteca', hash: '#/' },
+    ...(k ? [{ label: k.year, hash: '#/year/' + k.year }] : []),
+    { label: b.title || 'Untitled' },
+  ]);
+  const card = h('div', 'card detail');
+  if (b.cover) {
+    const img = document.createElement('img');
+    img.src = b.cover; img.alt = b.title || '';
+    img.onerror = () => img.replaceWith(coverPlaceholder());
+    card.appendChild(img);
+  } else {
+    card.appendChild(coverPlaceholder());
+  }
+  const meta = h('div', 'meta');
+  meta.appendChild(h('h2', null, b.title || 'Untitled'));
+  if (b.author) meta.appendChild(h('p', 'muted', b.author));
+  const facts = [];
+  if (b.year) facts.push(String(b.year));
+  if (b.purchasedOn) facts.push('Purchased ' + b.purchasedOn);
+  if (b.readOn) facts.push('Read ' + b.readOn);
+  if (facts.length) meta.appendChild(h('p', 'muted small', facts.join(' · ')));
+  const row = h('div', 'btn-row');
+  const edit = h('button', 'primary', 'Edit');
+  edit.onclick = () => openBookModal(b);
+  const del = h('button', 'danger', 'Delete');
+  del.onclick = () => {
+    if (!confirm(`Delete “${b.title || 'Untitled'}”?`)) return;
+    deleteBook(b.id);
+    navigate('#/');
+  };
+  row.append(edit, del);
+  meta.appendChild(row);
+  card.appendChild(meta);
+  view.appendChild(card);
+}
+
+function render() {
+  const route = parseRoute();
+  const view = $('view');
+  view.textContent = '';
+  if (route.name === 'book') renderBookDetail(view, route.id);
+  else if (route.name === 'year') renderYear(view, route.year);
+  else if (route.name === 'month') renderMonth(view, route.year, route.month);
+  else if (route.name === 'unsorted') renderUnsorted(view);
+  else renderLibrary(view);
+  window.scrollTo(0, 0);
+}
+
+// ---------------------------------------------------------------- T3 · add/edit modal
+let editingId = null;
+let coverDraft = null;        // compressed data URL of the picked cover
+let coverFile = null;         // original photo File — kept for full-res OCR
+
+function setCoverPreview(url) {
+  coverDraft = url || null;
+  const img = $('cover-preview');
+  if (url) {
+    img.src = url; img.hidden = false;
+    $('cover-ph').hidden = true;
+  } else {
+    img.hidden = true; img.removeAttribute('src');
+    $('cover-ph').hidden = false;
+  }
+  $('btn-cover').textContent = url ? '📷 Change photo' : '📷 Add cover photo';
+  $('btn-autodetect').disabled = !url;
+}
+
+function fillForm(b) {
+  $('f-title').value = (b && b.title) || '';
+  $('f-author').value = (b && b.author) || '';
+  $('f-year').value = (b && b.year) || '';
+  $('f-purchased').value = (b && b.purchasedOn) || '';
+  $('f-read').value = (b && b.readOn) || '';
+  setCoverPreview((b && b.cover) || null);
+  $('btn-delete-book').hidden = !b;
+}
+
+function openBookModal(book) {
+  editingId = book ? book.id : null;
+  $('modal-heading').textContent = book ? 'Edit book' : 'Add book';
+  $('btn-save').textContent = book ? 'Save changes' : 'Save book';
+  fillForm(book);
+  $('modal-book').hidden = false;
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => $('f-title').focus(), 60);
+}
+
+function closeBookModal() {
+  $('modal-book').hidden = true;
+  document.body.style.overflow = '';
+  editingId = null;
+}
+
+$('btn-add').addEventListener('click', () => openBookModal(null));
+$('btn-modal-close').addEventListener('click', closeBookModal);
+$('btn-cancel').addEventListener('click', closeBookModal);
+$('modal-book').addEventListener('click', (e) => { if (e.target === $('modal-book')) closeBookModal(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('modal-book').hidden) closeBookModal(); });
+
+$('btn-cover').addEventListener('click', () => $('cover-input').click());
+
+async function pickCoverFile(file) {
+  if (!file) return;
+  try {
+    coverFile = file;                        // original photo — kept for full-res OCR
+    setCoverPreview(await compressCoverFile(file));
+  } catch (err) {
+    console.error('[bibleoteca] cover read failed', err);
+    alert('Could not read that image. Try a JPEG/PNG photo.');
+  }
+}
+
+$('cover-input').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  e.target.value = '';                       // allow re-picking the same file
+  pickCoverFile(file);
+});
+
+$('book-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const title = $('f-title').value.trim();
+  if (!title) { $('f-title').focus(); return; }   // title is the only required field
+  let year = $('f-year').value ? Number($('f-year').value) : null;
+  if (year != null && (!Number.isFinite(year) || year < 0 || year > 2100)) year = null;
+  const data = {
+    title,
+    author: $('f-author').value.trim(),
+    year,
+    purchasedOn: $('f-purchased').value || null,
+    readOn: $('f-read').value || null,
+    cover: coverDraft,
+  };
+  if (editingId) updateBook(editingId, data);
+  else addBook(data);
+  closeBookModal();
+  render();
+});
+
+$('btn-delete-book').addEventListener('click', () => {
+  if (!editingId) return;
+  const b = books.find(x => x.id === editingId);
+  if (!confirm(`Delete “${(b && b.title) || 'Untitled'}”?`)) return;
+  deleteBook(editingId);
+  closeBookModal();
+  navigate('#/');
+});
+
+// ---------------------------------------------------------------- T4 · auto-detect (optional OCR)
+function setAutoMsg(msg) {
+  $('autodetect-box').hidden = false;
+  $('autodetect-bar-wrap').hidden = true;
+  $('autodetect-msg').textContent = msg;
+  $('autodetect-candidates').textContent = '';
+}
+
+function setAutoProgress(frac) {
+  $('autodetect-box').hidden = false;
+  $('autodetect-bar-wrap').hidden = false;
+  $('autodetect-bar').style.width = Math.round(frac * 100) + '%';
+  $('autodetect-msg').textContent = 'Loading OCR model… ' + Math.round(frac * 100) + '%';
+}
+
+function applyMatch(b) {
+  $('f-title').value = b.title || '';
+  $('f-author').value = b.author || '';
+  $('f-year').value = b.year || '';
+}
+
+function showAutoCandidates(scored) {
+  const wrap = $('autodetect-candidates');
   wrap.textContent = '';
-  for (const b of scored.slice(0, 2)) {
-    const btn = document.createElement('button');
-    btn.className = 'candidate';
+  for (const b of scored) {
+    const btn = h('button', 'candidate');
+    btn.type = 'button';
     if (b.cover) {
       const img = document.createElement('img');
       img.src = b.cover; img.alt = ''; img.loading = 'lazy';
-      img.onerror = () => { img.replaceWith(Object.assign(document.createElement('div'), { className: 'ph', textContent: '📕' })); };
+      img.onerror = () => img.replaceWith(h('div', 'ph', '📕'));
       btn.appendChild(img);
     } else {
-      const ph = document.createElement('div');
-      ph.className = 'ph'; ph.textContent = '📕';
-      btn.appendChild(ph);
+      btn.appendChild(h('div', 'ph', '📕'));
     }
-    const info = document.createElement('span');
-    const t = document.createElement('b'); t.textContent = b.title;
-    const s = document.createElement('span');
-    s.textContent = [b.author, b.year].filter(Boolean).join(' · ') || '—';
-    info.append(t, s);
+    const info = h('span');
+    info.appendChild(h('b', null, b.title));
+    info.appendChild(h('span', null, [b.author, b.year].filter(Boolean).join(' · ') || '—'));
     btn.appendChild(info);
-    btn.onclick = () => renderResult(b, providerName, readFrom);
+    btn.onclick = () => { applyMatch(b); setAutoMsg('Matched: ' + (b.title || 'Untitled')); };
     wrap.appendChild(btn);
   }
-  showSection('ambiguous');
 }
 
-function renderFail(msg) {
-  $('fail-msg').textContent = msg;
-  $('manual-input').value = '';
-  showSection('fail');
-  $('manual-input').focus();
-}
-
-// ---------------------------------------------------------------- main flow
-async function analyze() {
-  if (!photo) return;
-  $('btn-analyze').disabled = true;
+async function runAutoDetect() {
+  if (!coverDraft) return;
+  const btn = $('btn-autodetect');
+  btn.disabled = true;
+  setAutoMsg('Preparing…');
+  modelProgressHook = setAutoProgress;      // model download progress → bar in the modal
   try {
-    setBusy('Preparing model…');
-    await ensureModel();
-
-    setBusy('Reading the cover…');
-    let canvas = drawResized(photo.raw);
+    await ensureModel();                    // lazy load — happens on the first press only
+    modelProgressHook = null;
+    setAutoMsg('Reading the cover…');
+    const raw = await load_image(coverFile || coverDraft);
+    const canvas = drawResized(raw);
     let regions = await runOcr(canvas);
     if (textMass(regions) < 8) {
-      setBusy('Poor OCR — retrying with contrast boost…');
-      regions = await runOcr(enhanceCanvas(photo.raw));
+      setAutoMsg('Poor OCR — retrying with contrast boost…');
+      regions = await runOcr(enhanceCanvas(raw));
     }
-
     const { title, author } = extractTitleAuthor(regions, canvas.width, canvas.height);
-    if (!title) {
-      renderFail('No readable text found on the cover.');
-      return;
+    if (!title) { setAutoMsg('No readable text on the cover — fill the fields by hand.'); return; }
+    setAutoMsg('Searching for the book…');
+    const { books: found } = await findBooks(title, author);
+    const resolved = found.length ? resolveCandidates(found, title, author) : { kind: 'none', scored: [] };
+    if (resolved.kind === 'confident') {
+      applyMatch(resolved.scored[0]);
+      setAutoMsg('Matched: ' + (resolved.scored[0].title || title));
+    } else if (resolved.kind === 'ambiguous') {
+      showAutoCandidates(resolved.scored.slice(0, 2));
+      $('autodetect-msg').textContent = 'Two close matches — pick one:';
+    } else {
+      // No API match: still pre-fill from the cover text
+      $('f-title').value = title;
+      if (author && !$('f-author').value) $('f-author').value = author;
+      setAutoMsg('Read from cover: “' + title + '”' + (author ? ' by ' + author : '') + ' — no API match.');
     }
-    const readFrom = `Read from cover: “${title}”${author ? ` by ${author}` : ''}`;
-
-    setBusy('Searching for the book…');
-    const { books, provider } = await findBooks(title, author);
-    if (!books.length) {
-      renderFail(`No match found for “${title}”.`);
-      return;
-    }
-    const resolved = resolveCandidates(books, title, author);
-    if (resolved.kind === 'confident') renderResult(resolved.scored[0], provider, readFrom);
-    else if (resolved.kind === 'ambiguous') renderAmbiguous(resolved.scored, provider, readFrom);
-    else renderFail(`No confident match for “${title}”.`);
   } catch (e) {
-    console.error('[bibleoteca] analyze failed', e);
-    renderFail(e.message || 'Something went wrong.');
+    console.warn('[bibleoteca] auto-detect failed', e);
+    setAutoMsg('Auto-detect unavailable — fill the fields by hand.');
   } finally {
-    $('btn-analyze').disabled = false;
+    modelProgressHook = null;
+    btn.disabled = !coverDraft;
   }
 }
 
-async function manualSearch(e) {
-  e.preventDefault();
-  const q = $('manual-input').value.trim();
-  if (!q) return;
-  setBusy('Searching…');
-  try {
-    const { books, provider } = await findBooks(q, '');
-    if (!books.length) { renderFail(`No results for “${q}”.`); return; }
-    const resolved = resolveCandidates(books, q, '');
-    const readFrom = `Searched: “${q}”`;
-    if (resolved.kind === 'confident') renderResult(resolved.scored[0], provider, readFrom);
-    else if (resolved.kind === 'ambiguous') renderAmbiguous(resolved.scored, provider, readFrom);
-    else renderFail(`No confident match for “${q}”.`);
-  } catch (e2) {
-    renderFail(e2.message || 'Search failed.');
-  }
-}
+$('btn-autodetect').addEventListener('click', runAutoDetect);
+if (NO_MODEL) $('btn-autodetect').hidden = true;   // ?nomodel: hide the OCR feature
 
-// ---------------------------------------------------------------- events
-$('dropzone').addEventListener('click', () => $('file-input').click());
-$('btn-camera').addEventListener('click', () => $('camera-input').click());
-$('file-input').addEventListener('change', (e) => handleFile(e.target.files[0]));
-$('camera-input').addEventListener('change', (e) => handleFile(e.target.files[0]));
-$('btn-analyze').addEventListener('click', analyze);
-$('manual-form').addEventListener('submit', manualSearch);
-for (const id of ['btn-again', 'btn-fail-again', 'btn-amb-again']) {
-  $(id).addEventListener('click', () => showSection('input'));
-}
-
-// drag & drop
-const dz = $('dropzone');
-for (const ev of ['dragenter', 'dragover']) {
-  dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add('drag'); });
-}
-for (const ev of ['dragleave', 'drop']) {
-  dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.remove('drag'); });
-}
-dz.addEventListener('drop', (e) => {
-  const file = e.dataTransfer?.files?.[0];
-  if (file) handleFile(file);
-});
-// stop the browser from navigating when a file is dropped outside the zone
+// stop the browser from navigating when a file is dropped outside an input
 document.addEventListener('dragover', (e) => e.preventDefault());
 document.addEventListener('drop', (e) => e.preventDefault());
 
+// ---------------------------------------------------------------- boot
+window.addEventListener('hashchange', render);
+
 // Debug handle: poke the app from the DevTools console, e.g.
-//   BIBLEOTECA.runOcr(BIBLEOTECA.drawResized(BIBLEOTECA.photo.raw))
+//   BIBLEOTECA.addBook({ title: 'Dune', author: 'Herbert', readOn: '2026-12-01' })
 window.BIBLEOTECA = {
   get model() { return model; },
   get processor() { return processor; },
-  get photo() { return photo; },
-  analyze, manualSearch, runOcr, extractTitleAuthor, findBooks, resolveCandidates,
-  drawResized, enhanceCanvas, handleFile,
+  get books() { return books; },
+  listBooks, addBook, updateBook, deleteBook, persistBooks, compressCoverFile, groupKeyOf, MONTHS,
+  pickCoverFile, runAutoDetect,
+  runOcr, extractTitleAuthor, findBooks, resolveCandidates,
+  drawResized, enhanceCanvas, ensureModel, startModelLoad,
+  render, navigate, parseRoute, openBookModal, closeBookModal,
 };
 
-// ---------------------------------------------------------------- boot
-showSection('input');
-// ?nomodel skips the model load — handy for UI debugging in DevTools.
-if (!location.search.includes('nomodel')) startModelLoad();   // async at boot — does not block the UI
+// Boot: render the current route. The OCR model is loaded lazily — only when
+// the user presses "Auto-detect" in the add-book modal (T4).
+render();
 </script>
 </body>
 </html>

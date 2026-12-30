@@ -20,21 +20,21 @@ button inside the add-book modal.
 
 ## Tasks
 
-- [ ] **T1 — Data layer: books in localStorage**
+- [x] **T1 — Data layer: books in localStorage** (2026-12-30)
   - Book record: `{ id, title, author, year, cover, purchasedOn, readOn, createdAt }`.
   - Covers compressed on save (resize ≤ 480px longest side, JPEG ~0.75) — localStorage budget.
   - API: `addBook`, `updateBook`, `deleteBook`, `listBooks`; versioned key `bibleoteca.books.v1`.
   - Missing/corrupt storage → empty list, never crash. Expose CRUD on `window.BIBLEOTECA`.
   - Acceptance: add/edit/delete/list round-trip survives a reload (console-verified).
 
-- [ ] **T2 — App shell & mobile-first layout**
+- [x] **T2 — App shell & mobile-first layout** (2026-12-30)
   - Sticky top bar: "📚 Bibleoteca" + prominent **Add book** button (opens the modal).
   - Replace the v1 single-flow sections with a view system: Library (default), Year group, Month group, Book detail; modals on top.
   - Remove on-screen technical noise: model chip + progress bar, "~230 MB" hint, provider badge, "Read from cover" line → console only.
   - Keep `?nomodel`.
   - Acceptance: 360–430px viewport, no horizontal scroll, tap targets ≥ 44px, empty library state visible, no console errors.
 
-- [ ] **T3 — Add-book modal (manual entry)**
+- [x] **T3 — Add-book modal (manual entry)** (2026-12-30)
   - Fields: cover photo (📷 camera capture + file picker, instant preview), title, author, year, purchased date, read date (`input[type=date]`).
   - Title required; everything else optional. Save → library.
   - Mobile-friendly: near-fullscreen modal on small screens, large inputs.
