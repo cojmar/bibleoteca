@@ -1680,8 +1680,8 @@ function resolveCandidates(books, title, author) {
 }
 
 // ---------------------------------------------------------------- T2 · router & views
-function parseRoute() {
-  const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+function parseRoute(hash) {
+  const parts = (hash === undefined ? location.hash : hash).replace(/^#\/?/, '').split('/').filter(Boolean);
   if (parts[0] === 'book' && parts[1]) return { name: 'book', id: parts[1] };
   if (parts[0] === 'search') return { name: 'search', q: decodeURIComponent(parts.slice(1).join(' ') || '') };
   if (parts[0] === 'stats') {   // T47 — the statistics view, scoped (F9)
@@ -2956,15 +2956,22 @@ function render() {
   const route = parseRoute();
   const curHash = location.hash || '#/';
   // remember the previous view, so the X of a full-page view can go back to it
-  if (route.name === 'stats' && lastRouteHash !== curHash) navReturn.stats = lastRouteHash;
-  if ((route.name === 'add' || route.name === 'edit') && lastRouteHash !== curHash) navReturn.form = lastRouteHash;
+  // — R13 · but only from a DIFFERENT kind of page: a stats→stats or form→form
+  // re-scope must not overwrite the true "where I came from" (that made the X
+  // bounce between stats scopes instead of closing).
+  const prevName = parseRoute(lastRouteHash).name;
+  if (route.name === 'stats' && lastRouteHash !== curHash && prevName !== 'stats') navReturn.stats = lastRouteHash;
+  if ((route.name === 'add' || route.name === 'edit') && lastRouteHash !== curHash && prevName !== 'add' && prevName !== 'edit') navReturn.form = lastRouteHash;
   const view = $('view');
-  view.textContent = '';
-  // F11 · the form node is parked in the document between renders — it keeps
-  // its listeners, typed text and cover while hidden, and applyI18n still
-  // refreshes its static labels.
   const holder = $('form-holder');
-  if ($('book-form').parentNode !== holder) holder.appendChild($('book-form'));
+  // F11/R13 · the form node lives inside the old view's card between form
+  // visits. Grab its reference BEFORE the view is cleared — clearing detaches
+  // it, and getElementById() then loses it forever (the crash at this line,
+  // and the empty form / dead X / stuck app that came with it). Park it back
+  // in the holder, then clear the view.
+  const formNode = $('book-form');
+  view.textContent = '';
+  if (formNode && formNode.parentNode !== holder) holder.appendChild(formNode);
   // keep the search bar in sync with the route (e.g. browser-back into a search)
   if (route.name === 'search') {
     $('search-bar').hidden = false;
@@ -3142,6 +3149,10 @@ document.addEventListener('keydown', (e) => {
 // current navigation (F9): a month view → that month, a year → that year.
 $('btn-stats').addEventListener('click', () => {
   const r = parseRoute();
+  // R13 · the stats button is a toggle: already on a stats page → it closes
+  // back to the view stats was opened from (navReturn), instead of re-scoping
+  // to the global stats and stranding the X between scopes.
+  if (r.name === 'stats') { navigate(navReturn.stats || '#/'); return; }
   let hash = '#/stats';
   if (r.name === 'month') hash = `#/stats/${r.year}/${r.month}`;
   else if (r.name === 'year') hash = `#/stats/${r.year}`;
