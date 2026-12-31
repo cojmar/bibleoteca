@@ -25,11 +25,12 @@
 
   :root {
     color-scheme: light;
-    /* T37 · theme tokens — every color the UI consumes; html[data-theme] swaps
-       the whole set. Three curated themes, user-selectable + persisted (never
-       OS-driven, so every device shows the same chosen look):
+    /* T37/R19 · theme tokens — every color the UI consumes; html[data-theme]
+       swaps the whole set. Six curated themes, user-selectable + persisted
+       (never OS-driven, so every device shows the same chosen look):
        biblioteca = icy watercolor blue (default) · noapte = dark reading room ·
-       papiro = warm old-library parchment. */
+       papiro = warm old-library parchment · sticla = glossy translucent glass ·
+       lemn = plank wood · fier = forged iron. */
     --bg: #aecbe6;                 /* field base */
     --bg-top: #d0e2f2;             /* field gradient — light from above */
     --bg-bot: #85a7c9;             /* field gradient — depth below */
@@ -54,6 +55,22 @@
     --vig: rgba(34, 56, 78, .15);          /* vignette — library lighting */
     --shadow-1: 0 1px 3px rgba(20, 45, 70, .10);
     --shadow-2: 0 4px 14px rgba(20, 45, 70, .18);
+    /* R19/T50 · system tokens — the parts of the look that are NOT a palette:
+       the tint behind every drop-shadow, the focus glow, the scrims over a
+       cover photo, the sheen on gradient panels, the logo spines — plus the
+       two texture layers and the surface blur. Every theme overrides these:
+       wood gets planks + grain, iron gets brushed metal, glass gets blur +
+       gloss. Themes that need none keep the `none` defaults. */
+    --shadow-rgb: 20, 45, 70;
+    --ring: rgba(31, 111, 208, .18);
+    --scrim: rgba(24, 36, 48, .78);
+    --scrim-strong: rgba(24, 36, 48, .92);
+    --scrim-soft: rgba(24, 36, 48, .55);
+    --sheen: rgba(255, 255, 255, .25);
+    --logo-1: #7fb3e3; --logo-2: #2f7fd6; --logo-3: #1b3a5c;
+    --planks: none;         /* extra body texture layer — planks / brushed metal */
+    --card-tex: none;       /* texture painted ON card surfaces — grain / sheen */
+    --surface-blur: none;   /* backdrop blur for translucent surfaces (glass) */
     --serif: 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
     --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   }
@@ -82,6 +99,8 @@
     --vig: rgba(0, 0, 0, .30);
     --shadow-1: 0 1px 3px rgba(0, 0, 0, .30);
     --shadow-2: 0 4px 14px rgba(0, 0, 0, .42);
+    --shadow-rgb: 0, 0, 0;
+    --ring: rgba(95, 163, 227, .22);
   }
   /* T37 · Papiro — an old library: warm parchment field, ivory cards, sepia
      ink, leather-brown accents. */
@@ -107,6 +126,129 @@
     --vig: rgba(122, 96, 58, .17);
     --shadow-1: 0 1px 3px rgba(122, 96, 58, .14);
     --shadow-2: 0 4px 14px rgba(122, 96, 58, .22);
+    --shadow-rgb: 122, 96, 58;
+    --ring: rgba(138, 90, 40, .25);
+  }
+  /* R19/T51 · Sticla — glossy eye candy: a bright aqua field with colourful
+     washes (a lilac aurora included) for the glass to refract; the card
+     surfaces are translucent white panes — blur + saturate, a white rim and
+     a gloss sheen baked at the top (--card-tex + --surface-blur). */
+  html[data-theme="sticla"] {
+    color-scheme: light;
+    --bg: #b8dde8; --bg-top: #e9f8fb; --bg-bot: #8fc3d6;
+    --card: rgba(255, 255, 255, .36);
+    --card-line: rgba(255, 255, 255, .75);
+    --surface: rgba(255, 255, 255, .55);
+    --topbar: rgba(233, 248, 251, .55);
+    --ink: #143240; --muted: #29505e;
+    --line: rgba(20, 50, 64, .20);
+    --accent: #0e94b2; --accent-2: #58c3d8; --accent-soft: rgba(255, 255, 255, .58);
+    --banner: #0a7f9c;
+    --primary-a: #11809d; --primary-b: #0a5c74; --primary-ink: #ffffff;
+    --badge-bg: rgba(255, 255, 255, .72); --badge-ink: #143240; --badge-line: rgba(255, 255, 255, .85);
+    --danger: #c05a70; --danger-soft: rgba(255, 255, 255, .55); --danger-line: rgba(192, 90, 112, .40);
+    --stat-a: #128ba8; --stat-b: #0a5c74; --stat-ink: #ffffff;
+    --pie-unread: #7fb4c2;
+    --wash-1: rgba(255, 255, 255, .62);
+    --wash-2: rgba(46, 148, 184, .42);
+    --wash-3: rgba(188, 176, 255, .50);   /* the lilac aurora — glass refracts colour */
+    --spine: rgba(255, 255, 255, .07); --spine-2: rgba(255, 255, 255, .05);
+    --vig: rgba(16, 64, 84, .13);
+    --shadow-rgb: 14, 62, 82;
+    --shadow-1: 0 1px 3px rgba(14, 62, 82, .12);
+    --shadow-2: 0 4px 14px rgba(14, 62, 82, .20);
+    --ring: rgba(10, 127, 156, .22);
+    --logo-1: #9fd8e8; --logo-2: #2fa8c4; --logo-3: #14586e;
+    /* the gloss: a specular rim at the very top + a bright sheen fading out —
+       painted on every card, so every pane reads as polished glass */
+    --card-tex: linear-gradient(180deg, rgba(255, 255, 255, .98) 0 2.5px, rgba(255, 255, 255, .50) 4.5%,
+      rgba(255, 255, 255, .16) 26%, rgba(255, 255, 255, .04) 48%, rgba(255, 255, 255, 0) 62%);
+    --surface-blur: blur(12px) saturate(1.7);
+  }
+  /* R19/T52 · Lemn — everything carved from wood: the body is a plank wall
+     (dark seams + fine horizontal grain), the cards are lighter pine panels
+     carrying their own grain + edge shading; walnut ink, brass/leather
+     accents, sepia shadows. */
+  html[data-theme="lemn"] {
+    color-scheme: light;
+    --bg: #b8925f; --bg-top: #d0a873; --bg-bot: #97713e;
+    --card: #dcbd90; --card-line: rgba(88, 56, 24, .35);
+    --surface: rgba(226, 196, 150, .88);
+    --topbar: rgba(158, 118, 74, .88);
+    --ink: #2b1c0b; --muted: #45300f;
+    --line: rgba(88, 56, 24, .35);
+    --accent: #8a5a28; --accent-2: #b98a4e; --accent-soft: #eeddb8;
+    --banner: #7a4a1e;
+    --primary-a: #6e4a24; --primary-b: #4e3315; --primary-ink: #f7ecd8;
+    --badge-bg: #f0e2c4; --badge-ink: #4a3418; --badge-line: rgba(88, 56, 24, .30);
+    --danger: #a8503a; --danger-soft: #f0dcce; --danger-line: #d8b4a2;
+    --stat-a: #7c5a2e; --stat-b: #54371a; --stat-ink: #f7ecd8;
+    --pie-unread: #b39668;
+    --wash-1: rgba(255, 236, 200, .30);
+    --wash-2: rgba(74, 44, 16, .28);
+    --wash-3: rgba(255, 220, 160, .14);
+    --spine: rgba(70, 44, 16, .03); --spine-2: rgba(70, 44, 16, .02);
+    --vig: rgba(56, 32, 10, .25);
+    --shadow-rgb: 52, 30, 10;
+    --shadow-1: 0 1px 3px rgba(52, 30, 10, .18);
+    --shadow-2: 0 4px 14px rgba(52, 30, 10, .28);
+    --ring: rgba(122, 74, 30, .28);
+    --logo-1: #d9a86a; --logo-2: #a8703a; --logo-3: #6e4520;
+    /* the plank wall: bevelled seams every 96px (dark seam + a light edge
+       catching it) + alternating plank tones + fine horizontal grain */
+    --planks: repeating-linear-gradient(0deg, rgba(56, 32, 10, .40) 0 2px, rgba(255, 230, 180, .18) 2px 3px, transparent 3px 96px),
+      repeating-linear-gradient(0deg, rgba(70, 42, 16, .09) 0 48px, rgba(255, 235, 200, .06) 48px 96px),
+      repeating-linear-gradient(0deg, rgba(255, 226, 172, .07) 0 1px, transparent 1px 6px,
+        rgba(66, 40, 14, .09) 6px 7px, transparent 7px 13px, rgba(120, 80, 40, .05) 13px 14px, transparent 14px 23px);
+    /* pine panels: organic multi-period grain running along the plank +
+       shaded edges — the panels must READ as wood, not beige cardstock */
+    --card-tex: repeating-linear-gradient(0deg, rgba(122, 82, 36, .16) 0 1px, transparent 1px 7px,
+        rgba(255, 240, 208, .16) 7px 8px, transparent 8px 15px),
+      repeating-linear-gradient(0deg, rgba(122, 82, 36, .08) 0 1px, transparent 1px 11px,
+        rgba(255, 240, 208, .09) 11px 12px, transparent 12px 29px),
+      linear-gradient(90deg, rgba(88, 56, 24, .16), transparent 7%, transparent 93%, rgba(88, 56, 24, .16));
+  }
+  /* R19/T53 · Fier — forged iron: a dark gunmetal field of brushed metal
+     (fine brush lines + a diagonal sheen band), brushed steel panels for the
+     cards, ember accents and steel buttons. color-scheme:dark keeps the form
+     controls native, like noapte. */
+  html[data-theme="fier"] {
+    color-scheme: dark;
+    --bg: #24292f; --bg-top: #323941; --bg-bot: #15191e;
+    --card: #363e48; --card-line: rgba(255, 255, 255, .13);
+    --surface: rgba(255, 255, 255, .07);
+    --topbar: rgba(30, 35, 41, .84);
+    --ink: #e7ebef; --muted: #aab4bd;
+    --line: rgba(255, 255, 255, .15);
+    --accent: #e0854d; --accent-2: #c06a38; --accent-soft: #3a4048;
+    --banner: #c1703e;
+    --primary-a: #5a646f; --primary-b: #414a54; --primary-ink: #f2f5f7;
+    --badge-bg: #3d454e; --badge-ink: #e7ebef; --badge-line: rgba(255, 255, 255, .16);
+    --danger: #e0705c; --danger-soft: #43302c; --danger-line: #5d4038;
+    /* ember, not gunmetal: the read pie slice baked --stat-b — a dark steel
+       slice vanished into the dark card (the F29 lesson), so the forge glow
+       carries the read identity everywhere (tile gradient, split bar, pie) */
+    --stat-a: #a8623a; --stat-b: #7e4522; --stat-ink: #f5ede4;
+    --pie-unread: #97a3ad;
+    --wash-1: rgba(160, 180, 200, .08);
+    --wash-2: rgba(0, 0, 0, .35);
+    --wash-3: rgba(224, 133, 77, .07);   /* the faint forge glow */
+    --spine: rgba(255, 255, 255, .03); --spine-2: rgba(255, 255, 255, .02);
+    --vig: rgba(0, 0, 0, .35);
+    --shadow-rgb: 0, 0, 0;
+    --shadow-1: 0 1px 3px rgba(0, 0, 0, .35);
+    --shadow-2: 0 4px 14px rgba(0, 0, 0, .45);
+    --ring: rgba(224, 133, 77, .25);
+    --logo-1: #93a0ac; --logo-2: #64707c; --logo-3: #3a434d;
+    /* brushed metal: fine horizontal brush lines + a stronger diagonal
+       sheen band — the anisotropic highlight is what reads as metal */
+    --planks: repeating-linear-gradient(0deg, rgba(255, 255, 255, .028) 0 1px, transparent 1px 3px,
+        rgba(0, 0, 0, .06) 3px 4px, transparent 4px 8px),
+      linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, .12) 50%, transparent 62%);
+    /* steel panels: brush lines + a stronger top light — the panels must
+       stand off the field without relying on the hairline alone */
+    --card-tex: repeating-linear-gradient(0deg, rgba(255, 255, 255, .04) 0 1px, transparent 1px 4px),
+      linear-gradient(180deg, rgba(255, 255, 255, .10), transparent 34%);
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%;
@@ -116,11 +258,13 @@
   body { margin: 0; font-family: var(--serif);   /* R13/F15 · the whole site speaks the serif — Fraunces everywhere, not just the headings */
     color: var(--ink);
     -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
-    /* T38 · a library, not a color: paper grain + bookshelf-spine texture +
-       soft washes + a vignette, layered over a light-from-above gradient —
-       every layer a theme token, so all three themes get the depth. */
+    /* T38/R19 · a library, not a color: paper grain + a plank/brush layer
+       (--planks: wood, iron) + bookshelf-spine texture + soft washes + a
+       vignette, layered over a light-from-above gradient — every layer a
+       theme token, so every theme gets the depth. */
     background:
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .13 0 0 0 0 .22 0 0 0 0 .31 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E"),
+      var(--planks),
       repeating-linear-gradient(90deg,
         var(--spine) 0 3px, transparent 3px 8px,
         var(--spine-2) 8px 12px, transparent 12px 21px,
@@ -147,7 +291,7 @@
     background: var(--topbar);
     -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
     border-bottom: 1px solid var(--card-line);
-    box-shadow: 0 1px 10px rgba(20, 45, 70, .07); }
+    box-shadow: 0 1px 10px rgba(var(--shadow-rgb), .07); }
   .topbar-row { display: flex; align-items: center; justify-content: space-between; gap: 10px;
     max-width: 1440px; margin: 0 auto; width: 100%; }
   .topbar-actions { display: flex; align-items: center; gap: 8px; flex: none; }
@@ -183,7 +327,7 @@
     color: var(--ink); background: var(--card);
     transition: border-color .12s ease, box-shadow .12s ease; }
   #search-bar input:focus { outline: none; border-color: var(--banner);
-    box-shadow: 0 0 0 3px rgba(31, 111, 208, .18); }
+    box-shadow: 0 0 0 3px var(--ring); }
   #search-bar input::-webkit-search-cancel-button { display: none; }
   #search-bar button { border: 1px solid var(--line); background: var(--surface);
     color: var(--muted); width: 34px; height: 34px; flex: none; border-radius: 50%;
@@ -212,7 +356,7 @@
     transition: border-color .12s ease, box-shadow .12s ease; }
   .grid-tools select:hover { border-color: var(--banner); }
   .grid-tools select:focus { outline: none; border-color: var(--banner);
-    box-shadow: 0 0 0 3px rgba(31, 111, 208, .18); }
+    box-shadow: 0 0 0 3px var(--ring); }
 
   /* ---------------------------------------------------------------- filter chips */
   .filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }   /* R13/F17 · lives inside the view-head tools row */
@@ -234,15 +378,15 @@
     justify-content: center; gap: 8px; }
   .primary { background: linear-gradient(180deg, var(--primary-a), var(--primary-b));
     color: var(--primary-ink); border: 1px solid transparent; border-radius: 999px; padding: 10px 18px;
-    font-weight: 600; box-shadow: 0 2px 8px rgba(34, 56, 78, .35);
+    font-weight: 600; box-shadow: 0 2px 8px rgba(var(--shadow-rgb), .35);
     transition: transform .12s ease, box-shadow .12s ease, filter .12s ease; }
   /* The Add button is the bar's one filled accent — a PERFECT circle at every
      width (F6): fixed 44px box that never shrinks or grows, so it reads exactly
      like the other round buttons and takes no extra space when pressed. */
   #btn-add { flex: none; width: 44px; height: 44px; min-width: 44px; min-height: 44px;
     padding: 0; border-radius: 50%; }
-  .primary:hover { filter: brightness(1.15); box-shadow: 0 3px 12px rgba(34, 56, 78, .45); }
-  .primary:active { transform: scale(.97); box-shadow: 0 1px 4px rgba(34, 56, 78, .3); }
+  .primary:hover { filter: brightness(1.15); box-shadow: 0 3px 12px rgba(var(--shadow-rgb), .45); }
+  .primary:active { transform: scale(.97); box-shadow: 0 1px 4px rgba(var(--shadow-rgb), .3); }
   .secondary { background: var(--card); color: var(--ink); border: 1px solid var(--line);
     border-radius: 999px; padding: 10px 18px;
     transition: transform .12s ease, border-color .12s ease; }
@@ -284,9 +428,9 @@
     z-index: 45; display: inline-flex; align-items: center; gap: 8px;
     background: linear-gradient(180deg, var(--primary-a), var(--primary-b)); color: var(--primary-ink);
     border: none; border-radius: 999px; padding: 12px 18px;
-    font-weight: 600; font-size: .9rem; box-shadow: 0 4px 16px rgba(20, 45, 70, .4);
+    font-weight: 600; font-size: .9rem; box-shadow: 0 4px 16px rgba(var(--shadow-rgb), .4);
     transition: transform .12s ease, box-shadow .12s ease, filter .12s ease; }
-  .demo-fab:hover { filter: brightness(1.15); box-shadow: 0 6px 20px rgba(20, 45, 70, .5); }
+  .demo-fab:hover { filter: brightness(1.15); box-shadow: 0 6px 20px rgba(var(--shadow-rgb), .5); }
   .demo-fab:active { transform: scale(.96); }
 
   /* language toggle (T22) — text button in the top bar */
@@ -296,8 +440,10 @@
      so the same theme shows on every device. Each swatch = that theme's field. */
   .theme-wrap { position: relative; flex: none; }
   .theme-pop { position: absolute; top: calc(100% + 8px); right: 0; z-index: 55;
-    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    background-color: var(--card); background-image: var(--card-tex);
+    border: 1px solid var(--line); border-radius: 14px;
     padding: 6px; box-shadow: var(--shadow-2); min-width: 190px;
+    -webkit-backdrop-filter: var(--surface-blur); backdrop-filter: var(--surface-blur);
     display: flex; flex-direction: column; gap: 2px; animation: rise .16s ease; }
   .theme-opt { display: flex; align-items: center; gap: 10px; padding: 8px 10px;
     border: none; background: none; border-radius: 9px; color: var(--ink);
@@ -314,7 +460,7 @@
   .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom));
     transform: translateX(-50%); z-index: 60; background: var(--primary-b); color: var(--primary-ink);
     padding: 10px 18px; border-radius: 999px; font-size: .88rem; font-weight: 600;
-    box-shadow: 0 6px 20px rgba(20, 45, 70, .4); animation: rise .2s ease; }
+    box-shadow: 0 6px 20px rgba(var(--shadow-rgb), .4); animation: rise .2s ease; }
 
   @media (max-width: 430px) {
     /* with the RO button the top bar gets tight — logo-only branding */
@@ -356,13 +502,15 @@
   /* T32 · book cards are Instagram post cards: a white surface, the full-bleed
      cover on top, and the caption in a padded footer — no more small ink text
      floating on the icy field. */
-  .book-card { border: 1px solid var(--card-line); background: var(--card); padding: 0;
+  .book-card { border: 1px solid var(--card-line); background-color: var(--card);
+    background-image: var(--card-tex); padding: 0;
     text-align: left; display: block; width: 100%; color: inherit;
     border-radius: 16px; overflow: hidden;
-    box-shadow: 0 1px 2px rgba(20, 45, 70, .06), 0 8px 22px -8px rgba(20, 45, 70, .26);
+    -webkit-backdrop-filter: var(--surface-blur); backdrop-filter: var(--surface-blur);
+    box-shadow: 0 1px 2px rgba(var(--shadow-rgb), .06), 0 8px 22px -8px rgba(var(--shadow-rgb), .26);
     transition: transform .18s ease, box-shadow .18s ease; }
   .book-card:hover { transform: translateY(-3px);
-    box-shadow: 0 2px 4px rgba(20, 45, 70, .08), 0 16px 32px -10px rgba(20, 45, 70, .34); }
+    box-shadow: 0 2px 4px rgba(var(--shadow-rgb), .08), 0 16px 32px -10px rgba(var(--shadow-rgb), .34); }
   .book-card:active { transform: scale(.98); }
   /* cover frame: overflow-hidden so the hover zoom never escapes the corners */
   .cover-wrap { position: relative; overflow: hidden; }
@@ -413,7 +561,7 @@
 
   /* T26 · CZU — a library spine tag on the card cover, mono chip on detail */
   .czu-tag { position: absolute; left: 8px; bottom: 8px; z-index: 2;
-    background: rgba(20, 40, 60, .82); color: #fff;
+    background: var(--scrim); color: #fff;
     font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
     font-size: .62rem; font-weight: 600; letter-spacing: .02em;
     padding: 2px 7px; border-radius: 6px;
@@ -421,7 +569,7 @@
   .czu-chip { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 10px;
     font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
     font-size: .8rem; font-weight: 700; color: var(--ink);
-    background: var(--accent-soft); border: 1px solid rgba(31, 111, 208, .3);
+    background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--banner) 30%, transparent);
     border-radius: 999px; padding: 3px 11px; }
 
   /* T32 · caption lives in the card footer — readable ink + meta on white */
@@ -438,18 +586,20 @@
      author/year + read-check, hairline-separated rows on white cards. */
   .book-list { display: flex; flex-direction: column; gap: 10px; }
   .book-row { display: flex; align-items: center; gap: 14px; width: 100%;
-    text-align: left; background: var(--card); border: 1px solid var(--card-line);
+    text-align: left; background-color: var(--card); background-image: var(--card-tex);
+    border: 1px solid var(--card-line);
     border-radius: 14px; padding: 10px 14px; color: inherit; cursor: pointer;
-    box-shadow: 0 1px 2px rgba(20, 45, 70, .06), 0 6px 18px -8px rgba(20, 45, 70, .22);
+    -webkit-backdrop-filter: var(--surface-blur); backdrop-filter: var(--surface-blur);
+    box-shadow: 0 1px 2px rgba(var(--shadow-rgb), .06), 0 6px 18px -8px rgba(var(--shadow-rgb), .22);
     transition: transform .15s ease, box-shadow .15s ease;
     animation: rise .32s ease backwards; animation-delay: calc(var(--i, 0) * 40ms); }
   .book-row:hover { transform: translateY(-2px);
-    box-shadow: 0 2px 4px rgba(20, 45, 70, .08), 0 12px 26px -10px rgba(20, 45, 70, .3); }
+    box-shadow: 0 2px 4px rgba(var(--shadow-rgb), .08), 0 12px 26px -10px rgba(var(--shadow-rgb), .3); }
   .book-row:active { transform: scale(.99); }
   .row-thumb { position: relative; width: 56px; flex: none; }
   .row-thumb img, .row-thumb .gen-cover { width: 100%; aspect-ratio: 2/3;
     object-fit: cover; border-radius: 8px; display: block;
-    box-shadow: 0 1px 3px rgba(20, 45, 70, .22); }
+    box-shadow: 0 1px 3px rgba(var(--shadow-rgb), .22); }
   .row-info { flex: 1; min-width: 0; }
   .row-info b { display: block; font-family: var(--serif); font-weight: 600;
     font-size: 1.02rem; line-height: 1.25; color: var(--ink);
@@ -487,16 +637,18 @@
   @media (max-width: 400px) { .groups { columns: 1; } }
   @media (min-width: 700px) { .groups { columns: 3; } }
   @media (min-width: 1000px) { .groups { columns: 4; } }
-  /* T31 · Instagram-finish pass: group tiles are real white paper cards with soft
-     layered shadows — no sketchy outline, no tilt. The icy field stays the backdrop
-     and every group reads as an object pinned on it. */
+  /* T31/R19 · group tiles are real card surfaces — the background is split so
+     the per-theme --card-tex (wood grain, glass gloss, brushed steel) paints
+     ON the card colour, and --surface-blur makes the glass theme translucent. */
   .group-tile { position: relative; display: block; width: 100%; break-inside: avoid;
     margin-bottom: 26px; border: 1px solid var(--card-line);
-    background: var(--card); border-radius: 18px; padding: 11px; text-align: left; cursor: pointer;
-    box-shadow: 0 1px 2px rgba(20, 45, 70, .06), 0 10px 26px -10px rgba(20, 45, 70, .30);
+    background-color: var(--card); background-image: var(--card-tex);
+    border-radius: 18px; padding: 11px; text-align: left; cursor: pointer;
+    -webkit-backdrop-filter: var(--surface-blur); backdrop-filter: var(--surface-blur);
+    box-shadow: 0 1px 2px rgba(var(--shadow-rgb), .06), 0 10px 26px -10px rgba(var(--shadow-rgb), .30);
     transition: transform .15s ease, box-shadow .15s ease; }
   .group-tile:hover { transform: translateY(-3px);
-    box-shadow: 0 2px 4px rgba(20, 45, 70, .08), 0 18px 36px -12px rgba(20, 45, 70, .38); }
+    box-shadow: 0 2px 4px rgba(var(--shadow-rgb), .08), 0 18px 36px -12px rgba(var(--shadow-rgb), .38); }
   .group-tile:active { transform: scale(.985); }
   /* staggered entrance — JS sets --i per item */
   @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
@@ -510,7 +662,7 @@
     aspect-ratio: 2/3; object-fit: cover; border-radius: 10px; }
   .collage img { background: var(--accent-soft); display: block; }
   .collage img, .collage .gen-cover {
-    box-shadow: 0 1px 2px rgba(20, 45, 70, .12), 0 4px 10px -3px rgba(20, 45, 70, .30); }
+    box-shadow: 0 1px 2px rgba(var(--shadow-rgb), .12), 0 4px 10px -3px rgba(var(--shadow-rgb), .30); }
   .mini-ph { background: var(--accent-soft); color: var(--muted); display: flex; align-items: center;
     justify-content: center; border: 1.5px dashed var(--line); }
   .mini-ph .ic { width: 52%; height: 52%; }
@@ -520,20 +672,20 @@
   .group-label { background: var(--banner); color: #fff; border-radius: 999px;
     padding: 4px 13px; font-size: .8rem; font-weight: 700; letter-spacing: .015em;
     max-width: 72%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    box-shadow: 0 2px 6px rgba(20, 50, 80, .25); }
+    box-shadow: 0 2px 6px rgba(var(--shadow-rgb), .25); }
   /* T31 · count = white pill with navy text (the reference's #tabs) — no black */
   .group-badge { background: var(--badge-bg); color: var(--badge-ink); border: 1px solid var(--badge-line);
     border-radius: 999px; padding: 2px 10px; font-size: .72rem;
-    font-weight: 700; box-shadow: 0 1px 4px rgba(20, 45, 70, .16); flex: none; }
+    font-weight: 700; box-shadow: 0 1px 4px rgba(var(--shadow-rgb), .16); flex: none; }
 
   /* ---------------------------------------------------------------- year stats tile */
   /* T31 · accent panel, lightened — a mid banner-blue gradient, not a black block
      on the icy field (the user's "negru pe albastru" complaint). */
   .stat-tile { background: linear-gradient(160deg, var(--stat-a), var(--stat-b)); border: none;
     color: var(--stat-ink); cursor: default; padding: 16px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 3px 14px rgba(20, 45, 70, .35); }
+    box-shadow: inset 0 1px 0 var(--sheen), 0 3px 14px rgba(var(--shadow-rgb), .35); }
   .stat-tile:hover { transform: none;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 3px 14px rgba(20, 45, 70, .35); }
+    box-shadow: inset 0 1px 0 var(--sheen), 0 3px 14px rgba(var(--shadow-rgb), .35); }
   .stat-title { display: flex; align-items: center; gap: 8px; font-size: 1.12rem;
     font-weight: 600; margin-bottom: 10px; color: var(--stat-ink); font-family: var(--serif); }
   .stat-rows { display: grid; gap: 8px; }
@@ -560,8 +712,10 @@
   }
 
   /* ---------------------------------------------------------------- T47 · statistics view */
-  .stats-panel { background: var(--card); border: 1px solid var(--line); border-radius: 18px;
-    box-shadow: var(--shadow-1); padding: 18px; margin-bottom: 16px; }
+  .stats-panel { background-color: var(--card); background-image: var(--card-tex);
+    border: 1px solid var(--line); border-radius: 18px;
+    box-shadow: var(--shadow-1); padding: 18px; margin-bottom: 16px;
+    -webkit-backdrop-filter: var(--surface-blur); backdrop-filter: var(--surface-blur); }
   .stats-panel-title { font-family: var(--serif); font-weight: 600; font-size: 1.06rem;
     color: var(--ink); margin-bottom: 14px; }
   .split-bar { display: flex; height: 16px; border-radius: 999px; overflow: hidden;
@@ -600,8 +754,10 @@
   .pie-cell .stats-legend { justify-content: center; flex-wrap: wrap; gap: 4px 10px; font-size: .7rem; }
 
   /* ---------------------------------------------------------------- detail card */
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px;
-    padding: 18px; box-shadow: var(--shadow-1); }
+  .card { background-color: var(--card); background-image: var(--card-tex);
+    border: 1px solid var(--line); border-radius: 18px;
+    padding: 18px; box-shadow: var(--shadow-1);
+    -webkit-backdrop-filter: var(--surface-blur); backdrop-filter: var(--surface-blur); }
   .detail { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
   .detail img, .detail .cover-ph, .detail .gen-cover { width: 180px; flex: none; border-radius: 12px;
     box-shadow: var(--shadow-2); }
@@ -630,20 +786,20 @@
   .cover-preview { width: 104px; flex: none; position: relative; cursor: pointer; }
   /* camera badge — the cover image itself is tappable (add + edit) */
   .cover-badge { position: absolute; right: 5px; bottom: 5px; width: 26px; height: 26px;
-    border-radius: 50%; background: rgba(34, 56, 78, .78); color: #fff;
+    border-radius: 50%; background: var(--scrim); color: #fff;
     display: flex; align-items: center; justify-content: center;
     box-shadow: 0 1px 4px rgba(0, 0, 0, .3); }
   .cover-badge .ic { width: 15px; height: 15px; }
   /* F13 · the cover can be removed again — an X badge on the preview itself */
   .cover-remove { position: absolute; top: 5px; right: 5px; width: 26px; height: 26px;
-    border-radius: 50%; border: none; background: rgba(34, 56, 78, .78); color: #fff;
+    border-radius: 50%; border: none; background: var(--scrim); color: #fff;
     display: flex; align-items: center; justify-content: center; z-index: 2;
     box-shadow: 0 1px 4px rgba(0, 0, 0, .3); transition: background .12s ease; }
-  .cover-remove:hover { background: rgba(34, 56, 78, .92); }
+  .cover-remove:hover { background: var(--scrim-strong); }
   .cover-remove .ic { width: 13px; height: 13px; }
   @media (hover: hover) {
     .cover-preview:hover::before { content: var(--hover-change, 'Change photo'); position: absolute; inset: 0;
-      z-index: 1; border-radius: 10px; background: rgba(34, 56, 78, .55); color: #fff;
+      z-index: 1; border-radius: 10px; background: var(--scrim-soft); color: #fff;
       display: flex; align-items: center; justify-content: center; font-size: .74rem; }
   }
   .cover-preview img { width: 104px; aspect-ratio: 2/3; object-fit: cover;
@@ -664,7 +820,7 @@
     color: var(--ink); background: var(--card);
     transition: border-color .12s ease, box-shadow .12s ease; }
   .field input:focus { outline: none; border-color: var(--banner);
-    box-shadow: 0 0 0 3px rgba(31, 111, 208, .18); }
+    box-shadow: 0 0 0 3px var(--ring); }
   /* R13/F18 · two-field rows everywhere (year + CZU, purchased + read) — every
      field gets room and the form fits one screen instead of forcing a scroll */
   .field-row { display: flex; gap: 8px; }
@@ -699,7 +855,7 @@
 
 <header class="topbar">
   <div class="topbar-row">
-    <h1><a href="#/" class="home-link" id="btn-home" data-i18n-aria="homeAria"><svg class="ic logo" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="4.2" width="5.2" height="15.6" rx="1.1" fill="#7fb3e3"/><rect x="9.4" y="6.6" width="5.2" height="13.2" rx="1.1" fill="#2f7fd6"/><rect x="15.6" y="3" width="5.2" height="16.8" rx="1.1" fill="#1b3a5c"/></svg><span class="wordmark">Bibleoteca</span></a></h1>
+    <h1><a href="#/" class="home-link" id="btn-home" data-i18n-aria="homeAria"><svg class="ic logo" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="4.2" width="5.2" height="15.6" rx="1.1" fill="var(--logo-1)"/><rect x="9.4" y="6.6" width="5.2" height="13.2" rx="1.1" fill="var(--logo-2)"/><rect x="15.6" y="3" width="5.2" height="16.8" rx="1.1" fill="var(--logo-3)"/></svg><span class="wordmark">Bibleoteca</span></a></h1>
     <div class="topbar-actions">
       <button class="icon-btn lang-btn" id="btn-lang" data-i18n-aria="switchLang">EN</button>
       <div class="theme-wrap">
@@ -708,6 +864,9 @@
           <button class="theme-opt" data-theme-opt="biblioteca"><span class="theme-sw" style="background:linear-gradient(135deg,#c6dbee,#93b3d2)"></span><span data-i18n="themeLibrary">Library</span><svg class="ic tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>
           <button class="theme-opt" data-theme-opt="noapte"><span class="theme-sw" style="background:linear-gradient(135deg,#1e2b38,#111a23)"></span><span data-i18n="themeNight">Night</span><svg class="ic tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>
           <button class="theme-opt" data-theme-opt="papiro"><span class="theme-sw" style="background:linear-gradient(135deg,#f2ead6,#dcd0ae)"></span><span data-i18n="themePaper">Parchment</span><svg class="ic tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>
+          <button class="theme-opt" data-theme-opt="sticla"><span class="theme-sw" style="background:linear-gradient(135deg,#d7f4f7,#54bcd6)"></span><span data-i18n="themeGlass">Glass</span><svg class="ic tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>
+          <button class="theme-opt" data-theme-opt="lemn"><span class="theme-sw" style="background:linear-gradient(135deg,#d0a873,#8f6a3c)"></span><span data-i18n="themeWood">Wood</span><svg class="ic tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>
+          <button class="theme-opt" data-theme-opt="fier"><span class="theme-sw" style="background:linear-gradient(135deg,#4a545f,#20252b)"></span><span data-i18n="themeIron">Iron</span><svg class="ic tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>
         </div>
       </div>
       <button class="icon-btn" id="btn-stats" data-i18n-aria="statsTitle"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 20v-6.5M12 20V5M18.5 20v-9.5M3.5 20h17"/></svg></button>
@@ -2757,6 +2916,7 @@ const STRINGS = {
       'July', 'August', 'September', 'October', 'November', 'December'],
     switchLang: 'Switch language',
     themeAria: 'Change theme', themeLibrary: 'Library', themeNight: 'Night', themePaper: 'Parchment',
+    themeGlass: 'Glass', themeWood: 'Wood', themeIron: 'Iron',
   },
   ro: {
     addBook: 'Adaugă carte', editBook: 'Editează carte', saveBook: 'Salvează carte', saveChanges: 'Salvează modificările',
@@ -2815,6 +2975,7 @@ const STRINGS = {
       'Iulie', 'August', 'Septembrie', 'Octombrie', 'Noiembrie', 'Decembrie'],
     switchLang: 'Schimbă limba',
     themeAria: 'Schimbă tema', themeLibrary: 'Bibliotecă', themeNight: 'Noapte', themePaper: 'Pergament',
+    themeGlass: 'Sticlă', themeWood: 'Lemn', themeIron: 'Fier',
   },
 };
 
@@ -2822,7 +2983,7 @@ let lang = loadPrefs().lang === 'en' ? 'en' : 'ro';   // T23 — Romanian by def
 
 // T37 · themes — user-selectable + persisted in prefs; NEVER OS-driven, so the
 // chosen look is identical on every device. data-theme on <html> swaps the token set.
-const THEMES = ['biblioteca', 'noapte', 'papiro'];
+const THEMES = ['biblioteca', 'noapte', 'papiro', 'sticla', 'lemn', 'fier'];
 let theme = THEMES.includes(loadPrefs().theme) ? loadPrefs().theme : 'biblioteca';
 
 function t(key, vars) {

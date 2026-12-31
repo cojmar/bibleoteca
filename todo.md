@@ -750,6 +750,53 @@ that reads as a **library**, not a flat colour. Fix the layer, not the theme.
   - Verified live: stats open on biblioteca → `setTheme('noapte')` (no reopen)
     repaints the slices to the night palette, zero console errors.
 
+### Theme round 19 (2026-12-31) — glass · wood · iron
+
+- [x] **T50 — The theme system is fully tokenized** (2026-12-31)
+  - „Trebuie îmbunătățit sistemul de teme și stilizările." The tokens covered
+    the palette, but the shadows, focus rings, scrims, sheen and the logo
+    spines were still hardcoded — a new theme could never own them.
+  - New system tokens, overridden by EVERY theme: `--shadow-rgb` (the tint
+    behind every drop-shadow), `--ring` (focus glow), `--scrim` /
+    `--scrim-strong` / `--scrim-soft` (badges + hover overlay over a cover
+    photo), `--sheen` (the inset highlight on gradient panels), `--logo-1/2/3`
+    (the three book spines).
+  - Two new texture layers in the recipe: `--planks` — an extra body
+    background layer (none by default; wood = plank seams + grain, iron =
+    brushed metal + a diagonal sheen) — and `--card-tex` / `--surface-blur`
+    painted on every card surface (group tiles, book cards/rows, detail card,
+    stats panel, form card, theme popover): a per-theme texture (wood grain,
+    brushed panel) or the glass gloss sheen, and the translucent blur.
+  - Every hardcoded shadow/ring/scrim replaced — grep-verified zero left
+    outside the theme-independent art (generated covers, poster, demo).
+
+- [x] **T51 — sticla (glass): glossy eye candy** (2026-12-31)
+  - „O temă glass, glossy eye candy cu transparente pe grupe."
+  - A bright aqua field with colourful washes (incl. a lilac aurora) so the
+    translucency has something to refract; cards are translucent white with
+    `backdrop-filter` blur + saturate, a white glass rim and a gloss sheen
+    gradient baked at the top — every group tile reads as a pane of glass.
+
+- [x] **T52 — lemn (wood): everything looks carved from wood** (2026-12-31)
+  - „O temă wood care să imite lemnul, totul să pară făcut din lemn."
+  - The body is a plank wall: dark seams every ~96px + fine horizontal grain
+    (`--planks`); the card surfaces are lighter pine panels carrying their own
+    grain + edge shading (`--card-tex`); walnut ink, brass/leather accents,
+    sepia shadows. No card escapes the wood.
+
+- [x] **T53 — fier (iron): forged iron** (2026-12-31)
+  - „O temă iron care să imite metalul, fier forjat."
+  - A dark gunmetal theme (`color-scheme: dark`): the body is brushed metal
+    (fine horizontal brush lines + a diagonal sheen band), the cards are
+    brushed panels with a top light; ember accents (banner/accent/focus),
+    steel primary buttons, cool shadows. The forge glow rides `--wash-3`.
+
+- [x] **T54 — the picker offers all six themes** (2026-12-31)
+  - `THEMES` + the popover gain sticla / lemn / fier (swatch + EN/RO name:
+    Glass·Sticlă / Wood·Lemn / Iron·Fier); the choice persists + applies at
+    boot as before. Verified: every theme at phone AND desktop widths, the
+    pies recolor on swap (F31 machinery), zero console errors.
+
 ## Appendix — v1 spec (archived, verbatim)
 
 ````markdown
