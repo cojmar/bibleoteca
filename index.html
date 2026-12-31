@@ -2393,11 +2393,13 @@ async function renderPie3d(box, slices) {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   const scene = new three.Scene();
   const camera = new three.PerspectiveCamera(34, 16 / 9, 0.1, 50);
-  // R13/F23 · pulled back and centred on the disc so the WHOLE pie (top face,
-  // rim and all) sits inside the frustum with room to spare — the old framing
-  // clipped the rim, which is what made it read as a lumpy, half-cut shape.
-  camera.position.set(0, 2.6, 3.4);
-  camera.lookAt(0, 0, 0);
+  // R16/F27 · the camera DISTANCE is calculated from the canvas aspect (in
+  // fitCamera, below) so the whole pie — rim included — always fits the
+  // container with air; a FIXED distance clipped the rim at narrow widths.
+  // The view DIRECTION stays a fixed elevated three-quarter angle (what makes
+  // the disc read as 3D); only the distance adapts.
+  const VIEW_DIR = new three.Vector3(0, 2.6, 3.4).normalize();
+  const PIE_R = 1.46;   // bounding radius of the disc + rim + bevel
   scene.add(new three.AmbientLight(0xffffff, 0.95));
   const dl = new three.DirectionalLight(0xffffff, 0.8);
   dl.position.set(3, 6, 4);
@@ -2405,16 +2407,23 @@ async function renderPie3d(box, slices) {
   const pieGroup = new three.Group();
   scene.add(pieGroup);
   const total = slices.reduce((s, x) => s + x.value, 0);
+  // R16/F27 · a small angular GAP between slices so they read as separate
+  // wedges ("felii") instead of fusing into one disc — the shared radial edges
+  // used to intersect, which is the messy "climbing" seam. Skipped for a
+  // single 100% slice (a full disc has no neighbour to separate from).
+  const GAP = 0.06;
+  const oneSlice = slices.filter((s) => s.value > 0).length <= 1;
   let a0 = 0;
   for (const sl of slices) {
     if (!sl.value) continue;
     const len = (sl.value / total) * Math.PI * 2;
+    const g = oneSlice ? 0 : Math.min(GAP, len * 0.3);
     // R13/F23 · a SOLID sector via ExtrudeGeometry (CylinderGeometry wedges had
     // no radial faces — hollow, lumpy edges). A tiny bevel lets the rim catch
     // the light. Laid flat, thickness up.
     const shape = new three.Shape();
     shape.moveTo(0, 0);
-    shape.absarc(0, 0, 1.4, a0, a0 + len, false);
+    shape.absarc(0, 0, 1.4, a0 + g / 2, a0 + len - g / 2, false);
     shape.lineTo(0, 0);
     const geo = new three.ExtrudeGeometry(shape, {
       depth: 0.42, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02,
@@ -2429,15 +2438,21 @@ async function renderPie3d(box, slices) {
     pieGroup.add(mesh);
     a0 += len;
   }
-  const sizeIt = () => {
+  const fitCamera = () => {
     const w = canvas.clientWidth || box.clientWidth || 420;
     const hh = canvas.clientHeight || 210;
     renderer.setSize(w, hh, false);
     camera.aspect = w / hh;
+    // back the camera off until the pie's bounding sphere fits the TIGHTER of
+    // the two FOVs — so it fits at any aspect, narrow phones included
+    const fovV = camera.fov * Math.PI / 180;
+    const fovH = 2 * Math.atan(Math.tan(fovV / 2) * camera.aspect);
+    camera.position.copy(VIEW_DIR).multiplyScalar(PIE_R / Math.sin(Math.min(fovV, fovH) / 2));
+    camera.lookAt(0, 0, 0);
     camera.updateProjectionMatrix();
   };
-  sizeIt();
-  const onResize = () => { sizeIt(); renderer.render(scene, camera); };  // recompute, don't blank
+  fitCamera();
+  const onResize = () => { fitCamera(); renderer.render(scene, camera); };  // recompute, don't blank
   window.addEventListener('resize', onResize);
   // R14/F24 · ANIMATED — the pie swells in, swings into place, then keeps a
   // slow turntable spin so the 3D reads as 3D. The loop dies on the next render.
