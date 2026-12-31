@@ -45,6 +45,7 @@
     --badge-bg: #ffffff; --badge-ink: #22384e; --badge-line: rgba(34, 56, 78, .14);
     --danger: #c0564a; --danger-soft: #fbeae7; --danger-line: #eccdc8;
     --stat-a: #33689f; --stat-b: #22456e; --stat-ink: #ffffff;
+    --pie-unread: #7d99b5;   /* R17/F30 · "necitite" — lighter than the navy read, so the slices contrast */
     --wash-1: rgba(255, 255, 255, .40);    /* top-left light wash */
     --wash-2: rgba(46, 84, 122, .22);      /* bottom-right depth wash */
     --wash-3: rgba(255, 255, 255, .16);
@@ -73,6 +74,7 @@
     --badge-bg: #2a3947; --badge-ink: #dce7f1; --badge-line: rgba(255, 255, 255, .14);
     --danger: #e08573; --danger-soft: #3a2a28; --danger-line: #5a3a34;
     --stat-a: #2c4a68; --stat-b: #3d78aa; --stat-ink: #eaf1f8;
+    --pie-unread: #b3c2d1;
     --wash-1: rgba(122, 162, 202, .10);
     --wash-2: rgba(0, 0, 0, .32);
     --wash-3: rgba(122, 162, 202, .06);
@@ -97,6 +99,7 @@
     --badge-bg: #f4edda; --badge-ink: #5a4630; --badge-line: rgba(122, 96, 58, .20);
     --danger: #b0563f; --danger-soft: #f3e2da; --danger-line: #e0c4b8;
     --stat-a: #7a5a30; --stat-b: #563d1e; --stat-ink: #fbf7ec;
+    --pie-unread: #a5947a;
     --wash-1: rgba(255, 250, 235, .50);
     --wash-2: rgba(150, 120, 70, .16);
     --wash-3: rgba(255, 250, 235, .30);
@@ -564,12 +567,12 @@
   .split-bar { display: flex; height: 16px; border-radius: 999px; overflow: hidden;
     background: color-mix(in srgb, var(--ink) 8%, transparent); }
   .split-seg.read { background: linear-gradient(90deg, var(--stat-a), var(--stat-b)); }
-  .split-seg.unread { background: color-mix(in srgb, var(--ink) 22%, transparent); }
+  .split-seg.unread { background: var(--pie-unread); }
   .stats-legend { display: flex; gap: 20px; margin-top: 12px; font-size: .88rem; color: var(--muted); }
   .stats-legend span { display: inline-flex; align-items: center; gap: 7px; }
   .legend-dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
   .legend-dot.read { background: linear-gradient(90deg, var(--stat-a), var(--stat-b)); }
-  .legend-dot.unread { background: color-mix(in srgb, var(--ink) 22%, transparent); }
+  .legend-dot.unread { background: var(--pie-unread); }
   /* F10 · the overview numbers + the 3D pie chart (three.js, lazy-loaded —
      the split bar is the fallback when the library or WebGL is missing) */
   .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 10px; }
@@ -2399,7 +2402,7 @@ async function renderPie3d(box, slices) {
   // The view DIRECTION stays a fixed elevated three-quarter angle (what makes
   // the disc read as 3D); only the distance adapts.
   const VIEW_DIR = new three.Vector3(0, 2.6, 3.4).normalize();
-  const PIE_R = 1.46;   // bounding radius of the disc + rim + bevel
+  const PIE_R = 1.62;   // bounding radius — covers the exploded slices (R17/F30)
   // R16/F29 · lower ambient + stronger key light: the old 0.95 ambient washed
   // every surface flat; this keeps the top face at its true colour and paints a
   // light gradient across the curved rim, so the cylinder reads as solid 3D.
@@ -2410,23 +2413,22 @@ async function renderPie3d(box, slices) {
   const pieGroup = new three.Group();
   scene.add(pieGroup);
   const total = slices.reduce((s, x) => s + x.value, 0);
-  // R16/F27 · a small angular GAP between slices so they read as separate
-  // wedges ("felii") instead of fusing into one disc — the shared radial edges
-  // used to intersect, which is the messy "climbing" seam. Skipped for a
-  // single 100% slice (a full disc has no neighbour to separate from).
-  const GAP = 0.06;
+  // R17/F30 · the slices are EXPLODED for real — each wedge is pushed outward
+  // along its own bisector so they genuinely spread APART FROM THE CENTRE
+  // ("spargere de la centru"). The old same-centre angular notch only
+  // pretended to separate them. A single 100% slice stays centred.
+  const EXPLODE = 0.16;
   const oneSlice = slices.filter((s) => s.value > 0).length <= 1;
   let a0 = 0;
   for (const sl of slices) {
     if (!sl.value) continue;
     const len = (sl.value / total) * Math.PI * 2;
-    const g = oneSlice ? 0 : Math.min(GAP, len * 0.3);
     // R13/F23 · a SOLID sector via ExtrudeGeometry (CylinderGeometry wedges had
     // no radial faces — hollow, lumpy edges). A tiny bevel lets the rim catch
     // the light. Laid flat, thickness up.
     const shape = new three.Shape();
     shape.moveTo(0, 0);
-    shape.absarc(0, 0, 1.4, a0 + g / 2, a0 + len - g / 2, false);
+    shape.absarc(0, 0, 1.4, a0, a0 + len, false);
     shape.lineTo(0, 0);
     const geo = new three.ExtrudeGeometry(shape, {
       depth: 0.42, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02,
@@ -2445,7 +2447,15 @@ async function renderPie3d(box, slices) {
     });
     const mesh = new three.Mesh(geo, [faceMat, sideMat]);
     mesh.rotation.x = -Math.PI / 2;
-    mesh.position.y = -0.21;   // centre the 0.42-thick pie on the origin
+    // R17/F30 · explode along the bisector. The shape lives in XY; after the
+    // -90° X-rotation shape (x, y) → world (x, 0, -y), so the bisector
+    // (cos mid, sin mid) becomes (cos mid, 0, -sin mid). y stays -0.21.
+    const mid = a0 + len / 2;
+    mesh.position.set(
+      oneSlice ? 0 : EXPLODE * Math.cos(mid),
+      -0.21,
+      oneSlice ? 0 : -EXPLODE * Math.sin(mid),
+    );
     pieGroup.add(mesh);
     a0 += len;
   }
@@ -2542,7 +2552,9 @@ function renderStats(view, route) {
 
   const css = getComputedStyle(document.documentElement);
   const readColor = (css.getPropertyValue('--stat-b') || '#33689f').trim();
-  const unreadColor = (css.getPropertyValue('--muted') || '#2e4257').trim();
+  // R17/F30 · --pie-unread: lighter than the read on every theme so the slices
+  // contrast each other + the card instead of blending together.
+  const unreadColor = (css.getPropertyValue('--pie-unread') || css.getPropertyValue('--muted') || '#2e4257').trim();
 
   // R14/F25 · a compact 3D pie for ONE bucket (a year or a month): the pie is
   // that bucket's books split read (navy) + not-read-yet (grey), the sub-line
@@ -2559,9 +2571,9 @@ function renderStats(view, route) {
     cell.appendChild(box);
     renderPie3d(box, [
       { value: readN, color: readColor, opacity: 1 },
-      // R16/F29 · 0.62, not 0.4 — a fainter unread washed out its (darker)
-      // rim, so single-slice pies read flat; muted vs read but solid 3D.
-      { value: unreadN, color: unreadColor, opacity: 0.62 },
+      // R17/F30 · solid (opacity 1) — the user never wanted a transparent
+      // part of the pie; the "muted" look comes from the colour, not alpha.
+      { value: unreadN, color: unreadColor, opacity: 1 },
     ]).then((ok) => {
       if (!ok && box.isConnected) box.replaceChildren(splitBar(readN, unreadN, readN + unreadN));
     });
@@ -2584,7 +2596,7 @@ function renderStats(view, route) {
   p1.appendChild(pieBox);
   renderPie3d(pieBox, [
     { value: read, color: readColor, opacity: 1 },
-    { value: unread, color: unreadColor, opacity: 0.62 },
+    { value: unread, color: unreadColor, opacity: 1 },
   ]).then((ok) => {
     if (!ok && pieBox.isConnected) pieBox.replaceChildren(splitBar(read, unread, list.length));
   });

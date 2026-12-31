@@ -718,6 +718,24 @@ that reads as a **library**, not a flat colour. Fix the layer, not the theme.
     cylinder, rim clearly darker, slices separated + contrasting, no flat or
     washed-out pies, zero console errors.
 
+- [x] **F30 — the slices really separate + contrast on every theme** (2026-12-31)
+  - „Feliile nu sunt distanțate — a fost simulat prin unghiuri dar au același
+    centru… o parte din pie transparentă nu s-a cerut niciodată… culori de
+    contrast, nu să se blenduiască cu backgroundul."
+  - **Real explosion** — each wedge is pushed outward along its own bisector
+    (`EXPLODE = 0.16`; shape XY → world XZ after the -90° X-rotation), so the
+    slices genuinely spread APART FROM THE CENTRE — the same-centre angular
+    notch is gone. A single 100% slice stays centred; `PIE_R` 1.46 → 1.62 so the
+    exploded pie still fits its card.
+  - **Solid slices** — the unread opacity is 1: no transparent part of the pie.
+  - **`--pie-unread` per theme** (biblioteca #7d99b5 / noapte #b3c2d1 / papiro
+    #a5947a) — lighter than each theme's read colour, so the two slices contrast
+    each other AND the card instead of blending together; the legend dots +
+    split-bar reuse the token, so legend and pie always match.
+  - Verified live on all three themes, hero + grid: exploded, solid, slices
+    distinguishable + contrasting the card, legend matches, no clipping, zero
+    console errors.
+
 ## Appendix — v1 spec (archived, verbatim)
 
 ````markdown
