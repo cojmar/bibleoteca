@@ -1937,7 +1937,7 @@ const STRINGS = {
       'July', 'August', 'September', 'October', 'November', 'December'],
     switchLang: 'Switch language',
     themeAria: 'Change theme', themeLibrary: 'Light', themeNight: 'Night', themePaper: 'Papyrus',
-    themeGlass: 'Glass', themeWood: 'Wood', themeIron: 'Iron',
+    themeGlass: 'Glass', themeWood: 'Wood', themeCarbon: 'Carbon',
   },
   ro: {
     addBook: 'Adaugă carte', editBook: 'Editează carte', saveBook: 'Salvează carte', saveChanges: 'Salvează modificările',
@@ -1996,7 +1996,7 @@ const STRINGS = {
       'Iulie', 'August', 'Septembrie', 'Octombrie', 'Noiembrie', 'Decembrie'],
     switchLang: 'Schimbă limba',
     themeAria: 'Schimbă tema', themeLibrary: 'Lumina', themeNight: 'Noapte', themePaper: 'Papirus',
-    themeGlass: 'Sticlă', themeWood: 'Lemn', themeIron: 'Fier',
+    themeGlass: 'Sticlă', themeWood: 'Lemn', themeCarbon: 'Carbon',
   },
 };
 
@@ -2004,8 +2004,10 @@ let lang = loadPrefs().lang === 'en' ? 'en' : 'ro';   // T23 — Romanian by def
 
 // T37 · themes — user-selectable + persisted in prefs; NEVER OS-driven, so the
 // chosen look is identical on every device. data-theme on <html> swaps the token set.
-const THEMES = ['lumina', 'noapte', 'papiro', 'sticla', 'lemn', 'fier'];
-let savedTheme = loadPrefs().theme === 'biblioteca' ? 'lumina' : loadPrefs().theme;   // R21: the rename
+const THEMES = ['lumina', 'noapte', 'papiro', 'sticla', 'lemn', 'carbon'];
+// R21/R23 · the renames — a saved old key migrates to the new one at boot
+const THEME_MIG = { biblioteca: 'lumina', fier: 'carbon' };
+let savedTheme = THEME_MIG[loadPrefs().theme] || loadPrefs().theme;
 let theme = THEMES.includes(savedTheme) ? savedTheme : 'lumina';
 
 function t(key, vars) {

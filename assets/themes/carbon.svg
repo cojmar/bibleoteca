@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
-  <!-- R20 · fier — forged iron, final: the brush pass is MASKED by a mottle
-       (feComposite "in"), so the machine lines break into patches instead of
-       running unbroken — irregularity wins the gestalt, plus forge blotches,
-       pitting and a broad diagonal sheen. -->
+  <!-- R20/R23 · carbon — forged carbon (the rename from FIER): the brush
+       pass is MASKED by a mottle (feComposite "in"), so the machine lines
+       break into patches instead of running unbroken — irregularity wins the
+       gestalt, plus forge blotches, pitting and a broad diagonal sheen. -->
   <defs>
     <linearGradient id="iron" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#323941"/>

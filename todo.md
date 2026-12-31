@@ -894,6 +894,26 @@ that reads as a **library**, not a flat colour. Fix the layer, not the theme.
     translucent glass group cards with the aurora blurred through, solid
     chips, opaque readable popover, no clipping at 430px.
 
+### Theme round 23 (2026-12-31) — Carbon
+
+- [x] **T63 — FIER becomes CARBON, and the ember leaves** (2026-12-31)
+  - „Tema fier (iron) ar trebui să se cheme carbon și nu ar trebui să folosim
+    maro și portocaliu la labeluri — ar trebui să fie în aceeași temă."
+  - The theme key renamed `fier` → `carbon` everywhere (THEMES, the picker
+    option + `data-i18n` key `themeCarbon`, `html[data-theme]`, the asset
+    `assets/themes/carbon.svg`) with a prefs migration for the old saved key
+    (THEME_MIG now covers `biblioteca → lumina` AND `fier → carbon`); the
+    picker names are **Carbon/Carbon**.
+  - The ember is gone: `--banner` (month pills, links, focus) → cold steel
+    `#5c92b8`; `--stat-a/b` → a steel gradient `#3f637f → #6fa5c9` whose
+    LIGHT end carries the read identity (the F29 lesson — the pie slice still
+    pops on the dark card, verified); `--accent/-2`, the focus `--ring`, the
+    `--wash-3` sheen and `--stat-ink` all cool to steel. No brown/orange
+    left on any chrome.
+  - Verified: `fier` prefs migrate to `carbon` at boot; desktop + stats +
+    phone shots — zero ember on the chrome, read pie stands out, white text
+    on the steel pills legible, `node --check` clean.
+
 ## Appendix — v1 spec (archived, verbatim)
 
 ````markdown

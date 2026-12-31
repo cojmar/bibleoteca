@@ -21,7 +21,7 @@
        (never OS-driven, so every device shows the same chosen look):
        biblioteca = icy watercolor blue (default, R21: named Lumina) · noapte = dark reading room ·
        papiro = warm old-library parchment · sticla = glossy translucent glass ·
-       lemn = plank wood · fier = forged iron. */
+       lemn = plank wood · carbon = forged carbon. */
     --bg: #aecbe6;                 /* field base */
     --bg-top: #d0e2f2;             /* field gradient — light from above */
     --bg-bot: #85a7c9;             /* field gradient — depth below */
