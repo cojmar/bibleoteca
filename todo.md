@@ -659,6 +659,18 @@ that reads as a **library**, not a flat colour. Fix the layer, not the theme.
     months), the „1 cumpărată" singular, click → #/year/2026, zero console
     errors.
 
+- [x] **F26 — Grid pies animate + survive resize, like the hero** (2026-12-31)
+  - „Nu sunt animate aceste pies cum e cel principal și la resize dispar
+    în loc să fie recalculate." The grid pies passed `spin:false` — their RAF
+    stopped after the grow-in, so they sat still AND went blank on resize
+    (the resize cleared the WebGL canvas with nothing left to re-render it).
+  - The `spin` option is gone: **every pie runs the hero's animation** —
+    swell-in, swing into place, then a slow turntable — and the continuous
+    loop re-renders at the new size, so a resize recalculates instead of
+    blanking. `onResize` also re-renders explicitly.
+  - Verified live: all 7 grid pies render + rotate, the canvas recalculates
+    on resize (149px @420w → 302px @1100w), zero console errors.
+
 ## Appendix — v1 spec (archived, verbatim)
 
 ````markdown
