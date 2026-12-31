@@ -671,6 +671,8 @@ that reads as a **library**, not a flat colour. Fix the layer, not the theme.
   - Verified live: all 7 grid pies render + rotate, the canvas recalculates
     on resize (149px @420w → 302px @1100w), zero console errors.
 
+### Feedback — Round 16 (2026-12-31)
+
 - [x] **F27 — Pies fit their card + slices separate into wedges** (2026-12-31)
   - „La anumite rezoluții pieurile nu intră în container și par tăiate…
     feliile din pie ar trebui separate puțin, acum sunt lipite și se vede cum
@@ -686,6 +688,18 @@ that reads as a **library**, not a flat colour. Fix the layer, not the theme.
     „felie" with a clean white seam instead of fusing into one disc.
   - Verified live: hero + every grid pie fully inside its card with margin at
     320px and desktop; visible seams between slices; zero console errors.
+
+- [x] **F28 — Stats say „adăugate", the library's own name** (2026-12-31)
+  - „În statistici apar „cărți cumpărate" în loc de „cărți adăugate" cum avem
+    în celelalte meniuri — ai inventat definiții noi." The library's year panel
+    already calls this count „cărți adăugate" (booksAdded, by createdAt); the
+    stats had invented „Cumpărate" (a bag icon) + „N cumpărate" cell sub-lines.
+  - The overview tile is now „Adăugate" with the library's plus-circle icon;
+    the pie-cell sub-lines reuse the SHARED bookAdded/booksAdded keys —
+    „12 cărți adăugate" / „1 carte adăugată" — one name everywhere. The dead
+    invented keys (statsPurchased / statsNotPurchased / statsTotal) are gone.
+  - Verified live: tile „Adăugate" + icon, sub-lines „N cărți adăugate",
+    singular „1 carte adăugată", no cell overflow, zero console errors.
 
 ## Appendix — v1 spec (archived, verbatim)
 
