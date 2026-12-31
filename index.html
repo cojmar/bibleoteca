@@ -33,7 +33,7 @@
     --bg: #aecbe6;                 /* field base */
     --bg-top: #d0e2f2;             /* field gradient — light from above */
     --bg-bot: #85a7c9;             /* field gradient — depth below */
-    --card: #ffffff;               /* elevated surface: cards, modal, inputs */
+    --card: #ffffff;               /* elevated surface: cards, form, inputs */
     --card-line: rgba(34, 56, 78, .10);
     --surface: rgba(255, 255, 255, .85);   /* icon buttons / search controls */
     --topbar: rgba(235, 244, 251, .78);    /* sticky bar (blurred) */
@@ -107,8 +107,8 @@
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%;
-    /* T41 · reserve the scrollbar gutter always, so locking the body (modal
-       open/close) never shifts the layout by the scrollbar width */
+    /* T41/F11 · reserve the scrollbar gutter always, so the layout never
+       shifts by the scrollbar width (the form page scrolls normally now) */
     scrollbar-gutter: stable; }
   body { margin: 0; font-family: var(--sans);
     color: var(--ink);
@@ -151,6 +151,9 @@
   .topbar h1 { margin: 0; font-family: var(--serif); font-size: 1.3rem;
     font-weight: 600; font-optical-sizing: auto; letter-spacing: .015em; white-space: nowrap;
     min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  /* F7 · the wordmark is the door home — click/tap/Enter goes to the library */
+  .home-link { color: inherit; text-decoration: none; cursor: pointer; }
+  .home-link:hover .wordmark { text-decoration: underline; text-underline-offset: 3px; }
   @media (max-width: 380px) {
     .topbar h1 { font-size: 1.05rem; }
   }
@@ -230,9 +233,11 @@
     color: var(--primary-ink); border: 1px solid transparent; border-radius: 999px; padding: 10px 18px;
     font-weight: 600; box-shadow: 0 2px 8px rgba(34, 56, 78, .35);
     transition: transform .12s ease, box-shadow .12s ease, filter .12s ease; }
-  /* The Add button is the bar's one filled accent — a round icon-only action
-     at every width (aria-label keeps it named). */
-  #btn-add { width: 44px; height: 44px; padding: 0; border-radius: 50%; }
+  /* The Add button is the bar's one filled accent — a PERFECT circle at every
+     width (F6): fixed 44px box that never shrinks or grows, so it reads exactly
+     like the other round buttons and takes no extra space when pressed. */
+  #btn-add { flex: none; width: 44px; height: 44px; min-width: 44px; min-height: 44px;
+    padding: 0; border-radius: 50%; }
   .primary:hover { filter: brightness(1.15); box-shadow: 0 3px 12px rgba(34, 56, 78, .45); }
   .primary:active { transform: scale(.97); box-shadow: 0 1px 4px rgba(34, 56, 78, .3); }
   .secondary { background: var(--card); color: var(--ink); border: 1px solid var(--line);
@@ -456,7 +461,6 @@
     font-size: 1.15rem; color: var(--ink);
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .c3-caption span { display: block; color: var(--muted); font-size: .86rem; margin-top: 2px; }
-  .c3-hint { text-align: center; color: var(--muted); font-size: .8rem; margin-top: 8px; }
   .c3-loading { text-align: center; color: var(--muted); font-size: .9rem;
     padding: 60px 0; }
 
@@ -571,6 +575,17 @@
   .bar-fill { height: 100%; border-radius: 999px;
     background: linear-gradient(90deg, var(--stat-a), var(--stat-b)); }
   .bar-count { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 600; }
+  /* F10 · the overview numbers + the 3D pie chart (three.js, lazy-loaded —
+     the split bar is the fallback when the library or WebGL is missing) */
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 10px; }
+  .stat-num { background: color-mix(in srgb, var(--ink) 4%, transparent);
+    border: 1px solid var(--line); border-radius: 14px; padding: 13px 12px;
+    display: flex; flex-direction: column; gap: 3px; }
+  .stat-num .ic { width: 1.25em; height: 1.25em; color: var(--banner); }
+  .stat-num b { font-size: 1.45rem; font-family: var(--serif); font-weight: 600;
+    font-optical-sizing: auto; color: var(--ink); }
+  .stat-num-label { font-size: .76rem; color: var(--muted); line-height: 1.3; }
+  .pie3d canvas { display: block; width: 100%; height: 210px; }
 
   /* ---------------------------------------------------------------- detail card */
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px;
@@ -591,38 +606,12 @@
   .detail .meta .small { font-size: .85rem; }
   .btn-row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
 
-  /* ---------------------------------------------------------------- modal */
-  .modal-backdrop { position: fixed; inset: 0; background: rgba(34, 56, 78, .45);
-    z-index: 50; display: flex; align-items: flex-end; justify-content: center;
-    animation: fade-in .18s ease; }
-  @media (min-width: 640px) { .modal-backdrop { align-items: center; padding: 20px; } }
-  .modal { background: var(--card); width: 100%; max-width: 560px;
-    max-height: 92dvh; overflow-y: auto; border-radius: 20px 20px 0 0;
-    padding: 16px; padding-bottom: calc(16px + env(safe-area-inset-bottom));
-    box-shadow: 0 -8px 40px rgba(20, 45, 70, .25);
-    animation: sheet-up .28s cubic-bezier(.2, .8, .25, 1); }
-  @media (min-width: 640px) {
-    .modal { border-radius: 20px; box-shadow: 0 18px 60px rgba(20, 45, 70, .32); }
-  }
-  /* drag handle — bottom-sheet affordance on small screens */
-  @media (max-width: 639px) {
-    .modal::before { content: ''; display: block; width: 38px; height: 4px;
-      border-radius: 2px; background: var(--muted); margin: 2px auto 12px; }
-  }
-  /* closing animations — JS toggles .closing, hides after the transition */
-  .modal-backdrop.closing { animation: fade-out .16s ease forwards; }
-  .modal-backdrop.closing .modal { animation: sheet-down .18s ease forwards; }
-  @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
-  @keyframes fade-out { from { opacity: 1; } to { opacity: 0; } }
-  @keyframes sheet-up { from { transform: translateY(30px); opacity: .4; } to { transform: none; opacity: 1; } }
-  @keyframes sheet-down { from { transform: none; opacity: 1; } to { transform: translateY(24px); opacity: 0; } }
-  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
-  .modal-head h2 { margin: 0; font-size: 1.22rem; font-family: var(--serif); }
-  .modal-head button { border: none; background: none; font-size: 1.3rem;
-    color: var(--muted); padding: 10px 14px; margin: -10px -14px -10px 0;
-    border-radius: 50%; transition: background .12s ease; }
-  .modal-head button:hover { background: var(--accent-soft); }
-  .modal-head button .ic { width: 1.25em; height: 1.25em; }
+  /* ---------------------------------------------------------------- F11 · add/edit form page
+     The form is a full page now (same pattern as statistics): crumbs + heading
+     with an X button + a centered card. No overlay, no scroll-lock — the page
+     scrolls normally, so nothing shifts when it opens or closes. */
+  .form-card { max-width: 640px; margin: 0 auto; }
+  #book-form-page { animation: rise .24s ease; }
 
   /* ---------------------------------------------------------------- add/edit form */
   .cover-row { display: flex; gap: 14px; margin-bottom: 14px; }
@@ -633,6 +622,13 @@
     display: flex; align-items: center; justify-content: center;
     box-shadow: 0 1px 4px rgba(0, 0, 0, .3); }
   .cover-badge .ic { width: 15px; height: 15px; }
+  /* F13 · the cover can be removed again — an X badge on the preview itself */
+  .cover-remove { position: absolute; top: 5px; right: 5px; width: 26px; height: 26px;
+    border-radius: 50%; border: none; background: rgba(34, 56, 78, .78); color: #fff;
+    display: flex; align-items: center; justify-content: center; z-index: 2;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .3); transition: background .12s ease; }
+  .cover-remove:hover { background: rgba(34, 56, 78, .92); }
+  .cover-remove .ic { width: 13px; height: 13px; }
   @media (hover: hover) {
     .cover-preview:hover::before { content: var(--hover-change, 'Change photo'); position: absolute; inset: 0;
       z-index: 1; border-radius: 10px; background: rgba(34, 56, 78, .55); color: #fff;
@@ -666,8 +662,8 @@
     .field-row .field:first-child { flex: 1 1 100%; }
   }
 
-  .modal-actions { display: flex; gap: 10px; margin-top: 16px; align-items: center; }
-  .modal-actions .spacer { flex: 1; }
+  .form-actions { display: flex; gap: 10px; margin-top: 16px; align-items: center; }
+  .form-actions .spacer { flex: 1; }
 
   /* ---------------------------------------------------------------- auto-detect */
   .auto-box { margin: 2px 0 12px; }
@@ -693,7 +689,7 @@
 
 <header class="topbar">
   <div class="topbar-row">
-    <h1><svg class="ic logo" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="4.2" width="5.2" height="15.6" rx="1.1" fill="#7fb3e3"/><rect x="9.4" y="6.6" width="5.2" height="13.2" rx="1.1" fill="#2f7fd6"/><rect x="15.6" y="3" width="5.2" height="16.8" rx="1.1" fill="#1b3a5c"/></svg><span class="wordmark">Bibleoteca</span></h1>
+    <h1><a href="#/" class="home-link" id="btn-home" data-i18n-aria="homeAria"><svg class="ic logo" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="4.2" width="5.2" height="15.6" rx="1.1" fill="#7fb3e3"/><rect x="9.4" y="6.6" width="5.2" height="13.2" rx="1.1" fill="#2f7fd6"/><rect x="15.6" y="3" width="5.2" height="16.8" rx="1.1" fill="#1b3a5c"/></svg><span class="wordmark">Bibleoteca</span></a></h1>
     <div class="topbar-actions">
       <button class="icon-btn lang-btn" id="btn-lang" data-i18n-aria="switchLang">EN</button>
       <div class="theme-wrap">
@@ -729,20 +725,17 @@
 <!-- Toast (T24 — share feedback) -->
 <div class="toast" id="toast" hidden></div>
 
-<!-- Add/edit book modal -->
-<div class="modal-backdrop" id="modal-book" hidden>
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
-    <div class="modal-head">
-      <h2 id="modal-heading">Add book</h2>
-      <button id="btn-modal-close" data-i18n-aria="close"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
-    </div>
-    <div id="modal-body">
-      <form id="book-form" novalidate>
+<!-- Add/edit book — a full page (F11), not a modal. The form node is parked
+     here (in the document, hidden) and the router moves it into #view, so it
+     survives re-renders with all its state, listeners and typed text. -->
+<div id="form-holder" hidden>
+  <form id="book-form" novalidate>
         <div class="cover-row">
           <div class="cover-preview" id="cover-preview-slot" data-i18n-aria="coverSlotAria">
             <img id="cover-preview" alt="Cover preview" data-i18n-alt="coverPreviewAlt" hidden>
             <div class="cover-ph" id="cover-ph"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 4.5h11a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5h-11z"/><path d="M6.5 4.5A2 2 0 0 0 4.5 6.5v11a2 2 0 0 0 2 2"/><path d="M6.5 16.5H19"/></svg></div>
             <span class="cover-badge" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9a2 2 0 0 1 2-2h1.9l1.5-2.3h7.2L17.1 7H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.8" r="3.3"/></svg></span>
+            <button type="button" class="cover-remove" id="btn-cover-remove" data-i18n-aria="removeCoverAria" hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
           </div>
           <div class="cover-actions">
             <input type="file" id="cover-input" accept="image/*" capture="environment" hidden>
@@ -782,6 +775,9 @@
           <option value="3"></option><option value="5"></option><option value="6"></option>
           <option value="7"></option><option value="8"></option><option value="9"></option>
           <option value="22"></option><option value="27"></option>
+          <option value="81"></option><option value="91"></option><option value="94"></option>
+          <option value="929"></option><option value="641"></option><option value="78"></option>
+          <option value="087.5"></option>
           <option value="82"></option><option value="821.111"></option>
           <option value="821.135.1"></option><option value="821.135.1-31"></option>
           <option value="821.111-312.8"></option>
@@ -790,15 +786,13 @@
           <input type="text" id="f-czu" list="czu-list" autocomplete="off" spellcheck="false"
             placeholder="e.g. 821.135.1" data-i18n-ph="czuPh">
         </label>
-        <div class="modal-actions">
-          <button type="button" class="danger" id="btn-delete-book" data-i18n="delete" hidden>Delete</button>
-          <span class="spacer"></span>
-          <button type="button" class="secondary" id="btn-cancel" data-i18n="cancel">Cancel</button>
-          <button type="submit" class="primary" id="btn-save" data-i18n="saveBook">Save book</button>
-        </div>
-      </form>
-    </div>
-  </div>
+      <div class="form-actions">
+        <button type="button" class="danger" id="btn-delete-book" data-i18n="delete" hidden>Delete</button>
+        <span class="spacer"></span>
+        <button type="button" class="secondary" id="btn-cancel" data-i18n="cancel">Cancel</button>
+        <button type="submit" class="primary" id="btn-save">Save book</button>
+      </div>
+  </form>
 </div>
 
 <script type="importmap">
@@ -885,6 +879,7 @@ const ICONS = {
   list: '<path d="M8.5 6h11M8.5 12h11M8.5 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
   check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
   cube: '<path d="M12 3 3.5 7.5v9L12 21l8.5-4.5v-9z"/><path d="m3.5 7.5 8.5 4.5 8.5-4.5M12 12v9"/>',
+  bag: '<path d="M6.2 8.2h11.6l-1 11.6a1.8 1.8 0 0 1-1.8 1.7H9a1.8 1.8 0 0 1-1.8-1.7z"/><path d="M9.2 8.2V6.4a2.8 2.8 0 0 1 5.6 0v1.8"/>',
 };
 function icon(name) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -1198,7 +1193,7 @@ function groupKeyOf(b) {
 // ---------------------------------------------------------------- model (lazy — loaded on first auto-detect)
 let model = null, processor = null, modelError = null, modelPromise = null;
 const dlFiles = new Map();          // in-flight model downloads: file -> {loaded,total}
-let modelProgressHook = null;       // the add-book modal subscribes to show progress
+let modelProgressHook = null;       // the add/edit form subscribes to show progress
 
 function reportProgress(frac) { if (modelProgressHook) modelProgressHook(frac); }
 
@@ -1500,7 +1495,7 @@ function extractTitleAuthor(regions, W, H) {
 // ---------------------------------------------------------------- book APIs
 async function searchOpenLibrary(q) {
   const url = 'https://openlibrary.org/search.json?q=' + encodeURIComponent(q) +
-    '&limit=5&fields=key,title,author_name,first_publish_year,cover_i';
+    '&limit=5&fields=key,title,author_name,first_publish_year,cover_i,subject,language';
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Open Library HTTP ${res.status}`);
   const data = await res.json();
@@ -1511,6 +1506,8 @@ async function searchOpenLibrary(q) {
       author: (d.author_name || []).slice(0, 3).join(', '),
       year: d.first_publish_year || null,
       cover: d.cover_i ? `https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg` : null,
+      subjects: d.subject || [],          // F14 — CZU suggestion food
+      langs: d.language || [],
     }));
 }
 
@@ -1530,9 +1527,63 @@ async function searchGoogleBooks(q) {
         author: (vi.authors || []).slice(0, 3).join(', '),
         year: vi.publishedDate ? String(vi.publishedDate).slice(0, 4) : null,
         cover: cover || null,
+        categories: vi.categories || [],   // F14 — CZU suggestion food
+        langs: vi.language ? [vi.language] : [],
       };
     })
     .filter(b => b.title);
+}
+
+// F14 · CZU from the API metadata — a small expert layer. Subjects/categories
+// first (genre/topic), then the book's language for literature: the language
+// picks the shelf, the genre picks the form. A SUGGESTION only — it pre-fills
+// the field when empty and stays editable.
+const CZU_TOPIC = [
+  [/folklore|legend|myth|proverb|fairy|tale/i, '398'],
+  [/histor/i, '94'],
+  [/geograph|travel|voyage|map/i, '91'],
+  [/philosoph/i, '1'],
+  [/psycholog/i, '159.9'],
+  [/religio|theolog|bible|christian|isl|budhis|juda/i, '2'],
+  [/linguist|grammar|dictionary|language|lexic/i, '81'],
+  [/encycloped/i, '03'],
+  [/children|juvenile|young adult|kids/i, '087.5'],
+  [/comic|graphic novel|manga|bande dessin/i, '741.5'],
+  [/cook|culinar|recipe|food|baking|wine/i, '641'],
+  [/music/i, '78'],
+  [/art|architect|paint|sculpt|photograph|design|fashion/i, '7'],
+  [/medicine|health|medical|nursing/i, '61'],
+  [/technolog|engineering|comput|software|industrial|electr/i, '6'],
+  [/scienc|physic|chemis|biolog|natur|math|astronom|ecolog|geolog/i, '5'],
+];
+const CZU_LANG_LIT = {
+  rum: '821.135.1', ron: '821.135.1', ro: '821.135.1',
+  eng: '821.111', en: '821.111',
+  fre: '821.133.1', fr: '821.133.1',
+  ger: '821.112', deu: '821.112',
+  ita: '821.131.1', it: '821.131.1',
+  spa: '821.134.2', es: '821.134.2',
+  rus: '821.161.1', ru: '821.161.1',
+};
+function czuFromMeta(subjects, categories, langs) {
+  const text = [].concat(subjects || [], categories || []).join(' ').toLowerCase();
+  if (!text) return null;
+  const lang = (langs || []).map(l => CZU_LANG_LIT[String(l).toLowerCase()]).find(Boolean) || null;
+  // 1 — a life is a life: biography wins over everything
+  if (/biograph|autobiograph|memoir|diari|letters/i.test(text)) return '929';
+  // 2 — literature: the language picks the shelf, the genre picks the form
+  const lit = /\bfiction|novel|literature|literar|prose|poetr|poem|verse|drama|plays|theat|short stor|essay|critic|fantasy|science fiction|adventure|romance|mystery|thriller|horror|detective|western/i.test(text);
+  if (lit) {
+    const base = lang || '82';
+    if (/poetr|poem|verse/i.test(text)) return base + '-1';
+    if (/drama|plays|theat/i.test(text)) return base + '-2';
+    if (/short stor/i.test(text)) return base + '-3';
+    if (/essay|critic/i.test(text)) return base + '-4';
+    return base + '-312.8';
+  }
+  // 3 — topics
+  for (const [re, code] of CZU_TOPIC) if (re.test(text)) return code;
+  return null;
 }
 
 // query fallback chain: title+author -> title only -> fuzzy (no diacritics, first tokens)
@@ -1560,7 +1611,12 @@ async function findBooks(title, author) {
     for (const q of queries) {
       try {
         const found = await provider.fn(q);
-        if (found.length) return { books: found.slice(0, 5), provider: provider.name };
+        if (found.length) {
+          // F14 · every candidate carries a suggested CZU shelf mark (may be null)
+          return { books: found.slice(0, 5).map(b => ({
+            ...b, czu: b.czu || czuFromMeta(b.subjects, b.categories, b.langs),
+          })), provider: provider.name };
+        }
       } catch (e) {
         // T49 · a provider failing is part of the fallback chain (Google's
         // anonymous quota 429s daily) — debug, not a console flood.
@@ -1621,7 +1677,13 @@ function parseRoute() {
   const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   if (parts[0] === 'book' && parts[1]) return { name: 'book', id: parts[1] };
   if (parts[0] === 'search') return { name: 'search', q: decodeURIComponent(parts.slice(1).join(' ') || '') };
-  if (parts[0] === 'stats') return { name: 'stats' };   // T47 — the statistics view
+  if (parts[0] === 'stats') {   // T47 — the statistics view, scoped (F9)
+    if (parts[1] && /^\d{4}$/.test(parts[1])) {
+      if (parts[2] && /^\d{1,2}$/.test(parts[2])) return { name: 'stats', year: parts[1], month: Number(parts[2]) };
+      return { name: 'stats', year: parts[1] };
+    }
+    return { name: 'stats' };
+  }
   if (parts[0] === 'year' && parts[1] && /^\d{4}$/.test(parts[1])) {
     if (parts[2] && /^\d{1,2}$/.test(parts[2])) return { name: 'month', year: parts[1], month: Number(parts[2]) };
     return { name: 'year', year: parts[1] };
@@ -1875,7 +1937,6 @@ async function render3DCarousel(view, list) {
   const capB = h('b'); const capS = h('span');
   caption.append(capB, capS);
   wrap.appendChild(caption);
-  wrap.appendChild(h('div', 'c3-hint', t('carouselHint')));
 
   const N = list.length;
   const scene = new three.Scene();
@@ -1958,6 +2019,13 @@ async function render3DCarousel(view, list) {
       if (hit) navigate('#/book/' + hit.object.userData.book.id);
     }
   });
+  // F12 · the mouse wheel spins the shelf too — inertia and snap come free
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const d = e.deltaY * (e.deltaMode === 1 ? 16 : 1);   // lines → px (Firefox)
+    ring.rotation.y += d * 0.0022;
+    vel = d * 0.02;
+  }, { passive: false });
 
   const sizeIt = () => {
     const w = canvas.clientWidth || wrap.clientWidth || 600;
@@ -2023,16 +2091,25 @@ function booksCountText(n) {
   return n + ' ' + (n === 1 ? t('bookWord') : t('booksWord'));
 }
 
+// F8/F11 · the X button that closes a full-page view (statistics, the form)
+function headX(onClick) {
+  const x = h('button', 'icon-btn');
+  x.type = 'button';
+  x.appendChild(icon('x'));
+  x.setAttribute('aria-label', t('close'));
+  x.title = t('close');
+  x.onclick = onClick;
+  return x;
+}
+
 function renderEmptyLibrary(view) {
   const box = h('div', 'empty');
   box.appendChild(emptyArt('library'));
-  const p = h('p');
-  p.innerHTML = t('libraryEmpty') + '<br>' + t('libraryEmptyHint');
-  box.appendChild(p);
+  box.appendChild(h('p', null, t('libraryEmpty')));
   const btn = h('button', 'primary');
   btn.appendChild(icon('plus'));
   btn.appendChild(document.createTextNode(t('addBook')));
-  btn.onclick = () => openBookModal(null);
+  btn.onclick = () => openBookForm(null);
   box.appendChild(btn);
   view.appendChild(box);
 }
@@ -2217,17 +2294,13 @@ function matchesQuery(b, q) {
 
 function renderSearch(view, q) {
   setCrumbs([{ label: 'Bibleoteca', hash: '#/' }, { label: q ? t('searchCrumbQ', { q }) : t('searchCrumb') }]);
-  if (!q) { view.appendChild(h('p', 'search-count', t('typeToSearch'))); return; }
+  if (!q) return;   // F12 — the open search bar is the affordance; no helper text
   view.appendChild(filterBar());
   const results = books.filter(b => matchesQuery(b, q) && matchesFilters(b));
   if (!results.length) {
     const box = h('div', 'empty');
     box.appendChild(emptyArt('search'));
-    const p = h('p');
-    p.appendChild(document.createTextNode(t('noMatch', { q })));
-    p.appendChild(h('br'));
-    p.appendChild(document.createTextNode(t('noMatchHint')));
-    box.appendChild(p);
+    box.appendChild(h('p', null, t('noMatch', { q })));
     const btn = h('button', 'secondary', t('clearSearch'));
     btn.onclick = clearSearch;
     box.appendChild(btn);
@@ -2247,10 +2320,30 @@ function clearSearch() {
   render();
 }
 
-// ---------------------------------------------------------------- T47 · statistics
-// The library's numbers as a view: read vs unread, counts per year, counts per
-// month of the current year. Year/month rows are doors — clicking one opens
+// ---------------------------------------------------------------- T47/F8-F10 · statistics
+// The collection's numbers as a view, SCOPED to the current navigation (F9):
+// a month → that month, a year → that year, home → all time. The X button
+// (F8) returns to the exact view you came from. Content (F10): overview
+// tiles, a 3D pie chart (three.js, lazy — the split bar is the fallback) and
+// per-year / per-month bars. Year/month rows are doors — clicking one opens
 // that group, so the stats double as a map of the collection.
+
+function statsScopeBooks(route) {
+  if (route.month) return books.filter(b => {
+    const k = groupKeyOf(b);
+    return k && k.year === route.year && k.month === route.month;
+  });
+  if (route.year) return books.filter(b => {
+    const k = groupKeyOf(b);
+    return k && k.year === route.year;
+  });
+  return books;
+}
+function statsScopeLabel(route) {
+  if (route.month) return monthName(route.month) + ' ' + route.year;
+  if (route.year) return route.year;
+  return '';
+}
 function statBarRow(label, count, max, onClick) {
   const row = h('div', 'bar-row' + (onClick ? ' clickable' : ''));
   row.appendChild(h('span', 'bar-label', label));
@@ -2269,10 +2362,87 @@ function statBarRow(label, count, max, onClick) {
   return row;
 }
 
-function renderStats(view) {
-  setCrumbs([{ label: 'Bibleoteca', hash: '#/' }, { label: t('statsTitle') }]);
-  view.appendChild(viewHead(t('statsTitle'), booksCountText(books.length), null));
-  if (!books.length) {
+// F10 · a real 3D pie chart — extruded wedge meshes seen from above, on the
+// same lazy three.js as the carousel. Returns true when the canvas is live;
+// false means "use the fallback" (the 2D split bar).
+let c3pie = null;
+function stopPie3d() {
+  if (!c3pie) return;
+  if (c3pie.cleanup) c3pie.cleanup();
+  c3pie.renderer.dispose();
+  c3pie = null;
+}
+async function renderPie3d(box, slices) {
+  let three;
+  try { three = await loadThree(); } catch (e) { return false; }
+  if (!box.isConnected) return false;   // a newer render replaced this view meanwhile
+  const canvas = document.createElement('canvas');
+  box.appendChild(canvas);
+  let renderer;
+  try {
+    renderer = new three.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  } catch (e) { return false; }   // no WebGL — the split bar is the graceful floor
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  const scene = new three.Scene();
+  const camera = new three.PerspectiveCamera(36, 16 / 9, 0.1, 50);
+  camera.position.set(0, 2.7, 3.3);
+  camera.lookAt(0, -0.1, 0);
+  scene.add(new three.AmbientLight(0xffffff, 0.9));
+  const dl = new three.DirectionalLight(0xffffff, 0.85);
+  dl.position.set(3, 6, 4);
+  scene.add(dl);
+  const total = slices.reduce((s, x) => s + x.value, 0);
+  let a0 = 0;
+  for (const sl of slices) {
+    if (!sl.value) continue;
+    const len = (sl.value / total) * Math.PI * 2;
+    const geo = new three.CylinderGeometry(1.55, 1.55, 0.5, 72, 1, false, a0, len);
+    const mat = new three.MeshLambertMaterial({
+      color: sl.color, transparent: sl.opacity < 1, opacity: sl.opacity,
+    });
+    scene.add(new three.Mesh(geo, mat));
+    a0 += len;
+  }
+  const sizeIt = () => {
+    const w = canvas.clientWidth || box.clientWidth || 420;
+    const hh = canvas.clientHeight || 210;
+    renderer.setSize(w, hh, false);
+    camera.aspect = w / hh;
+    camera.updateProjectionMatrix();
+  };
+  sizeIt();
+  const onResize = () => { if (c3pie && c3pie.renderer === renderer) sizeIt(); };
+  window.addEventListener('resize', onResize);
+  renderer.render(scene, camera);
+  c3pie = { renderer, cleanup: () => window.removeEventListener('resize', onResize) };
+  return true;
+}
+
+// the 2D fallback — one split bar + a legend
+function splitBar(read, unread, total) {
+  const bar = h('div', 'split-bar');
+  bar.setAttribute('role', 'img');
+  bar.setAttribute('aria-label', read + ' ' + t('statsReadWord') + ', ' + unread + ' ' + t('statsUnreadWord'));
+  const segR = h('div', 'split-seg read');
+  segR.style.width = total ? (read / total) * 100 + '%' : '0%';
+  const segU = h('div', 'split-seg unread');
+  segU.style.width = total ? (unread / total) * 100 + '%' : '0%';
+  bar.append(segR, segU);
+  return bar;
+}
+
+function renderStats(view, route) {
+  const scopeLabel = statsScopeLabel(route);
+  const list = statsScopeBooks(route);
+  setCrumbs([
+    { label: 'Bibleoteca', hash: '#/' },
+    ...(route.year ? [{ label: route.year, hash: '#/year/' + route.year }] : []),
+    ...(route.month ? [{ label: monthName(route.month), hash: `#/year/${route.year}/${route.month}` }] : []),
+    { label: t('statsTitle') },
+  ]);
+  view.appendChild(viewHead(t('statsTitle') + (scopeLabel ? ' · ' + scopeLabel : ''),
+    booksCountText(list.length), headX(() => navigate(navReturn.stats || '#/'))));
+  if (!list.length) {
     const box = h('div', 'empty');
     box.appendChild(emptyArt('search'));
     box.appendChild(h('p', null, t('statsEmpty')));
@@ -2280,61 +2450,85 @@ function renderStats(view) {
     return;
   }
 
-  const read = books.filter(b => b.readOn).length;
-  const unread = books.length - read;
+  const read = list.filter(b => b.readOn).length;
+  const unread = list.length - read;
+  const purchased = list.filter(b => b.purchasedOn).length;
+  const pct = (n) => Math.round((n / list.length) * 100);
 
-  // ---- read vs unread: one split bar + a legend
+  // ---- F10 · the overview at a glance
+  const p0 = h('section', 'stats-panel');
+  p0.appendChild(h('h3', 'stats-panel-title', t('statsOverview')));
+  const grid = h('div', 'stats-grid');
+  const tile = (ic, n, label) => {
+    const d = h('div', 'stat-num');
+    d.appendChild(icon(ic));
+    d.appendChild(h('b', null, String(n)));
+    d.appendChild(h('span', 'stat-num-label', label));
+    return d;
+  };
+  grid.appendChild(tile('book', list.length, t('statsTotal')));
+  grid.appendChild(tile('check', read, t('statsReadWord')));
+  grid.appendChild(tile('bookOpen', unread, t('statsUnreadWord')));
+  grid.appendChild(tile('bag', purchased, t('statsPurchased')));
+  p0.appendChild(grid);
+  view.appendChild(p0);
+
+  // ---- read vs unread: 3D pie chart, split-bar fallback
   const p1 = h('section', 'stats-panel');
   p1.appendChild(h('h3', 'stats-panel-title', t('statsReadVs')));
-  const bar = h('div', 'split-bar');
-  bar.setAttribute('role', 'img');
-  bar.setAttribute('aria-label', read + ' ' + t('statsReadWord') + ', ' + unread + ' ' + t('statsUnreadWord'));
-  const segR = h('div', 'split-seg read');
-  segR.style.width = books.length ? (read / books.length) * 100 + '%' : '0%';
-  const segU = h('div', 'split-seg unread');
-  segU.style.width = books.length ? (unread / books.length) * 100 + '%' : '0%';
-  bar.append(segR, segU);
-  p1.appendChild(bar);
+  const pieBox = h('div', 'pie3d');
+  p1.appendChild(pieBox);
+  const css = getComputedStyle(document.documentElement);
+  renderPie3d(pieBox, [
+    { value: read, color: (css.getPropertyValue('--stat-b') || '#33689f').trim(), opacity: 1 },
+    { value: unread, color: (css.getPropertyValue('--muted') || '#2e4257').trim(), opacity: 0.4 },
+  ]).then((ok) => {
+    if (!ok && pieBox.isConnected) pieBox.replaceChildren(splitBar(read, unread, list.length));
+  });
   const legend = h('div', 'stats-legend');
   const lr = h('span');
   lr.appendChild(h('i', 'legend-dot read'));
-  lr.appendChild(document.createTextNode(read + ' ' + t('statsReadWord')));
+  lr.appendChild(document.createTextNode(read + ' ' + t('statsReadWord') + ' · ' + pct(read) + '%'));
   const lu = h('span');
   lu.appendChild(h('i', 'legend-dot unread'));
-  lu.appendChild(document.createTextNode(unread + ' ' + t('statsUnreadWord')));
+  lu.appendChild(document.createTextNode(unread + ' ' + t('statsUnreadWord') + ' · ' + pct(unread) + '%'));
   legend.append(lr, lu);
   p1.appendChild(legend);
   view.appendChild(p1);
 
-  // ---- per year: newest first, rows open the year view
-  const byYear = new Map();
-  for (const b of books) {
-    const k = groupKeyOf(b);
-    if (k) byYear.set(k.year, (byYear.get(k.year) || 0) + 1);
-  }
-  const years = [...byYear.keys()].sort().reverse();
-  const maxY = Math.max(1, ...byYear.values());
-  const p2 = h('section', 'stats-panel');
-  p2.appendChild(h('h3', 'stats-panel-title', t('statsPerYear')));
-  for (const y of years) p2.appendChild(statBarRow(y, byYear.get(y), maxY, () => navigate('#/year/' + y)));
-  view.appendChild(p2);
-
-  // ---- per month of the current year (only when this year has books)
-  const curYear = String(new Date().getFullYear());
-  const mCounts = new Array(13).fill(0);
-  for (const b of books) {
-    const k = groupKeyOf(b);
-    if (k && k.year === curYear) mCounts[Number(k.month)]++;
-  }
-  if (mCounts.some((n, i) => i > 0 && n > 0)) {
-    const maxM = Math.max(1, ...mCounts.slice(1));
-    const p3 = h('section', 'stats-panel');
-    p3.appendChild(h('h3', 'stats-panel-title', t('statsPerMonth', { y: curYear })));
-    for (let m = 12; m >= 1; m--) {
-      p3.appendChild(statBarRow(monthName(m), mCounts[m], maxM,
-        () => navigate('#/year/' + curYear + '/' + m)));
+  // ---- per year (all-time scope only — a single year needs no chart)
+  if (!route.year) {
+    const byYear = new Map();
+    for (const b of list) {
+      const k = groupKeyOf(b);
+      if (k) byYear.set(k.year, (byYear.get(k.year) || 0) + 1);
     }
-    view.appendChild(p3);
+    const years = [...byYear.keys()].sort().reverse();
+    const maxY = Math.max(1, ...byYear.values());
+    const p2 = h('section', 'stats-panel');
+    p2.appendChild(h('h3', 'stats-panel-title', t('statsPerYear')));
+    for (const y of years) p2.appendChild(statBarRow(y, byYear.get(y), maxY, () => navigate('#/year/' + y)));
+    view.appendChild(p2);
+  }
+
+  // ---- per month of the scope's year (or the current year, all time)
+  if (!route.month) {
+    const mYear = route.year || String(new Date().getFullYear());
+    const mCounts = new Array(13).fill(0);
+    for (const b of list) {
+      const k = groupKeyOf(b);
+      if (k && k.year === mYear) mCounts[Number(k.month)]++;
+    }
+    if (mCounts.some((n, i) => i > 0 && n > 0)) {
+      const maxM = Math.max(1, ...mCounts.slice(1));
+      const p3 = h('section', 'stats-panel');
+      p3.appendChild(h('h3', 'stats-panel-title', t('statsPerMonth', { y: mYear })));
+      for (let m = 12; m >= 1; m--) {
+        p3.appendChild(statBarRow(monthName(m), mCounts[m], maxM,
+          () => navigate('#/year/' + mYear + '/' + m)));
+      }
+      view.appendChild(p3);
+    }
   }
   stagger(view);
 }
@@ -2369,6 +2563,7 @@ const STRINGS = {
     cancel: 'Cancel', delete: 'Delete', deleteQ: 'Delete “{t}”?',
     search: 'Search', searchPh: 'Search title, author, year…', searchBooksAria: 'Search books',
     clearSearchAria: 'Clear search', close: 'Close',
+    removeCoverAria: 'Remove cover photo', homeAria: 'Home',
     addCover: 'Add cover photo', changePhoto: 'Change photo', autoDetect: 'Auto-detect',
     cameraBtn: 'Camera', galleryBtn: 'Gallery',
     coverSlotAria: 'Add or change cover photo', coverPreviewAlt: 'Cover preview',
@@ -2376,7 +2571,7 @@ const STRINGS = {
     readLabel: 'Read', yearPh: 'e.g. 1965',
     czuLabel: 'CZU', czuPh: 'e.g. 821.135.1',
     coverReadFail: 'Could not read that image. Try a JPEG/PNG photo.',
-    libraryEmpty: 'Your library is empty.', libraryEmptyHint: 'Add your first book to start the collection.',
+    libraryEmpty: 'Your library is empty.',
     libraryHeading: 'My library',
     noBooksIn: 'No books in {m} {y}.', noBooksDated: 'No books dated {y}.',
     bookWord: 'book', booksWord: 'books',
@@ -2384,9 +2579,7 @@ const STRINGS = {
     untitled: 'Untitled', notFound: 'Not found',
     goneFromLibrary: 'That book is no longer in your library.', backToLibrary: '← Back to library',
     purchasedFact: 'Purchased', readFact: 'Read', edit: 'Edit',
-    typeToSearch: 'Type to search your library.',
     noMatch: 'No books match “{q}”.',
-    noMatchHint: 'Try fewer words, a different spelling, or a year like 1930.',
     clearSearch: 'Clear search',
     resultOne: 'result', resultsMany: 'results', resultsFor: '{n} {r} for “{q}”', filtered: 'filtered',
     sort: 'Sort',
@@ -2401,10 +2594,10 @@ const STRINGS = {
     noMatchFilter: 'No books match the filter.',
     listModeAria: 'Listing mode', modeGrid: 'Grid', modeList: 'List', mode3d: '3D carousel',
     carouselLoading: 'Setting up the 3D shelf…',
-    carouselHint: 'Drag to spin the shelf · tap a cover to open the book',
     searchCrumb: 'Search', searchCrumbQ: 'Search “{q}”',
     statsTitle: 'Statistics', statsReadVs: 'Read vs unread', statsPerYear: 'Per year',
     statsPerMonth: 'Per month · {y}', statsReadWord: 'read', statsUnreadWord: 'unread',
+    statsOverview: 'Overview', statsTotal: 'Books', statsPurchased: 'Purchased',
     statsEmpty: 'Add a book and your statistics will appear here.',
     autoMetaNone: 'No match found — the details stay as you typed them.',
     shareAria: 'Share these books', shareCaption: 'My reading collection — Bibleoteca',
@@ -2428,6 +2621,7 @@ const STRINGS = {
     cancel: 'Anulează', delete: 'Șterge', deleteQ: 'Ștergi „{t}”?',
     search: 'Caută', searchPh: 'Caută titlu, autor, an…', searchBooksAria: 'Caută cărți',
     clearSearchAria: 'Șterge căutarea', close: 'Închide',
+    removeCoverAria: 'Șterge poza copertei', homeAria: 'Acasă',
     addCover: 'Adaugă poză copertă', changePhoto: 'Schimbă poza', autoDetect: 'Detectează automat',
     cameraBtn: 'Cameră', galleryBtn: 'Galerie',
     coverSlotAria: 'Adaugă sau schimbă poza copertei', coverPreviewAlt: 'Previzualizare copertă',
@@ -2435,7 +2629,7 @@ const STRINGS = {
     readLabel: 'Citită', yearPh: 'ex. 1965',
     czuLabel: 'CZU', czuPh: 'ex. 821.135.1',
     coverReadFail: 'Nu am putut citi imaginea. Încearcă o poză JPEG/PNG.',
-    libraryEmpty: 'Biblioteca ta e goală.', libraryEmptyHint: 'Adaugă prima carte ca să începi colecția.',
+    libraryEmpty: 'Biblioteca ta e goală.',
     libraryHeading: 'Biblioteca mea',
     noBooksIn: 'Nici o carte în {m} {y}.', noBooksDated: 'Nici o carte din {y}.',
     bookWord: 'carte', booksWord: 'cărți',
@@ -2443,9 +2637,7 @@ const STRINGS = {
     untitled: 'Fără titlu', notFound: 'Negăsită',
     goneFromLibrary: 'Această carte nu mai e în biblioteca ta.', backToLibrary: '← Înapoi la bibliotecă',
     purchasedFact: 'Cumpărată', readFact: 'Citită', edit: 'Editează',
-    typeToSearch: 'Scrie pentru a căuta în bibliotecă.',
     noMatch: 'Nici o carte nu corespunde „{q}”.',
-    noMatchHint: 'Încearcă mai puține cuvinte, altă scriere, sau un an de tipul 1930.',
     clearSearch: 'Șterge căutarea',
     resultOne: 'rezultat', resultsMany: 'rezultate', resultsFor: '{n} {r} pentru „{q}”', filtered: 'filtrate',
     sort: 'Sortează',
@@ -2460,10 +2652,10 @@ const STRINGS = {
     noMatchFilter: 'Nicio carte nu corespunde filtrului.',
     listModeAria: 'Mod de afișare', modeGrid: 'Grilă', modeList: 'Listă', mode3d: 'Carusel 3D',
     carouselLoading: 'Pregătesc raftul 3D…',
-    carouselHint: 'Trage pentru a învârti raftul · atinge o copertă s-o deschizi',
     searchCrumb: 'Căutare', searchCrumbQ: 'Căutare „{q}”',
     statsTitle: 'Statistici', statsReadVs: 'Citite vs necitite', statsPerYear: 'Pe ani',
     statsPerMonth: 'Pe lună · {y}', statsReadWord: 'citite', statsUnreadWord: 'necitite',
+    statsOverview: 'Sumar', statsTotal: 'Cărți', statsPurchased: 'Cumpărate',
     statsEmpty: 'Adaugă o carte și statisticile apar aici.',
     autoMetaNone: 'Niciun rezultat — datele rămân cele scrise de tine.',
     shareAria: 'Partajează cărțile', shareCaption: 'Colecția mea de lectură — Bibleoteca',
@@ -2731,7 +2923,7 @@ function renderBookDetail(view, id) {
   if (facts.length) meta.appendChild(h('p', 'muted small', facts.join(' · ')));
   const row = h('div', 'btn-row');
   const edit = h('button', 'primary', t('edit'));
-  edit.onclick = () => openBookModal(b);
+  edit.onclick = () => openBookForm(b);
   const del = h('button', 'danger', t('delete'));
   del.onclick = () => {
     if (!confirm(t('deleteQ', { t: b.title || t('untitled') }))) return;
@@ -2744,12 +2936,27 @@ function renderBookDetail(view, id) {
   view.appendChild(card);
 }
 
+// F8/F11 · where the full-page views (statistics, the form) return to — the
+// exact view you were on when you entered them.
+let lastRouteHash = '#/';
+const navReturn = { stats: '#/', form: '#/' };
+
 function render() {
   applyI18n();   // T23 — static labels always match the persisted language (guards stale-cache mixes)
   stopCarousel3d();   // T45 — kill any live 3D loop before the view is rebuilt
+  stopPie3d();        // F10 — same for the stats pie chart
   const route = parseRoute();
+  const curHash = location.hash || '#/';
+  // remember the previous view, so the X of a full-page view can go back to it
+  if (route.name === 'stats' && lastRouteHash !== curHash) navReturn.stats = lastRouteHash;
+  if ((route.name === 'add' || route.name === 'edit') && lastRouteHash !== curHash) navReturn.form = lastRouteHash;
   const view = $('view');
   view.textContent = '';
+  // F11 · the form node is parked in the document between renders — it keeps
+  // its listeners, typed text and cover while hidden, and applyI18n still
+  // refreshes its static labels.
+  const holder = $('form-holder');
+  if ($('book-form').parentNode !== holder) holder.appendChild($('book-form'));
   // keep the search bar in sync with the route (e.g. browser-back into a search)
   if (route.name === 'search') {
     $('search-bar').hidden = false;
@@ -2761,17 +2968,20 @@ function render() {
   else if (route.name === 'year') renderYear(view, route.year);
   else if (route.name === 'month') renderMonth(view, route.year, route.month);
   else if (route.name === 'search') renderSearch(view, route.q);
-  else if (route.name === 'stats') renderStats(view);   // T47
+  else if (route.name === 'stats') renderStats(view, route);   // T47/F9
+  else if (route.name === 'add' || route.name === 'edit') renderBookForm(view, route);   // F11
   else renderLibrary(view);
   $('btn-share').disabled = !shareGroups().length;   // T46 — share the CURRENT screen's books; nothing in scope → nothing to share
   updateDemoFab();
   window.scrollTo(0, 0);
+  lastRouteHash = curHash;
 }
 
-// ---------------------------------------------------------------- T3 · add/edit modal
+// ---------------------------------------------------------------- T3/F11 · add/edit form page
 let editingId = null;
 let coverDraft = null;        // compressed data URL of the picked cover
 let coverFile = null;         // original photo File — kept for full-res OCR
+let formFilledFor = null;     // F11 — the form context it was last filled with
 
 function setCoverPreview(url) {
   coverDraft = url || null;
@@ -2783,6 +2993,7 @@ function setCoverPreview(url) {
     img.hidden = true; img.removeAttribute('src');
     $('cover-ph').hidden = false;
   }
+  $('btn-cover-remove').hidden = !url;   // F13 — the X badge lives on the preview
   updateAutoBtnState();   // T49 — the button lives on cover OR metadata, re-check both
 }
 
@@ -2801,57 +3012,58 @@ function fillForm(b) {
   $('f-purchased').value = b ? (b.purchasedOn || '') : todayLocalISO();
   $('f-read').value = (b && b.readOn) || '';
   $('f-czu').value = (b && b.czu) || '';
+  coverFile = null;                        // F11 — a fresh context drops the old photo
+  $('autodetect-box').hidden = true;
+  $('autodetect-msg').textContent = '';
+  $('autodetect-candidates').textContent = '';
   setCoverPreview((b && b.cover) || null);
   $('btn-delete-book').hidden = !b;
 }
 
-function openBookModal(book) {
-  editingId = book ? book.id : null;
-  $('modal-heading').textContent = book ? t('editBook') : t('addBook');
-  $('btn-save').textContent = book ? t('saveChanges') : t('saveBook');
-  fillForm(book);
-  const bd = $('modal-book');
-  bd.classList.remove('closing');
-  bd.hidden = false;
-  lockBodyScroll();
-  setTimeout(() => $('f-title').focus(), 60);
+// F11 · the form is a ROUTE now (#/add, #/edit/<id>) — a full page with an
+// X button, the same pattern as statistics. The form NODE lives on between
+// renders (parked in #form-holder), so typed text, the picked cover and the
+// auto-detect state survive every re-render; it is only refilled when its
+// context changes.
+function openBookForm(book) {
+  navigate(book ? '#/edit/' + book.id : '#/add');
+}
+function closeBookForm() {
+  formFilledFor = null;                       // discard — the next open refills
+  navigate(navReturn.form || '#/');
 }
 
-// T41 · body scroll-lock that never shifts the page: remember what we override
-// and compensate the scrollbar gutter on browsers without `scrollbar-gutter`
-// support (the gutter itself is reserved in CSS where it IS supported).
-let scrollLock = null;
-function lockBodyScroll() {
-  if (scrollLock) return;
-  const gutter = window.innerWidth - document.documentElement.clientWidth;
-  scrollLock = { overflow: document.body.style.overflow, paddingRight: document.body.style.paddingRight };
-  document.body.style.overflow = 'hidden';
-  if (gutter > 0) {
-    const cur = parseFloat(getComputedStyle(document.body).paddingRight) || 0;
-    document.body.style.paddingRight = (cur + gutter) + 'px';
+function renderBookForm(view, route) {
+  const isEdit = route.name === 'edit';
+  const book = isEdit ? books.find(b => b.id === route.id) : null;
+  if (isEdit && !book) {
+    setCrumbs([{ label: 'Bibleoteca', hash: '#/' }, { label: t('notFound') }]);
+    const box = h('div', 'empty');
+    box.appendChild(h('p', null, t('goneFromLibrary')));
+    const btn = h('button', 'secondary', t('backToLibrary'));
+    btn.onclick = () => navigate('#/');
+    box.appendChild(btn);
+    view.appendChild(box);
+    return;
   }
-}
-function unlockBodyScroll() {
-  if (!scrollLock) return;
-  document.body.style.overflow = scrollLock.overflow;
-  document.body.style.paddingRight = scrollLock.paddingRight;
-  scrollLock = null;
-}
-
-function closeBookModal() {
-  const bd = $('modal-book');
-  if (bd.hidden) return;
-  bd.classList.add('closing');
-  setTimeout(() => {
-    if (!bd.classList.contains('closing')) return;   // reopened before the animation ended
-    bd.hidden = true;
-    bd.classList.remove('closing');
-    unlockBodyScroll();
-    editingId = null;
-  }, 180);
+  setCrumbs([
+    { label: 'Bibleoteca', hash: '#/' },
+    ...(book ? [{ label: book.title || t('untitled'), hash: '#/book/' + book.id }] : []),
+    { label: book ? t('editBook') : t('addBook') },
+  ]);
+  view.appendChild(viewHead(book ? t('editBook') : t('addBook'), null, headX(closeBookForm)));
+  // refill only when the context changed — typed text survives re-renders
+  const fillKey = book ? 'edit:' + book.id : 'add';
+  if (formFilledFor !== fillKey) { fillForm(book); formFilledFor = fillKey; }
+  editingId = book ? book.id : null;
+  $('btn-save').textContent = book ? t('saveChanges') : t('saveBook');
+  const card = h('div', 'card form-card');
+  card.id = 'book-form-page';
+  card.appendChild($('book-form'));   // move the persistent form node in
+  view.appendChild(card);
 }
 
-$('btn-add').addEventListener('click', () => openBookModal(null));
+$('btn-add').addEventListener('click', () => openBookForm(null));
 
 $('btn-search').addEventListener('click', () => {
   const bar = $('search-bar');
@@ -2876,7 +3088,6 @@ $('f-search').addEventListener('keydown', (e) => {
     $('btn-search').setAttribute('aria-expanded', 'false');
   }
 });
-$('btn-modal-close').addEventListener('click', closeBookModal);
 $('btn-demo').addEventListener('click', () => {
   if (books.some(b => b.demo)) clearDemo(); else loadDemo();
 });
@@ -2903,20 +3114,28 @@ document.addEventListener('click', (e) => {
   }
 });
 document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
   const pop = $('theme-pop');
-  if (e.key === 'Escape' && pop && !pop.hidden) {
+  if (pop && !pop.hidden) {
     pop.hidden = true;
     $('btn-theme').setAttribute('aria-expanded', 'false');
+    return;
   }
+  const r = parseRoute();
+  if (r.name === 'add' || r.name === 'edit') closeBookForm();   // F11 — Escape leaves the form page
 });
 
-// T48 · the statistics button goes straight to the view — the listing modes
-// and the read filter already live inline in the views, so no menu in between.
-$('btn-stats').addEventListener('click', () => navigate('#/stats'));
+// T48/F9 · the statistics button goes straight to the view — SCOPED to the
+// current navigation (F9): a month view → that month, a year → that year.
+$('btn-stats').addEventListener('click', () => {
+  const r = parseRoute();
+  let hash = '#/stats';
+  if (r.name === 'month') hash = `#/stats/${r.year}/${r.month}`;
+  else if (r.name === 'year') hash = `#/stats/${r.year}`;
+  navigate(hash);
+});
 $('btn-share').addEventListener('click', shareLibrary);
-$('btn-cancel').addEventListener('click', closeBookModal);
-$('modal-book').addEventListener('click', (e) => { if (e.target === $('modal-book')) closeBookModal(); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('modal-book').hidden) closeBookModal(); });
+$('btn-cancel').addEventListener('click', closeBookForm);
 
 $('btn-camera').addEventListener('click', () => $('cover-input').click());
 $('btn-gallery').addEventListener('click', () => $('gallery-input').click());
@@ -2927,6 +3146,7 @@ coverSlot.addEventListener('click', () => $('cover-input').click());
 coverSlot.setAttribute('role', 'button');
 coverSlot.setAttribute('tabindex', '0');
 coverSlot.addEventListener('keydown', (e) => {
+  if (e.target !== coverSlot) return;   // F13 — the remove button handles itself
   if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('cover-input').click(); }
 });
 
@@ -2948,6 +3168,12 @@ function coverChosen(e) {
 }
 $('cover-input').addEventListener('change', coverChosen);
 $('gallery-input').addEventListener('change', coverChosen);
+// F13 · the X badge clears the cover again — in add AND edit mode
+$('btn-cover-remove').addEventListener('click', (e) => {
+  e.stopPropagation();          // the slot itself opens the picker
+  coverFile = null;
+  setCoverPreview(null);
+});
 
 $('book-form').addEventListener('submit', (e) => {
   e.preventDefault();
@@ -2965,8 +3191,12 @@ $('book-form').addEventListener('submit', (e) => {
   };
   if (editingId) updateBook(editingId, data);
   else addBook(data);
-  closeBookModal();
-  render();
+  // F11 · the form is a page: reset it for the next open, then go back to the
+  // view we came from (an edit returns to its detail; an add returns to where
+  // it was opened from — the new book is right there).
+  formFilledFor = null;
+  fillForm(null);
+  navigate(navReturn.form || '#/');
 });
 
 $('btn-delete-book').addEventListener('click', () => {
@@ -2974,7 +3204,8 @@ $('btn-delete-book').addEventListener('click', () => {
   const b = books.find(x => x.id === editingId);
   if (!confirm(t('deleteQ', { t: (b && b.title) || t('untitled') }))) return;
   deleteBook(editingId);
-  closeBookModal();
+  formFilledFor = null;
+  fillForm(null);
   navigate('#/');
 });
 
@@ -3000,6 +3231,9 @@ function applyMatch(b) {
   // T49 · a confident match may bring the book's API cover — when the form
   // has no photo yet, the API cover joins the book (the v1 promise).
   if (b.cover && !coverDraft) setCoverPreview(b.cover);
+  // F14 · the API metadata may suggest a CZU shelf mark — fill it only when
+  // the field is empty (the user's own code always wins).
+  if (b.czu && !$('f-czu').value.trim()) $('f-czu').value = b.czu;
 }
 
 // T49 · the button works in both directions: a cover to read OR metadata to
@@ -3079,7 +3313,7 @@ async function autoFromCover() {
   const btn = $('btn-autodetect');
   btn.disabled = true;
   setAutoMsg(t('ocrPreparing'));
-  modelProgressHook = setAutoProgress;      // model download progress → bar in the modal
+  modelProgressHook = setAutoProgress;      // model download progress → bar in the form
   try {
     await ensureModel();                    // lazy load — happens on the first press only
     modelProgressHook = null;
@@ -3208,7 +3442,7 @@ async function debugDetect(source) {
     title, author,
     provider: search.provider,
     kind: resolved.kind,
-    top: resolved.scored.slice(0, 3).map(b => ({ title: b.title, author: b.author, year: b.year, score: +b.score.toFixed(2) })),
+    top: resolved.scored.slice(0, 3).map(b => ({ title: b.title, author: b.author, year: b.year, czu: b.czu || null, score: +b.score.toFixed(2) })),
   };
 }
 
@@ -3284,6 +3518,10 @@ function shareGroups() {
     return results.length
       ? [{ label: route.q ? t('searchCrumbQ', { q: route.q }) : t('searchCrumb'), books: results }]
       : [];
+  }
+  if (route.name === 'stats') {   // F9 — share what the scoped stats cover
+    const list = statsScopeBooks(route);
+    return list.length ? [{ label: statsScopeLabel(route), books: list }] : [];
   }
   // library — the whole collection, grouped exactly like the library view
   const curYear = String(new Date().getFullYear());
@@ -3491,12 +3729,13 @@ window.BIBLEOTECA = {
   buildSharePoster, shareLibrary, shareFileName,
   runOcr, extractTitleAuthor, findBooks, resolveCandidates,
   drawResized, enhanceCanvas, ensureModel, startModelLoad,
-  render, navigate, parseRoute, openBookModal, closeBookModal,
+  render, navigate, parseRoute, openBookForm, closeBookForm,
+  czuFromMeta, statsScopeBooks, renderPie3d,
 };
 
 // Boot: apply the persisted language, then render the current route. The OCR
 // model is loaded lazily — only when the user presses "Auto-detect" in the
-// add-book modal (T4).
+// add/edit form (T4).
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';   // T23 — a reload starts at the top, not mid-page
 // T30b · refresh persisted demo covers from older mockCover generations — they
 // are data URLs in localStorage and would otherwise stay stale forever.

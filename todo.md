@@ -500,40 +500,64 @@ that reads as a **library**, not a flat colour. Fix the layer, not the theme.
 
 ### Feedback — Round 12 (2026-12-30)
 
-- [ ] **F6 — The Add button is round at every size, no extra space**
+- [x] **F6 — The Add button is round at every size, no extra space** (2026-12-31)
   - It isn't round like the other buttons at all widths. Make it a perfect
     circle everywhere and stop it from taking extra space when clicked.
+  - `flex: none` + fixed 44×44 with `min-width/min-height` — a perfect circle
+    at every width, and it takes no extra space when pressed.
 
-- [ ] **F7 — Clicking the logo goes home**
+- [x] **F7 — Clicking the logo goes home** (2026-12-31)
   - Tap the wordmark/logo in the top bar → navigate to the library home.
+  - The logo+wordmark is now a real `<a href="#/">` — click, keyboard and
+    middle-click all work; hover underlines the wordmark.
 
-- [ ] **F8 — Statistics has an X button that returns where you were**
+- [x] **F8 — Statistics has an X button that returns where you were** (2026-12-31)
   - The statistics view gets a close (X) button; it must bring you back to the
     exact view you were looking at before entering statistics.
+  - `render()` remembers the previous route (`navReturn.stats`); the X in the
+    stats heading returns to that exact view.
 
-- [ ] **F9 — Statistics are scoped to the current navigation**
+- [x] **F9 — Statistics are scoped to the current navigation** (2026-12-31)
   - On a month → stats for that month only; on a year → that year only;
     on home → all time.
+  - Scoped routes `#/stats/<year>[/<month>]`; the stats button builds the
+    scope from the current view; crumbs, heading and share follow the scope.
 
-- [ ] **F10 — Statistics need real content + charts**
+- [x] **F10 — Statistics need real content + charts** (2026-12-31)
   - Not enough info now: how many books bought, how many read, etc.
   - Add charts; ideally a 3D pie chart.
+  - Overview tiles (books / read / unread / purchased), a real 3D pie chart
+    (three.js, lazy — the split bar is the fallback when three/WebGL are
+    missing), legend with percentages, per-year and per-month bars.
 
-- [ ] **F11 — Add/edit becomes a full page, not a modal**
+- [x] **F11 — Add/edit becomes a full page, not a modal** (2026-12-31)
   - Rework it completely: same pattern as the statistics view (full-screen
     page with an X button), no modal anymore.
+  - Routes `#/add` and `#/edit/<id>`; the form node lives parked in
+    `#form-holder` and the router moves it into the view, so typed text,
+    cover and auto-detect state survive re-renders. Scroll-lock machinery
+    deleted; Escape/X/Cancel return to the view you came from.
 
-- [ ] **F12 — 3D carousel: mouse-wheel spin + no helper text**
+- [x] **F12 — 3D carousel: mouse-wheel spin + no helper text** (2026-12-31)
   - The carousel must spin with the mouse wheel / scroll.
   - Remove "Trage pentru a învârti raftul · atinge o copertă s-o deschizi" —
     and no such helper texts anywhere else on the site.
+  - Wheel spins the ring (inertia + snap come free); the hint is gone, along
+    with every other instructional microcopy (`typeToSearch`, `noMatchHint`,
+    `libraryEmptyHint`).
 
-- [ ] **F13 — Remove the cover in add/edit**
+- [x] **F13 — Remove the cover in add/edit** (2026-12-31)
   - When adding or editing a book there's no way to remove the cover photo;
     add one.
+  - An X badge on the cover preview clears photo + original file, in both
+    add and edit mode.
 
-- [ ] **F14 — Auto-detect should also detect the CZU**
+- [x] **F14 — Auto-detect should also detect the CZU** (2026-12-31)
   - The auto-detect pipeline should propose the CZU (shelf mark) too.
+  - `czuFromMeta()` maps API subjects/categories (biography → 929, topics →
+    94/5/6/7/…) and the book's language for literature (rum → 821.135.1,
+    eng → 821.111, + form suffixes); a confident match pre-fills the CZU
+    field only when it's empty. Datalist extended.
 
 ## Appendix — v1 spec (archived, verbatim)
 
