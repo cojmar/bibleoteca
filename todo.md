@@ -637,6 +637,28 @@ that reads as a **library**, not a flat colour. Fix the layer, not the theme.
   - Verified live: 14/9/5 tiles, clean 3D pie, 3D year + month columns, zero
     console errors.
 
+### Feedback — Round 15 (2026-12-31)
+
+- [x] **F25 — Bar charts out, pie grids in** (2026-12-31)
+  - „Barcharturile nu arată bine de loc … o să renunțăm la ideea de bar
+    chart, o să folosim numai pie. Pe ani aș vrea să văd câte cărți au fost
+    achiziționate și câte citite." The numbers above the bars were ambiguous
+    (acquired? read?) and the chart looked poor.
+  - **`renderPie3d` gains a `spin` option** — the hero pie keeps the turntable;
+    a grid pie only grows in (its RAF stops once settled), so a page full of
+    pies doesn't run ~8 continuous render loops.
+  - **`pieCell(title, readN, unreadN, onClick)`** — one bucket's cell: the
+    year/month title, an „N cumpărate" sub-line (the acquired count; the
+    singular „1 cumpărată"), a 3D read-vs-unread pie and the citite/necitite
+    legend. Clicking drills into the year/month.
+  - **Pe ani / Pe lună** are now grids of `pieCell`s (one per year / per month
+    that holds books) instead of 3D bar charts. The bar-chart code
+    (`renderBar3d`, `makeTextSprite`, `stopBar3d`, `statBarRowSplit`) and its
+    CSS are deleted.
+  - Verified live: 14/9/5 tiles, the hero pie + 7 pie cells (3 years + 4
+    months), the „1 cumpărată" singular, click → #/year/2026, zero console
+    errors.
+
 ## Appendix — v1 spec (archived, verbatim)
 
 ````markdown

@@ -570,18 +570,6 @@
   .legend-dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
   .legend-dot.read { background: linear-gradient(90deg, var(--stat-a), var(--stat-b)); }
   .legend-dot.unread { background: color-mix(in srgb, var(--ink) 22%, transparent); }
-  .bar-row { display: grid; grid-template-columns: minmax(5.5em, auto) 1fr 2.4em;
-    align-items: center; gap: 12px; padding: 6px 0; }
-  .bar-row.clickable { cursor: pointer; border-radius: 10px; }
-  .bar-row.clickable:hover .bar-label, .bar-row.clickable:focus-visible .bar-label { color: var(--banner); }
-  .bar-row.clickable:focus-visible { outline: 2px solid var(--banner); outline-offset: 2px; }
-  .bar-label { font-size: .92rem; color: var(--ink); font-weight: 500;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .bar-track { height: 10px; border-radius: 999px; overflow: hidden;
-    background: color-mix(in srgb, var(--ink) 8%, transparent); }
-  .bar-fill { height: 100%; border-radius: 999px;
-    background: linear-gradient(90deg, var(--stat-a), var(--stat-b)); }
-  .bar-count { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); font-weight: 600; }
   /* F10 · the overview numbers + the 3D pie chart (three.js, lazy-loaded —
      the split bar is the fallback when the library or WebGL is missing) */
   .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 10px; }
@@ -593,15 +581,20 @@
     font-optical-sizing: auto; color: var(--ink); }
   .stat-num-label { font-size: .76rem; color: var(--muted); line-height: 1.3; }
   .pie3d canvas { display: block; width: 100%; height: 210px; }
-  /* R14/F24 · ONE centred pie (read vs unread) + 3D bar-chart columns in
-     three.js; the split bar and the stacked CSS rows are the no-WebGL floor */
+  /* R14/F25 · ONE centred pie (read vs unread) in three.js; the split bar is
+     the no-WebGL floor */
   .stats-panel .pie3d { max-width: 430px; margin-inline: auto; }
-  .bar3d { height: 260px; }
-  .bar3d canvas { display: block; width: 100%; height: 100%; }
-  .bar-fill.split { display: flex; background: none; overflow: hidden; }
-  .bar-seg { height: 100%; }
-  .bar-seg.read { background: linear-gradient(90deg, var(--stat-a), var(--stat-b)); }
-  .bar-seg.unread { background: color-mix(in srgb, var(--ink) 22%, transparent); }
+  /* R14/F25 · per-year / per-month pie grids — each cell is one bucket's
+     read-vs-unread pie; the hero pie keeps the turntable, cells only grow in */
+  .pie-cells { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .pie-cell { text-align: center; border: 1px solid var(--line); border-radius: 14px;
+    padding: 12px 8px 10px; background: color-mix(in srgb, var(--ink) 3%, transparent); }
+  .pie-cell.clickable { cursor: pointer; }
+  .pie-cell.clickable:hover, .pie-cell.clickable:focus-visible { border-color: var(--banner); }
+  .pie-cell-title { font-family: var(--serif); font-weight: 600; font-size: 1.02rem; color: var(--ink); }
+  .pie-cell-sub { font-size: .74rem; color: var(--muted); margin: 1px 0 2px; }
+  .pie-cell .pie3d canvas { height: 132px; }
+  .pie-cell .stats-legend { justify-content: center; flex-wrap: wrap; gap: 4px 10px; font-size: .7rem; }
 
   /* ---------------------------------------------------------------- detail card */
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px;
@@ -2361,33 +2354,6 @@ function statsScopeLabel(route) {
   if (route.year) return route.year;
   return '';
 }
-// R13/F23 · a STACKED bar — the read part and the unread part of one bucket,
-// so the per-year / per-month panels tell the read-vs-unread story, not just
-// the totals. Bar length = the bucket total; the two colours split it.
-function statBarRowSplit(label, read, unread, max, onClick) {
-  const total = read + unread;
-  const row = h('div', 'bar-row' + (onClick ? ' clickable' : ''));
-  row.appendChild(h('span', 'bar-label', label));
-  const track = h('div', 'bar-track');
-  const fill = h('div', 'bar-fill split');
-  fill.style.width = (max ? Math.max(total > 0 ? 3 : 0, Math.round((total / max) * 100)) : 0) + '%';
-  const sr = h('div', 'bar-seg read');
-  sr.style.width = total ? (read / total) * 100 + '%' : '0%';
-  const su = h('div', 'bar-seg unread');
-  su.style.width = total ? (unread / total) * 100 + '%' : '0%';
-  fill.append(sr, su);
-  track.appendChild(fill);
-  row.appendChild(track);
-  row.appendChild(h('b', 'bar-count', String(total)));
-  if (onClick) {
-    row.tabIndex = 0;
-    row.setAttribute('role', 'link');
-    row.onclick = onClick;
-    row.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); } };
-  }
-  return row;
-}
-
 // R13/F23 · the read/unread colour key, shared by the pie and the bar panels
 function readUnreadLegend(read, unread, total) {
   const pct = (n) => (total ? Math.round((n / total) * 100) : 0) + '%';
@@ -2410,7 +2376,11 @@ function stopPie3d() {
   for (const p of c3pies) { if (p.cleanup) p.cleanup(); p.renderer.dispose(); }
   c3pies = [];
 }
-async function renderPie3d(box, slices) {
+async function renderPie3d(box, slices, opts) {
+  // R14/F25 · spin:true keeps the slow turntable (the hero pie); the per-year /
+  // per-month grid pies pass spin:false — they only grow in, then sit still, so
+  // a page full of them doesn't run a dozen animation loops at once.
+  const spin = !opts || opts.spin !== false;
   let three;
   try { three = await loadThree(); } catch (e) { return false; }
   if (!box.isConnected) return false;   // a newer render replaced this view meanwhile
@@ -2478,9 +2448,9 @@ async function renderPie3d(box, slices) {
     const p = Math.min(1, t / 850);
     const e = 1 - Math.pow(1 - p, 3);                 // easeOutCubic
     pieGroup.scale.setScalar(Math.max(0.001, e));
-    pieGroup.rotation.y = (1 - e) * -0.9 + t * 0.0001;
+    pieGroup.rotation.y = spin ? ((1 - e) * -0.9 + t * 0.0001) : ((1 - e) * -0.9);
     renderer.render(scene, camera);
-    raf = requestAnimationFrame(tick);
+    if (spin || p < 1) raf = requestAnimationFrame(tick);   // grid pies stop once grown
   };
   tick();
   const settle = setTimeout(() => {   // throttled-raf safety net: land at full size
@@ -2502,154 +2472,6 @@ function splitBar(read, unread, total) {
   segU.style.width = total ? (unread / total) * 100 + '%' : '0%';
   bar.append(segR, segU);
   return bar;
-}
-
-// R14/F24 · the 3D bar charts (per year / per month). Each column is one
-// bucket: its FULL height = everything bought in that bucket, split into the
-// read part (bottom, banner navy) and the not-read-yet part (top, muted). The
-// columns grow in staggered; click one to drill into that year/month.
-let c3bars = [];
-function stopBar3d() {
-  for (const b of c3bars) { if (b.cleanup) b.cleanup(); b.renderer.dispose(); }
-  c3bars = [];
-}
-
-// a canvas-texture sprite — bucket labels + counts live in the 3D scene so they
-// stay glued to their column at any angle
-function makeTextSprite(three, text, color, px) {
-  const c = document.createElement('canvas');
-  const ctx = c.getContext('2d');
-  const font = `600 ${px}px Inter, system-ui, sans-serif`;
-  ctx.font = font;
-  const w = Math.ceil(ctx.measureText(text).width) + 14;
-  const hh = px + 14;
-  c.width = w; c.height = hh;
-  ctx.font = font;
-  ctx.fillStyle = color;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(text, w / 2, hh / 2);
-  const tex = new three.CanvasTexture(c);
-  const sp = new three.Sprite(new three.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
-  sp.scale.set(w / 95, hh / 95, 1);
-  return sp;
-}
-
-// buckets: [{ label, read, unread, total, onClick }]; colors: { read, unread, ink }
-async function renderBar3d(box, buckets, colors) {
-  let three;
-  try { three = await loadThree(); } catch (e) { return false; }
-  if (!box.isConnected) return false;
-  const canvas = document.createElement('canvas');
-  box.appendChild(canvas);
-  let renderer;
-  try { renderer = new three.WebGLRenderer({ canvas, antialias: true, alpha: true }); }
-  catch (e) { return false; }
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  const scene = new three.Scene();
-  const n = buckets.length;
-  const maxTotal = Math.max(1, ...buckets.map(b => b.total));
-  const BAR = 0.62, GAP = 0.42, MAXH = 3.1;
-  const span = n * BAR + (n - 1) * GAP;
-  const camera = new three.PerspectiveCamera(38, 16 / 9, 0.1, 100);
-  // R14 · an elevated vantage is what makes the columns read as 3D boxes (tops
-  // and sides catch the light); the distance tracks the row so nothing clips.
-  const dist = Math.max(6, span * 0.9 + 4);
-  camera.position.set(span * 0.04, MAXH * 1.2, dist);
-  camera.lookAt(0, MAXH * 0.45, 0);
-  scene.add(new three.AmbientLight(0xffffff, 0.9));
-  const dl = new three.DirectionalLight(0xffffff, 0.75);
-  dl.position.set(4, 9, 6);
-  scene.add(dl);
-  const matR = new three.MeshLambertMaterial({ color: colors.read });
-  const matU = new three.MeshLambertMaterial({ color: colors.unread, transparent: true, opacity: 0.5 });
-  const groups = [];
-  buckets.forEach((b, i) => {
-    const x = -span / 2 + BAR / 2 + i * (BAR + GAP);
-    const g = new three.Group();
-    g.position.x = x;
-    g.userData.bucket = b;
-    const hR = (b.read / maxTotal) * MAXH;
-    const hU = (b.unread / maxTotal) * MAXH;
-    if (hR > 0.001) {
-      const m = new three.Mesh(new three.BoxGeometry(BAR, hR, BAR), matR);
-      m.position.y = hR / 2;
-      g.add(m);
-    }
-    if (hU > 0.001) {
-      const m = new three.Mesh(new three.BoxGeometry(BAR, hU, BAR), matU);
-      m.position.y = hR + hU / 2;
-      g.add(m);
-    }
-    scene.add(g);
-    groups.push(g);
-    // count above the column + the bucket label under the floor — added to the
-    // scene (never to the scaled group) so they stay readable while it grows
-    if (b.total > 0) {
-      const cnt = makeTextSprite(three, String(b.total), colors.ink, 30);
-      cnt.position.set(x, hR + hU + 0.36, 0);
-      scene.add(cnt);
-    }
-    // full month names get their 3-letter form so neighbours never collide
-    const lab0 = String(b.label);
-    const lab = makeTextSprite(three, lab0.length > 5 ? lab0.slice(0, 3) : lab0, colors.ink, 22);
-    lab.position.set(x, -0.36, 0);
-    scene.add(lab);
-  });
-  const sizeIt = () => {
-    const w = canvas.clientWidth || box.clientWidth || 420;
-    const hh = canvas.clientHeight || 260;
-    renderer.setSize(w, hh, false);
-    camera.aspect = w / hh;
-    camera.updateProjectionMatrix();
-  };
-  sizeIt();
-  const onResize = () => sizeIt();
-  window.addEventListener('resize', onResize);
-  const onClick = (e) => {
-    const r = canvas.getBoundingClientRect();
-    const ray = new three.Raycaster();
-    ray.setFromCamera(new three.Vector2(
-      ((e.clientX - r.left) / r.width) * 2 - 1,
-      -((e.clientY - r.top) / r.height) * 2 + 1), camera);
-    const hits = ray.intersectObjects(groups, true);
-    if (!hits.length) return;
-    let o = hits[0].object;
-    while (o && !o.userData.bucket) o = o.parent;
-    if (o && o.userData.bucket.onClick) o.userData.bucket.onClick();
-  };
-  canvas.addEventListener('click', onClick);
-  canvas.style.cursor = 'pointer';
-  // grow-in, staggered per column
-  const t0 = performance.now();
-  let raf = 0;
-  const DUR = 620, STAG = 70;
-  const tick = () => {
-    const t = performance.now() - t0;
-    let done = true;
-    groups.forEach((g, i) => {
-      const p = Math.min(1, Math.max(0, (t - i * STAG) / DUR));
-      if (p < 1) done = false;
-      g.scale.y = Math.max(0.001, 1 - Math.pow(1 - p, 3));
-    });
-    renderer.render(scene, camera);
-    if (!done) raf = requestAnimationFrame(tick);
-  };
-  tick();
-  // safety net — if requestAnimationFrame is throttled (background tab, headless),
-  // commit the grown state anyway so a column is never left flat
-  const settle = setTimeout(() => {
-    groups.forEach(g => { g.scale.y = 1; });
-    renderer.render(scene, camera);
-  }, DUR + STAG * Math.max(0, n - 1) + 150);
-  c3bars.push({ renderer, cleanup: () => {
-    clearTimeout(settle);
-    window.removeEventListener('resize', onResize);
-    canvas.removeEventListener('click', onClick);
-    cancelAnimationFrame(raf);
-  } });
-  window.__bar3d = { camera, groups, canvas, three };   // debug/testing hook
-  return true;
 }
 
 function renderStats(view, route) {
@@ -2695,8 +2517,36 @@ function renderStats(view, route) {
   const css = getComputedStyle(document.documentElement);
   const readColor = (css.getPropertyValue('--stat-b') || '#33689f').trim();
   const unreadColor = (css.getPropertyValue('--muted') || '#2e4257').trim();
-  const inkColor = (css.getPropertyValue('--ink') || '#22384e').trim();
-  const chartColors = { read: readColor, unread: unreadColor, ink: inkColor };
+
+  // R14/F25 · a compact 3D pie for ONE bucket (a year or a month): the pie is
+  // that bucket's books split read (navy) + not-read-yet (grey), the sub-line
+  // says how many were bought and the legend how many were read. Click = drill in.
+  const pieCell = (title, readN, unreadN, onClick) => {
+    const cell = h('div', 'pie-cell');
+    cell.appendChild(h('div', 'pie-cell-title', title));
+    const nBought = readN + unreadN;
+    const bought = lang === 'ro'
+      ? (nBought === 1 ? 'cumpărată' : 'cumpărate')
+      : (nBought === 1 ? 'book purchased' : 'books purchased');
+    cell.appendChild(h('div', 'pie-cell-sub', nBought + ' ' + bought));
+    const box = h('div', 'pie3d');
+    cell.appendChild(box);
+    renderPie3d(box, [
+      { value: readN, color: readColor, opacity: 1 },
+      { value: unreadN, color: unreadColor, opacity: 0.4 },
+    ], { spin: false }).then((ok) => {
+      if (!ok && box.isConnected) box.replaceChildren(splitBar(readN, unreadN, readN + unreadN));
+    });
+    cell.appendChild(readUnreadLegend(readN, unreadN, readN + unreadN));
+    if (onClick) {
+      cell.classList.add('clickable');
+      cell.setAttribute('role', 'link');
+      cell.tabIndex = 0;
+      cell.onclick = onClick;
+      cell.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); } };
+    }
+    return cell;
+  };
 
   // ---- R14/F24 · ONE animated 3D pie — read vs unread. There is no
   // "unpurchased": every book in the library was bought.
@@ -2713,8 +2563,9 @@ function renderStats(view, route) {
   p1.appendChild(readUnreadLegend(read, unread, list.length));
   view.appendChild(p1);
 
-  // ---- per year (all-time scope only): 3D columns — each column is all the
-  // books bought in that year, split read (bottom) + not-read-yet (top)
+  // ---- per year (all-time scope only): one pie per year — the year's books
+  // split read (navy) + not-read-yet (grey); "N cumpărate" + the legend say the
+  // counts outright, and clicking a pie opens that year
   if (!route.year) {
     const byYear = new Map();
     for (const b of list) {
@@ -2725,27 +2576,19 @@ function renderStats(view, route) {
       byYear.set(k.year, e);
     }
     const years = [...byYear.keys()].sort().reverse();
-    const buckets = years.map(y => {
-      const e = byYear.get(y);
-      return { label: y, read: e.read, unread: e.unread, total: e.read + e.unread,
-        onClick: () => navigate('#/year/' + y) };
-    });
     const p2 = h('section', 'stats-panel');
     p2.appendChild(h('h3', 'stats-panel-title', t('statsPerYear')));
-    const barBox = h('div', 'bar3d');
-    p2.appendChild(barBox);
-    renderBar3d(barBox, buckets, chartColors).then((ok) => {
-      if (!ok && barBox.isConnected) {
-        const max = Math.max(1, ...buckets.map(b => b.total));
-        barBox.replaceWith(...buckets.map(b =>
-          statBarRowSplit(b.label, b.read, b.unread, max, b.onClick)));
-      }
-    });
-    p2.appendChild(readUnreadLegend(read, unread, list.length));
+    const cells = h('div', 'pie-cells');
+    for (const y of years) {
+      const e = byYear.get(y);
+      cells.appendChild(pieCell(y, e.read, e.unread, () => navigate('#/year/' + y)));
+    }
+    p2.appendChild(cells);
     view.appendChild(p2);
   }
 
-  // ---- per month of the scope's year (or the current year, all time)
+  // ---- per month of the scope's year (or the current year, all time): one
+  // pie per month that actually holds books — same read/unread + counts story
   if (!route.month) {
     const mYear = route.year || String(new Date().getFullYear());
     const mRead = new Array(13).fill(0);
@@ -2756,24 +2599,15 @@ function renderStats(view, route) {
     }
     const mTotal = mRead.map((r, i) => r + mUnread[i]);
     if (mTotal.some((n, i) => i > 0 && n > 0)) {
-      const buckets = [];
-      for (let m = 12; m >= 1; m--) {
-        if (!mTotal[m]) continue;   // R14 · only the months that actually hold books
-        buckets.push({ label: monthName(m), read: mRead[m], unread: mUnread[m], total: mTotal[m],
-          onClick: () => navigate('#/year/' + mYear + '/' + m) });
-      }
       const p3 = h('section', 'stats-panel');
       p3.appendChild(h('h3', 'stats-panel-title', t('statsPerMonth', { y: mYear })));
-      const barBox = h('div', 'bar3d');
-      p3.appendChild(barBox);
-      renderBar3d(barBox, buckets, chartColors).then((ok) => {
-        if (!ok && barBox.isConnected) {
-          const max = Math.max(1, ...buckets.map(b => b.total));
-          barBox.replaceWith(...buckets.map(b =>
-            statBarRowSplit(b.label, b.read, b.unread, max, b.onClick)));
-        }
-      });
-      p3.appendChild(readUnreadLegend(read, unread, list.length));
+      const cells = h('div', 'pie-cells');
+      for (let m = 12; m >= 1; m--) {
+        if (!mTotal[m]) continue;   // R14 · only the months that actually hold books
+        cells.appendChild(pieCell(monthName(m), mRead[m], mUnread[m],
+          () => navigate('#/year/' + mYear + '/' + m)));
+      }
+      p3.appendChild(cells);
       view.appendChild(p3);
     }
   }
@@ -3192,7 +3026,6 @@ function render() {
   applyI18n();   // T23 — static labels always match the persisted language (guards stale-cache mixes)
   stopCarousel3d();   // T45 — kill any live 3D loop before the view is rebuilt
   stopPie3d();        // F10 — same for the stats pie chart
-  stopBar3d();        // R14 — same for the stats 3D bar charts
   const route = parseRoute();
   const curHash = location.hash || '#/';
   // remember the previous view, so the X of a full-page view can go back to it
