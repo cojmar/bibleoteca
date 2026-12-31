@@ -2376,11 +2376,11 @@ function stopPie3d() {
   for (const p of c3pies) { if (p.cleanup) p.cleanup(); p.renderer.dispose(); }
   c3pies = [];
 }
-async function renderPie3d(box, slices, opts) {
-  // R14/F25 · spin:true keeps the slow turntable (the hero pie); the per-year /
-  // per-month grid pies pass spin:false — they only grow in, then sit still, so
-  // a page full of them doesn't run a dozen animation loops at once.
-  const spin = !opts || opts.spin !== false;
+async function renderPie3d(box, slices) {
+  // R15/F26 · EVERY pie animates like the hero: it swells in, swings into place,
+  // then keeps a slow turntable spin so the 3D reads as 3D. The continuous loop
+  // is also what lets a pie survive a window resize — it re-renders at the new
+  // size instead of going blank. The loop dies on the next render (stopPie3d).
   let three;
   try { three = await loadThree(); } catch (e) { return false; }
   if (!box.isConnected) return false;   // a newer render replaced this view meanwhile
@@ -2437,7 +2437,7 @@ async function renderPie3d(box, slices, opts) {
     camera.updateProjectionMatrix();
   };
   sizeIt();
-  const onResize = () => sizeIt();
+  const onResize = () => { sizeIt(); renderer.render(scene, camera); };  // recompute, don't blank
   window.addEventListener('resize', onResize);
   // R14/F24 · ANIMATED — the pie swells in, swings into place, then keeps a
   // slow turntable spin so the 3D reads as 3D. The loop dies on the next render.
@@ -2448,9 +2448,9 @@ async function renderPie3d(box, slices, opts) {
     const p = Math.min(1, t / 850);
     const e = 1 - Math.pow(1 - p, 3);                 // easeOutCubic
     pieGroup.scale.setScalar(Math.max(0.001, e));
-    pieGroup.rotation.y = spin ? ((1 - e) * -0.9 + t * 0.0001) : ((1 - e) * -0.9);
+    pieGroup.rotation.y = (1 - e) * -0.9 + t * 0.0001;   // swing in, then turntable
     renderer.render(scene, camera);
-    if (spin || p < 1) raf = requestAnimationFrame(tick);   // grid pies stop once grown
+    raf = requestAnimationFrame(tick);
   };
   tick();
   const settle = setTimeout(() => {   // throttled-raf safety net: land at full size
@@ -2534,7 +2534,7 @@ function renderStats(view, route) {
     renderPie3d(box, [
       { value: readN, color: readColor, opacity: 1 },
       { value: unreadN, color: unreadColor, opacity: 0.4 },
-    ], { spin: false }).then((ok) => {
+    ]).then((ok) => {
       if (!ok && box.isConnected) box.replaceChildren(splitBar(readN, unreadN, readN + unreadN));
     });
     cell.appendChild(readUnreadLegend(readN, unreadN, readN + unreadN));
