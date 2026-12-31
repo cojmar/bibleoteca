@@ -2511,8 +2511,8 @@ function renderStats(view, route) {
   const read = list.filter(b => b.readOn).length;
   const unread = list.length - read;
 
-  // ---- F10/R14 · the overview at a glance. Every book was bought, so the
-  // only real split is read vs not-yet-read — "Cumpărate" IS the total.
+  // ---- F10/R14 · the overview at a glance. Every book was added, so the
+  // only real split is read vs not-yet-read — "Adăugate" IS the total.
   const p0 = h('section', 'stats-panel');
   p0.appendChild(h('h3', 'stats-panel-title', t('statsOverview')));
   const grid = h('div', 'stats-grid');
@@ -2523,7 +2523,7 @@ function renderStats(view, route) {
     d.appendChild(h('span', 'stat-num-label', label));
     return d;
   };
-  grid.appendChild(tile('bag', list.length, t('statsPurchased')));
+  grid.appendChild(tile('plusCircle', list.length, t('statsAdded')));
   grid.appendChild(tile('check', read, t('statsReadWord')));
   grid.appendChild(tile('bookOpen', unread, t('statsUnreadWord')));
   p0.appendChild(grid);
@@ -2539,11 +2539,11 @@ function renderStats(view, route) {
   const pieCell = (title, readN, unreadN, onClick) => {
     const cell = h('div', 'pie-cell');
     cell.appendChild(h('div', 'pie-cell-title', title));
-    const nBought = readN + unreadN;
-    const bought = lang === 'ro'
-      ? (nBought === 1 ? 'cumpărată' : 'cumpărate')
-      : (nBought === 1 ? 'book purchased' : 'books purchased');
-    cell.appendChild(h('div', 'pie-cell-sub', nBought + ' ' + bought));
+    // R16/F28 · the library's own name for this count — „N cărți adăugate"
+    // (bookAdded/booksAdded are the SHARED keys), not an invented „cumpărate".
+    const nTotal = readN + unreadN;
+    cell.appendChild(h('div', 'pie-cell-sub',
+      nTotal + ' ' + (nTotal === 1 ? t('bookAdded') : t('booksAdded'))));
     const box = h('div', 'pie3d');
     cell.appendChild(box);
     renderPie3d(box, [
@@ -2579,7 +2579,7 @@ function renderStats(view, route) {
   view.appendChild(p1);
 
   // ---- per year (all-time scope only): one pie per year — the year's books
-  // split read (navy) + not-read-yet (grey); "N cumpărate" + the legend say the
+  // split read (navy) + not-read-yet (grey); „N cărți adăugate" + the legend say the
   // counts outright, and clicking a pie opens that year
   if (!route.year) {
     const byYear = new Map();
@@ -2693,7 +2693,7 @@ const STRINGS = {
     searchCrumb: 'Search', searchCrumbQ: 'Search “{q}”',
     statsTitle: 'Statistics', statsReadVs: 'Read vs unread', statsPerYear: 'Per year',
     statsPerMonth: 'Per month · {y}', statsReadWord: 'read', statsUnreadWord: 'unread',
-    statsOverview: 'Overview', statsTotal: 'Books', statsPurchased: 'Purchased', statsNotPurchased: 'Not purchased',
+    statsOverview: 'Overview', statsAdded: 'Added',
     statsEmpty: 'Add a book and your statistics will appear here.',
     autoMetaNone: 'No match found — the details stay as you typed them.',
     shareAria: 'Share these books', shareCaption: 'My reading collection — Bibleoteca',
@@ -2751,7 +2751,7 @@ const STRINGS = {
     searchCrumb: 'Căutare', searchCrumbQ: 'Căutare „{q}”',
     statsTitle: 'Statistici', statsReadVs: 'Citite vs necitite', statsPerYear: 'Pe ani',
     statsPerMonth: 'Pe lună · {y}', statsReadWord: 'citite', statsUnreadWord: 'necitite',
-    statsOverview: 'Sumar', statsTotal: 'Cărți', statsPurchased: 'Cumpărate', statsNotPurchased: 'Necumpărate',
+    statsOverview: 'Sumar', statsAdded: 'Adăugate',
     statsEmpty: 'Adaugă o carte și statisticile apar aici.',
     autoMetaNone: 'Niciun rezultat — datele rămân cele scrise de tine.',
     shareAria: 'Partajează cărțile', shareCaption: 'Colecția mea de lectură — Bibleoteca',
