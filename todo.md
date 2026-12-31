@@ -671,6 +671,22 @@ that reads as a **library**, not a flat colour. Fix the layer, not the theme.
   - Verified live: all 7 grid pies render + rotate, the canvas recalculates
     on resize (149px @420w → 302px @1100w), zero console errors.
 
+- [x] **F27 — Pies fit their card + slices separate into wedges** (2026-12-31)
+  - „La anumite rezoluții pieurile nu intră în container și par tăiate…
+    feliile din pie ar trebui separate puțin, acum sunt lipite și se vede cum
+    se încalcă." The camera distance was FIXED, so at narrow aspects the rim
+    clipped; adjacent slices shared their exact radial edge, so their 3D walls
+    intersected (the „climbing" seam).
+  - **The camera distance is now calculated from the canvas aspect** — fit the
+    pie's bounding sphere inside the tighter of the two FOVs — so the whole
+    pie, rim included, fits its card with air at any resolution. The view
+    direction (the elevated three-quarter angle that reads as 3D) is unchanged.
+  - **A small angular gap between slices** (clamped so a tiny slice isn't
+    eaten; skipped for a single 100% disc) — each wedge reads as a separate
+    „felie" with a clean white seam instead of fusing into one disc.
+  - Verified live: hero + every grid pie fully inside its card with margin at
+    320px and desktop; visible seams between slices; zero console errors.
+
 ## Appendix — v1 spec (archived, verbatim)
 
 ````markdown
