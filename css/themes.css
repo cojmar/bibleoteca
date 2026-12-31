@@ -65,18 +65,20 @@
     --ring: rgba(138, 90, 40, .25);
     --card-frame: inset 0 0 0 1px rgba(122, 96, 58, .14), inset 0 1px 0 rgba(255, 252, 240, .55);
   }
-  /* R19/R21 · Sticla — glossy eye candy, taken seriously: the panes are nearly
-     clear (16% white) over a bold aurora field, blurred hard (22px + saturate
-     2) so the colour structure reads THROUGH them, with a hard specular rim +
-     a diagonal light sweep — the two cues that read as polished glass. */
+  /* R19/R21/R22 · Sticla — WINDOWS-7 GLASS: the chrome is OPAQUE frost (top
+     bar, chips, inputs, popover — --topbar/--ctl) and the CARDS are the glass:
+     tinted panes blurred hard over the aurora field, with a hard specular rim
+     + a diagonal light sweep + a directional edge light. The opaque chrome is
+     what makes the panes read AS glass (contrast between the two materials). */
   html[data-theme="sticla"] {
     color-scheme: light;
     --bg-art: url('../assets/themes/sticla.svg');
-    --bg: #79c2d8; --bg-top: #c9ebf4; --bg-bot: #529cb8;   /* mirrors the aurora asset's field */
-    --card: rgba(226, 246, 252, .13);   /* clear cool glass — barely there (R21: the white frost read as acrylic) */
-    --card-line: rgba(255, 255, 255, .55);
-    --surface: rgba(255, 255, 255, .38);
-    --topbar: rgba(233, 248, 251, .22);
+    --bg: #62b3cf; --bg-top: #bfe6f1; --bg-bot: #3f8bab;   /* mirrors the deepened aurora asset */
+    --ctl: rgba(255, 255, 255, .88);    /* the menus: opaque frost (R22) */
+    --card: rgba(228, 247, 252, .17);   /* the glass pane — tinted enough to read as a panel */
+    --card-line: rgba(255, 255, 255, .6);
+    --surface: rgba(255, 255, 255, .85);
+    --topbar: rgba(238, 250, 253, .97);
     --ink: #143240; --muted: #24485a;
     --line: rgba(20, 50, 64, .20);
     --accent: #0e94b2; --accent-2: #58c3d8; --accent-soft: rgba(255, 255, 255, .58);
@@ -99,11 +101,11 @@
     /* the gloss (R21): a hard specular rim + a BROAD diagonal light sweep ON
        the pane, and a directional edge light (bright top-left, dim bottom-
        right) — reflections, not an all-around neon rim */
-    --card-tex: linear-gradient(180deg, rgba(255, 255, 255, .9) 0 2px, rgba(255, 255, 255, .32) 3.5%,
-        rgba(255, 255, 255, .06) 16%, rgba(255, 255, 255, 0) 38%),
-      linear-gradient(115deg, transparent 24%, rgba(255, 255, 255, .3) 42%, rgba(255, 255, 255, .06) 56%, transparent 70%);
-    --card-frame: inset 1px 1px 0 rgba(255, 255, 255, .6), inset -1px -1px 0 rgba(14, 58, 78, .14),
-      inset 0 0 30px rgba(255, 255, 255, .1);
+    --card-tex: linear-gradient(180deg, rgba(255, 255, 255, .92) 0 2px, rgba(255, 255, 255, .36) 3.5%,
+        rgba(255, 255, 255, .07) 15%, rgba(255, 255, 255, 0) 36%),
+      linear-gradient(115deg, transparent 24%, rgba(255, 255, 255, .32) 42%, rgba(255, 255, 255, .06) 56%, transparent 70%);
+    --card-frame: inset 1px 1px 0 rgba(255, 255, 255, .65), inset -1px -1px 0 rgba(14, 58, 78, .16),
+      inset 0 0 30px rgba(255, 255, 255, .12);
     --surface-blur: blur(20px) saturate(1.9);
   }
   /* R19/T52 · Lemn — everything carved from wood: the body is a plank wall

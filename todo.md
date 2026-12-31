@@ -876,6 +876,24 @@ that reads as a **library**, not a flat colour. Fix the layer, not the theme.
     mottling + six foxing stains, straw-gold field tokens to match.
     Verified: 7.5/10 — „convincingly woven papyrus".
 
+### Theme round 22 (2026-12-31) — sticla: opaque menus, glass cards
+
+- [x] **T62 — sticla reworked: the chrome goes opaque, the cards keep the glass** (2026-12-31)
+  - „Tema glass nu are transparență, nu seamănă a sticlă — grupele should have
+    transparent blurred backgrounds, glossy, gen Windows 7 …meniurile opace,
+    cardurile transparente." (The R21 ONE-material recipe read flat + candy.)
+  - New `--ctl` token (the menu/control surfaces — chips, inputs, selects,
+    mode switch, search, secondary/danger buttons, theme popover): `= --card`
+    on every theme, an opaque frost (88% white) on sticla; the topbar goes
+    near-opaque (.97, whiter frost). The CARDS keep the glass — pane tint
+    raised 13% → 17%, specular rim + sweep + edge light strengthened — and
+    the aurora field is DEEPENED (richer teal, the pink orb toned down) so
+    the panes stand off it. The translucent group-label override is gone:
+    the pills are opaque chrome now.
+  - Verified: desktop 7/10 + phone 8/10 — distinct opaque frost bar,
+    translucent glass group cards with the aurora blurred through, solid
+    chips, opaque readable popover, no clipping at 430px.
+
 ## Appendix — v1 spec (archived, verbatim)
 
 ````markdown

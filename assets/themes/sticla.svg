@@ -1,20 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
-  <!-- R21 · sticla — the aurora glass field, round 4: the blur needs HIGH-
-       FREQUENCY structure, not just big soft orbs — so: thin bright streaks at
-       varied angles + small DENSE orbs scattered across the card zone (20px
-       blur smears them into visible colour bands), on top of the ambient
-       washes. The panes are 13% cool tint — the field carries everything. -->
+  <!-- R22 · sticla — the aurora glass field, round 5: DEEPENED (richer teal,
+       the pink orb toned down) so the tinted glass panes stand off it — the
+       blur needs HIGH-FREQUENCY structure: thin bright streaks at varied
+       angles + small DENSE orbs scattered across the card zone (20px blur
+       smears them into visible colour bands), on top of the ambient washes. -->
   <defs>
     <linearGradient id="aqua" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#c9ebf4"/>
-      <stop offset=".46" stop-color="#79c2d8"/>
-      <stop offset="1" stop-color="#529cb8"/>
+      <stop offset="0" stop-color="#bfe6f1"/>
+      <stop offset=".46" stop-color="#62b3cf"/>
+      <stop offset="1" stop-color="#3f8bab"/>
     </linearGradient>
     <radialGradient id="o1"><stop offset="0" stop-color="#54c8e0" stop-opacity=".7"/><stop offset="1" stop-color="#54c8e0" stop-opacity="0"/></radialGradient>
     <radialGradient id="o2"><stop offset="0" stop-color="#b9a8ff" stop-opacity=".68"/><stop offset="1" stop-color="#b9a8ff" stop-opacity="0"/></radialGradient>
     <radialGradient id="o3"><stop offset="0" stop-color="#8fe6df" stop-opacity=".6"/><stop offset="1" stop-color="#8fe6df" stop-opacity="0"/></radialGradient>
     <radialGradient id="o4"><stop offset="0" stop-color="#ffffff" stop-opacity=".75"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
-    <radialGradient id="o5"><stop offset="0" stop-color="#f2b8d9" stop-opacity=".5"/><stop offset="1" stop-color="#f2b8d9" stop-opacity="0"/></radialGradient>
+    <radialGradient id="o5"><stop offset="0" stop-color="#f2b8d9" stop-opacity=".3"/><stop offset="1" stop-color="#f2b8d9" stop-opacity="0"/></radialGradient>
     <radialGradient id="d1"><stop offset="0" stop-color="#1fb2d6" stop-opacity=".9"/><stop offset=".55" stop-color="#1fb2d6" stop-opacity=".55"/><stop offset="1" stop-color="#1fb2d6" stop-opacity="0"/></radialGradient>
     <radialGradient id="d2"><stop offset="0" stop-color="#9b82ff" stop-opacity=".85"/><stop offset=".55" stop-color="#9b82ff" stop-opacity=".5"/><stop offset="1" stop-color="#9b82ff" stop-opacity="0"/></radialGradient>
     <radialGradient id="d3"><stop offset="0" stop-color="#52e0cf" stop-opacity=".85"/><stop offset=".55" stop-color="#52e0cf" stop-opacity=".5"/><stop offset="1" stop-color="#52e0cf" stop-opacity="0"/></radialGradient>

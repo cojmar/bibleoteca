@@ -28,6 +28,10 @@
     --card: #ffffff;               /* elevated surface: cards, form, inputs */
     --card-line: rgba(34, 56, 78, .10);
     --surface: rgba(255, 255, 255, .85);   /* icon buttons / search controls */
+    --ctl: var(--card);                    /* R22 · menu/control surfaces — chips, inputs,
+                                              selects, buttons, popover. = --card on every
+                                              theme; sticla makes it an opaque frost so the
+                                              chrome stays solid while the CARDS keep the glass */
     --topbar: rgba(235, 244, 251, .78);    /* sticky bar (blurred) */
     --ink: #22384e; --muted: #2e4257;
     --line: rgba(34, 56, 78, .18);
@@ -143,7 +147,7 @@
     animation: rise .2s ease; }
   #search-bar input { flex: 1; min-width: 0; padding: 10px 14px;
     border: 1px solid var(--line); border-radius: 999px; font: inherit; font-size: 1rem;
-    color: var(--ink); background: var(--card);
+    color: var(--ink); background: var(--ctl);
     transition: border-color .12s ease, box-shadow .12s ease; }
   #search-bar input:focus { outline: none; border-color: var(--banner);
     box-shadow: 0 0 0 3px var(--ring); }
@@ -152,13 +156,13 @@
     color: var(--muted); width: 34px; height: 34px; flex: none; border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
     transition: background .12s ease, border-color .12s ease, color .12s ease; }
-  #search-bar button:hover { background: var(--card); border-color: var(--banner); color: var(--ink); }
+  #search-bar button:hover { background: var(--ctl); border-color: var(--banner); color: var(--ink); }
   /* ---------------------------------------------------------------- sort tools */
   .grid-tools { display: flex; justify-content: flex-end; align-items: center;
     gap: 10px; flex-wrap: wrap; margin: 0; }
   /* T44 · listing-mode switcher — segmented grid/list buttons, persisted in prefs */
   .mode-switch { display: inline-flex; border: 1px solid var(--line);
-    border-radius: 999px; background: var(--card); overflow: hidden; flex: none;
+    border-radius: 999px; background: var(--ctl); overflow: hidden; flex: none;
     box-shadow: var(--shadow-1); }
   .mode-btn { border: none; background: none; color: var(--muted);
     width: 40px; height: 36px; display: flex; align-items: center; justify-content: center;
@@ -170,7 +174,7 @@
      "Sort" text label beside it; the words live in the aria-label */
   .grid-tools select { font: inherit; font-size: .88rem; color: var(--ink);
     padding: 7px 30px 7px 12px; border: 1px solid var(--line); border-radius: 999px;
-    background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%2355697e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E") no-repeat right 11px center;
+    background: var(--ctl) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%2355697e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E") no-repeat right 11px center;
     appearance: none; -webkit-appearance: none; cursor: pointer;
     transition: border-color .12s ease, box-shadow .12s ease; }
   .grid-tools select:hover { border-color: var(--banner); }
@@ -179,7 +183,7 @@
 
   /* ---------------------------------------------------------------- filter chips */
   .filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }   /* R13/F17 · lives inside the view-head tools row */
-  .chip { border: 1px solid var(--line); background: var(--card); color: var(--ink);
+  .chip { border: 1px solid var(--line); background: var(--ctl); color: var(--ink);
     border-radius: 999px; padding: 5px 12px; font-size: .8rem; cursor: pointer;
     transition: border-color .12s ease, background .12s ease, color .12s ease, transform .12s ease; }
   .chip:hover { border-color: var(--banner); }
@@ -206,12 +210,12 @@
     padding: 0; border-radius: 50%; }
   .primary:hover { filter: brightness(1.15); box-shadow: 0 3px 12px rgba(var(--shadow-rgb), .45); }
   .primary:active { transform: scale(.97); box-shadow: 0 1px 4px rgba(var(--shadow-rgb), .3); }
-  .secondary { background: var(--card); color: var(--ink); border: 1px solid var(--line);
+  .secondary { background: var(--ctl); color: var(--ink); border: 1px solid var(--line);
     border-radius: 999px; padding: 10px 18px;
     transition: transform .12s ease, border-color .12s ease; }
   .secondary:hover { border-color: var(--banner); }
   .secondary:active { transform: scale(.97); }
-  .danger { background: var(--card); color: var(--danger); border: 1px solid var(--danger-line);
+  .danger { background: var(--ctl); color: var(--danger); border: 1px solid var(--danger-line);
     border-radius: 999px; padding: 10px 18px;
     transition: transform .12s ease, background .12s ease; }
   .danger:hover { background: var(--danger-soft); }
@@ -259,7 +263,7 @@
      so the same theme shows on every device. Each swatch = that theme's field. */
   .theme-wrap { position: relative; flex: none; }
   .theme-pop { position: absolute; top: calc(100% + 8px); right: 0; z-index: 55;
-    background-color: var(--card); background-image: var(--card-tex);
+    background-color: var(--ctl); background-image: var(--card-tex);
     border: 1px solid var(--line); border-radius: 14px;
     padding: 6px; box-shadow: var(--shadow-2), var(--card-frame); min-width: 190px;
     -webkit-backdrop-filter: var(--surface-blur); backdrop-filter: var(--surface-blur);
@@ -477,13 +481,7 @@
      bleeds through them, so the whole page reads as one glass surface. */
   html[data-theme="sticla"] .collage img,
   html[data-theme="sticla"] .collage .gen-cover { opacity: .78; }
-  /* R21 · the label pills share the glass: a translucent banner over a small
-     blur, so the whole surface behaves like ONE material */
-  html[data-theme="sticla"] .group-label {
-    background: linear-gradient(180deg, color-mix(in srgb, var(--banner) 66%, transparent),
-      color-mix(in srgb, var(--banner) 86%, transparent));
-    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-  }
+
 
   /* T31 · collage = a 6-column subgrid with explicit placement: uniform cover
      sizes and leftover rows centered — 5 books render 3 + a centered pair,
@@ -648,7 +646,7 @@
   .field { display: block; margin-bottom: 10px; font-size: .86rem; color: var(--muted); }
   .field input { display: block; width: 100%; margin-top: 4px; padding: 9px 12px;
     border: 1px solid var(--line); border-radius: 12px; font: inherit; font-size: 1rem;
-    color: var(--ink); background: var(--card);
+    color: var(--ink); background: var(--ctl);
     transition: border-color .12s ease, box-shadow .12s ease; }
   .field input:focus { outline: none; border-color: var(--banner);
     box-shadow: 0 0 0 3px var(--ring); }
@@ -669,7 +667,7 @@
   .auto-msg { margin: 6px 0 0; font-size: .8rem; color: var(--muted); line-height: 1.4; }
   .candidates { display: grid; gap: 8px; margin-top: 8px; }
   .candidate { display: flex; gap: 10px; align-items: center; border: 1px solid var(--line);
-    border-radius: 10px; padding: 8px; cursor: pointer; background: var(--card);
+    border-radius: 10px; padding: 8px; cursor: pointer; background: var(--ctl);
     text-align: left; font: inherit; color: inherit; width: 100%;
     transition: border-color .12s ease, box-shadow .12s ease; }
   .candidate:hover { border-color: var(--banner); box-shadow: var(--shadow-1); }
