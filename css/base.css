@@ -75,7 +75,10 @@
   html { -webkit-text-size-adjust: 100%;
     /* T41/F11 · reserve the scrollbar gutter always, so the layout never
        shifts by the scrollbar width (the form page scrolls normally now) */
-    scrollbar-gutter: stable; }
+    scrollbar-gutter: stable;
+    /* R24/F33 · the scrollbar belongs to the THEME, not to the browser's
+       scheme — a dark-default phone used to paint it dark on the light themes */
+    scrollbar-color: color-mix(in srgb, var(--ink) 32%, transparent) transparent; }
   body { margin: 0; font-family: var(--serif);   /* R13/F15 · the whole site speaks the serif — Fraunces everywhere, not just the headings */
     color: var(--ink);
     -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
@@ -106,6 +109,26 @@
     *, *::before, *::after { animation-duration: .01ms !important;
       animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   }
+
+  /* R24/F33 · the browser must not leak its OWN colour scheme into the page.
+     On a dark-default phone the UA paints the scrollbar, the select dropdown,
+     the autofill wash, the placeholder and the text selection with ITS scheme
+     — which made the light themes read dark („tema light nu este light").
+     Every UA-rendered corner gets an explicit token colour here, on top of the
+     `color-scheme` declarations (:root + every theme block + the meta). */
+  select option { background-color: var(--ctl); color: var(--ink); }
+  input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+  ::selection { background: var(--banner); color: #fff; }
+  input:-webkit-autofill, textarea:-webkit-autofill, select:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 1000px var(--ctl) inset;
+    -webkit-text-fill-color: var(--ink);
+    caret-color: var(--ink); }
+  input[type="date"]::-webkit-calendar-picker-indicator { opacity: .7; filter: brightness(.5); }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--ink) 30%, transparent);
+    border-radius: 8px; border: 2px solid transparent; background-clip: content-box; }
 
   /* ---------------------------------------------------------------- top bar */
   .topbar { position: sticky; top: 0; z-index: 20;
@@ -172,9 +195,18 @@
   .mode-btn.active { background: var(--primary-b); color: var(--primary-ink); }
   /* R13/F17 · the sort select is self-explanatory (it shows its value) — no
      "Sort" text label beside it; the words live in the aria-label */
+  /* R24/F33 · the caret is a token-coloured ::after on the wrapper — the old
+     data-URL chevron was a HARD CODED blue-gray on every theme (it sank into
+     the dark ones); a rotated two-border square is the same stroke chevron,
+     in var(--muted), on all six themes. */
+  .select-wrap { position: relative; display: inline-flex; flex: none; }
+  .select-wrap::after { content: ''; position: absolute; right: 13px; top: 50%;
+    width: 8px; height: 8px; transform: translateY(calc(-50% - 2px)) rotate(45deg);
+    border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted);
+    pointer-events: none; }
   .grid-tools select { font: inherit; font-size: .88rem; color: var(--ink);
     padding: 7px 30px 7px 12px; border: 1px solid var(--line); border-radius: 999px;
-    background: var(--ctl) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%2355697e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E") no-repeat right 11px center;
+    background: var(--ctl);
     appearance: none; -webkit-appearance: none; cursor: pointer;
     transition: border-color .12s ease, box-shadow .12s ease; }
   .grid-tools select:hover { border-color: var(--banner); }

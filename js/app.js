@@ -2032,6 +2032,12 @@ function setLang(l) {
 // Pure CSS variables — no re-render needed, covers/poster are theme-independent.
 function applyTheme() {
   document.documentElement.setAttribute('data-theme', theme);
+  // R24/F33 · the browser chrome (the Android URL/status bar) follows the
+  // THEME, not the OS — on a dark-default phone a light theme must not sit
+  // inside a dark browser frame. Re-tint theme-color from the active tokens.
+  const tc = document.querySelector('meta[name="theme-color"]');
+  const field = getComputedStyle(document.documentElement).getPropertyValue('--bg-top').trim();
+  if (tc && field) tc.setAttribute('content', field);
   document.querySelectorAll('.theme-opt').forEach(el =>
     el.classList.toggle('active', el.dataset.themeOpt === theme));
 }
@@ -2118,7 +2124,12 @@ function gridTools() {
   }
   sel.value = SORT_OPTIONS.some(([v]) => v === currentSort()) ? currentSort() : DEFAULT_SORT;
   sel.addEventListener('change', () => { savePrefs({ sort: sel.value }); render(); });
-  wrap.appendChild(sel);
+  // R24/F33 · the wrapper carries the token-coloured caret (::after) — a
+  // <select> can't hold pseudo-elements, and the old hardcoded data-URL
+  // chevron was blue-gray on every theme.
+  const selWrap = h('div', 'select-wrap');
+  selWrap.appendChild(sel);
+  wrap.appendChild(selWrap);
   return wrap;
 }
 

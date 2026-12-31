@@ -914,6 +914,38 @@ that reads as a **library**, not a flat colour. Fix the layer, not the theme.
     phone shots — zero ember on the chrome, read pie stands out, white text
     on the steel pills legible, `node --check` clean.
 
+### Feedback — Round 24 (2026-12-31) — carbon stays gray · the light themes stay light
+
+- [x] **F32 — carbon: the steel-BLUE was not wanted, the gray stays** (2026-12-31)
+  - „După editarea temei carbon ai adăugat elemente albastre în loc să
+    păstrezi culoarea de gri carbon — nu este un efect dorit."
+  - R23 had replaced the ember with a cold steel-BLUE; the user rejected it —
+    carbon is GRAY. Every blue token desaturated to a neutral steel gray:
+    `--banner #5c92b8 → #69737c` (the month pills + focus — white text
+    contrast actually improves, 3.4 → 4.8), `--stat-a/b #3f637f/#6fa5c9 →
+    #474f58/#9aa4ad` (the stats tile keeps the F29 lesson — the LIGHT end
+    still carries the read identity on the dark card), `--pie-unread
+    #97a3ad → #c6ced5` (both wedges are gray now, so the unread goes LIGHTER
+    than the read — the F30 rule — and the slices still read apart), and
+    `--accent/-2`, `--ring`, `--wash-1/3` + the logo spines neutralized. No
+    blue left on the carbon chrome.
+- [x] **F33 — the light themes stay light on a dark-default phone** (2026-12-31)
+  - „Tema light nu este light dacă mobilul are default dark theme — css-ul nu
+    acoperă toate cazurile și este suprascris de browser."
+  - The page declared `color-scheme: light` but left the UA-rendered corners
+    to the browser: on a dark-default phone the scrollbar, the select
+    dropdown, the autofill wash, the placeholder and the text selection came
+    out dark, and the browser chrome (URL/status bar) stayed dark around the
+    light page. Fixed in CSS + head + boot: explicit token colours for
+    `select option`, placeholders, `::selection`, autofill (the inset
+    box-shadow trick), the date-picker indicator and the scrollbar
+    (`scrollbar-color` + `::-webkit-scrollbar`); plus a `theme-color` meta
+    that `applyTheme()` re-tints from the active theme's `--bg-top` on every
+    swap — the browser frame follows the theme, never the OS.
+  - The sort select's caret was a hardcoded blue-gray data-URL chevron on
+    EVERY theme (near-invisible on the dark ones) — it's now a
+    `var(--muted)` caret on a `.select-wrap` ::after, correct on all six.
+
 ## Appendix — v1 spec (archived, verbatim)
 
 ````markdown
