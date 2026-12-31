@@ -67,6 +67,12 @@
     --card-tex: none;       /* texture painted ON card surfaces — grain / sheen */
     --surface-blur: none;   /* backdrop blur for translucent surfaces (glass) */
     --card-frame: none;     /* inset frame rings on card surfaces — carved / riveted / rimmed */
+    /* F37 · the scrollbar is the theme's OWN colour — it rides --banner (the
+       theme's identity: month pills, links, focus), so every theme's bar is
+       its family's colour with zero duplication and zero drift. The old
+       ink@30% read as the same washed grey on sticla / lemn / papiro —
+       „bara de scroll trebuie sa faca parte din tema". */
+    --scroll: color-mix(in srgb, var(--banner) 55%, transparent);
     --serif: 'Fraunces', 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
     --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   }
@@ -77,8 +83,10 @@
        shifts by the scrollbar width (the form page scrolls normally now) */
     scrollbar-gutter: stable;
     /* R24/F33 · the scrollbar belongs to the THEME, not to the browser's
-       scheme — a dark-default phone used to paint it dark on the light themes */
-    scrollbar-color: color-mix(in srgb, var(--ink) 32%, transparent) transparent; }
+       scheme — a dark-default phone used to paint it dark on the light themes.
+       F37 · and it is the theme's IDENTITY colour (--scroll rides --banner),
+       not a washed ink tint. */
+    scrollbar-color: var(--scroll) transparent; }
   body { margin: 0; font-family: var(--serif);   /* R13/F15 · the whole site speaks the serif — Fraunces everywhere, not just the headings */
     color: var(--ink);
     -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
@@ -127,8 +135,9 @@
   ::-webkit-scrollbar { width: 10px; height: 10px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb {
-    background: color-mix(in srgb, var(--ink) 30%, transparent);
+    background: var(--scroll);
     border-radius: 8px; border: 2px solid transparent; background-clip: content-box; }
+  ::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--banner) 80%, transparent); }
 
   /* ---------------------------------------------------------------- top bar */
   .topbar { position: sticky; top: 0; z-index: 20;

@@ -997,6 +997,19 @@ that reads as a **library**, not a flat colour. Fix the layer, not the theme.
     rule), so the wedges separate; the split-bar segment + legend dots
     follow the same token. Verified live: hero pie + the whole pie-cell
     grid — zero taupe left, both greens on-palette.
+- [x] **F37 — the scrollbar must be part of the theme** (2026-12-31)
+  - „glass wood si papyrus nu aplica culoarea lor pe bara de scroll, si bara
+    de scroll tre sa faca parte din tema"
+  - The bar was `color-mix(var(--ink) 30%)` — and sticla / lemn / papiro all
+    have DARK low-chrome inks, so at 30% their bars read as the SAME washed
+    grey; the themes' actual colours never reached it. New `--scroll` token:
+    `color-mix(in srgb, var(--banner) 55%, transparent)` — the bar rides the
+    theme's IDENTITY colour (the banner: month pills, links, focus), so every
+    theme's scrollbar is its own family's colour with zero duplication and
+    zero drift (a future theme gets a themed bar for free). Firefox
+    (`scrollbar-color`) + the webkit thumb + a hover state (banner @80%).
+    Verified live (right-edge zoom): lumina blue · sticla teal · lemn wood
+    brown · papiro reed green — each bar matches its theme.
 
 ## Appendix — v1 spec (archived, verbatim)
 
