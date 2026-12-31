@@ -736,6 +736,20 @@ that reads as a **library**, not a flat colour. Fix the layer, not the theme.
     distinguishable + contrasting the card, legend matches, no clipping, zero
     console errors.
 
+- [x] **F31 — swapping the theme recolors the live pies** (2026-12-31)
+  - „Dacă schimb temele în timp ce sunt pe statusuri, pieurile deja existente nu
+    sunt redesenate cu culorile temei — tre să închid statusurile să le deschid
+    din nou ca să îmi apară culorile corecte."
+  - The pies baked their colours at creation (the caller reads `--stat-b` /
+    `--pie-unread` once), so a theme swap left them stale until the view was
+    reopened. `renderPie3d` now records its slice meshes (with the read/unread
+    role) in the live-pie registry, and `setTheme` calls a new `recolorPies()`
+    that re-reads the tokens + repaints the materials — the continuous render
+    loop shows the change on the next frame. No re-render, no scroll loss, no
+    replayed swell-in; the legend/split-bar already update via CSS `var()`.
+  - Verified live: stats open on biblioteca → `setTheme('noapte')` (no reopen)
+    repaints the slices to the night palette, zero console errors.
+
 ## Appendix — v1 spec (archived, verbatim)
 
 ````markdown

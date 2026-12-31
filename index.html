@@ -2379,6 +2379,24 @@ function stopPie3d() {
   for (const p of c3pies) { if (p.cleanup) p.cleanup(); p.renderer.dispose(); }
   c3pies = [];
 }
+// R18/F31 · the pies bake their colours at creation (the caller reads --stat-b /
+// --pie-unread once), so swapping the theme while the stats are open would leave
+// them stale until the view is reopened. Recolor the live slices from the new
+// tokens instead — the continuous render loop shows the change on the next frame
+// (no re-render, no scroll loss, no replayed swell-in).
+function recolorPies() {
+  if (!c3pies.length) return;
+  const css = getComputedStyle(document.documentElement);
+  const read = (css.getPropertyValue('--stat-b') || '#33689f').trim();
+  const unread = (css.getPropertyValue('--pie-unread') || css.getPropertyValue('--muted') || '#2e4257').trim();
+  for (const p of c3pies) {
+    for (const m of p.pieMeshes || []) {
+      const col = m.isRead ? read : unread;
+      m.mesh.material[0].color.set(col);
+      m.mesh.material[1].color.set(col).multiplyScalar(0.6);
+    }
+  }
+}
 async function renderPie3d(box, slices) {
   // R15/F26 · EVERY pie animates like the hero: it swells in, swings into place,
   // then keeps a slow turntable spin so the 3D reads as 3D. The continuous loop
@@ -2419,8 +2437,10 @@ async function renderPie3d(box, slices) {
   // pretended to separate them. A single 100% slice stays centred.
   const EXPLODE = 0.16;
   const oneSlice = slices.filter((s) => s.value > 0).length <= 1;
+  const pieMeshes = [];   // R18/F31 · live slices, so a theme swap can recolor them
   let a0 = 0;
-  for (const sl of slices) {
+  for (let si = 0; si < slices.length; si++) {
+    const sl = slices[si];
     if (!sl.value) continue;
     const len = (sl.value / total) * Math.PI * 2;
     // R13/F23 · a SOLID sector via ExtrudeGeometry (CylinderGeometry wedges had
@@ -2457,6 +2477,7 @@ async function renderPie3d(box, slices) {
       oneSlice ? 0 : -EXPLODE * Math.sin(mid),
     );
     pieGroup.add(mesh);
+    pieMeshes.push({ mesh, isRead: si === 0 });   // callers pass slices as [read, unread]
     a0 += len;
   }
   const fitCamera = () => {
@@ -2493,7 +2514,7 @@ async function renderPie3d(box, slices) {
     pieGroup.scale.setScalar(1);
     renderer.render(scene, camera);
   }, 1000);
-  c3pies.push({ renderer, cleanup: () => { clearTimeout(settle); window.removeEventListener('resize', onResize); cancelAnimationFrame(raf); } });
+  c3pies.push({ renderer, pieMeshes, cleanup: () => { clearTimeout(settle); window.removeEventListener('resize', onResize); cancelAnimationFrame(raf); } });
   return true;
 }
 
@@ -2834,6 +2855,7 @@ function setTheme(t) {
   theme = t;
   savePrefs({ theme });
   applyTheme();
+  recolorPies();   // R18/F31 — refresh the live pie colours (they bake tokens at creation)
 }
 
 // Refresh every data-i18n* element + the language button + <html lang>.
