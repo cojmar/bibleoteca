@@ -559,6 +559,41 @@ that reads as a **library**, not a flat colour. Fix the layer, not the theme.
     eng → 821.111, + form suffixes); a confident match pre-fills the CZU
     field only when it's empty. Datalist extended.
 
+### Feedback — Round 13 (2026-12-31)
+
+- [x] **F15 — The whole site speaks the serif** (2026-12-31)
+  - "Avem un font în site care nu este folosit decât la anul scris mare —
+    vreau să am tot site-ul în fontul asta, nu doar anul."
+  - `body` now runs on Fraunces (`var(--serif)`); Inter stays as an unused
+    fallback token. Cover cloth titles and the share poster were already serif.
+
+- [x] **F16 — No page loses its top to chrome** (2026-12-31)
+  - Title + count share ONE heading line; crumbs and the view padding are
+    tighter. Statistics and the add/edit form lose their heading row entirely
+    — the X button rides the crumb row (both are full-page views).
+
+- [x] **F17 — One tools-row pattern everywhere** (2026-12-31)
+  - Library / year / month / search all render heading left + the tools right
+    (filter chips; mode + sort for book lists; the mini stats for the library)
+    — one row, no separate filter/sort bars. The "Sortează" text label is gone;
+    the select shows its value (aria-label + options carry the words).
+
+- [x] **F18 — The add/edit form fits one screen** (2026-12-31)
+  - Cameră / Galerie / Detectează automat are icon-only round buttons (the
+    icon IS the label; aria-label + tooltip carry the words). The auto-detect
+    progress and candidates share the column beside the cover — no idle space.
+    Year + CZU and the two dates get two-field rows; tighter field spacing;
+    compact card. No scroll needed on a phone.
+
+- [x] **F19 — Edit's X always returns to the book** (2026-12-31)
+  - `closeBookForm()` is deterministic: edit → its own detail page (even after
+    a reload, when `navReturn` was never set); add → where it was opened from.
+
+- [x] **F20 — Search gets a real heading** (2026-12-31)
+  - The query as the title, the result count beside it, chips + mode + sort on
+    the right — the same pattern as every view. The old filter-bar / count /
+    sort rows (three lines of chrome) are gone.
+
 ## Appendix — v1 spec (archived, verbatim)
 
 ````markdown

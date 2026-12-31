@@ -110,7 +110,7 @@
     /* T41/F11 · reserve the scrollbar gutter always, so the layout never
        shifts by the scrollbar width (the form page scrolls normally now) */
     scrollbar-gutter: stable; }
-  body { margin: 0; font-family: var(--sans);
+  body { margin: 0; font-family: var(--serif);   /* R13/F15 · the whole site speaks the serif — Fraunces everywhere, not just the headings */
     color: var(--ink);
     -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
     /* T38 · a library, not a color: paper grain + bookshelf-spine texture +
@@ -170,6 +170,8 @@
   .icon-btn:hover { border-color: var(--banner); }
   .icon-btn:active { transform: scale(.94); }
   .icon-btn.active { background: var(--accent-soft); border-color: var(--banner); color: var(--banner); }
+  .icon-btn:disabled { opacity: .45; cursor: default; }
+  .icon-btn:disabled:hover { border-color: var(--line); }
   #search-bar { display: flex; align-items: center; gap: 6px; margin-top: 10px;
     max-width: 1440px; margin-left: auto; margin-right: auto; width: 100%;
     animation: rise .2s ease; }
@@ -185,11 +187,9 @@
     display: flex; align-items: center; justify-content: center;
     transition: background .12s ease, border-color .12s ease, color .12s ease; }
   #search-bar button:hover { background: var(--card); border-color: var(--banner); color: var(--ink); }
-  .search-count { margin: 2px 0 12px; font-size: .9rem; color: var(--ink); }
-
   /* ---------------------------------------------------------------- sort tools */
   .grid-tools { display: flex; justify-content: flex-end; align-items: center;
-    gap: 12px; flex-wrap: wrap; margin: 0 0 10px; }
+    gap: 10px; flex-wrap: wrap; margin: 0; }
   /* T44 · listing-mode switcher — segmented grid/list buttons, persisted in prefs */
   .mode-switch { display: inline-flex; border: 1px solid var(--line);
     border-radius: 999px; background: var(--card); overflow: hidden; flex: none;
@@ -200,19 +200,19 @@
   .mode-btn + .mode-btn { border-left: 1px solid var(--line); }
   .mode-btn:hover:not(.active) { color: var(--ink); background: var(--accent-soft); }
   .mode-btn.active { background: var(--primary-b); color: var(--primary-ink); }
-  .sort-label { display: flex; align-items: center; gap: 8px; font-size: .86rem;
-    color: var(--muted); }
-  .sort-label select { font: inherit; font-size: .88rem; color: var(--ink);
+  /* R13/F17 · the sort select is self-explanatory (it shows its value) — no
+     "Sort" text label beside it; the words live in the aria-label */
+  .grid-tools select { font: inherit; font-size: .88rem; color: var(--ink);
     padding: 7px 30px 7px 12px; border: 1px solid var(--line); border-radius: 999px;
     background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%2355697e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 1.5 4.5 4.5 4.5-4.5'/%3E%3C/svg%3E") no-repeat right 11px center;
     appearance: none; -webkit-appearance: none; cursor: pointer;
     transition: border-color .12s ease, box-shadow .12s ease; }
-  .sort-label select:hover { border-color: var(--banner); }
-  .sort-label select:focus { outline: none; border-color: var(--banner);
+  .grid-tools select:hover { border-color: var(--banner); }
+  .grid-tools select:focus { outline: none; border-color: var(--banner);
     box-shadow: 0 0 0 3px rgba(31, 111, 208, .18); }
 
   /* ---------------------------------------------------------------- filter chips */
-  .filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }   /* R13/F17 · lives inside the view-head tools row */
   .chip { border: 1px solid var(--line); background: var(--card); color: var(--ink);
     border-radius: 999px; padding: 5px 12px; font-size: .8rem; cursor: pointer;
     transition: border-color .12s ease, background .12s ease, color .12s ease, transform .12s ease; }
@@ -253,9 +253,13 @@
   .primary:disabled, .secondary:disabled, .danger:disabled { opacity: .5; cursor: default;
     transform: none; filter: none; box-shadow: none; }
 
-  #crumbs { max-width: 1440px; margin: 0 auto; padding: 14px 18px 0;
-    font-size: .92rem; color: var(--muted); }
-  @media (min-width: 700px) { #crumbs { padding: 16px 32px 0; } }
+  #crumbs { max-width: 1440px; margin: 0 auto; padding: 10px 18px 0;
+    font-size: .92rem; color: var(--muted);
+    display: flex; align-items: center; flex-wrap: wrap; }
+  @media (min-width: 700px) { #crumbs { padding: 10px 32px 0; } }
+  /* R13/F16 · the close X of a full-page view (add/edit form, statistics) rides
+     the crumb row — no heading row eating the screen above the content */
+  #crumbs .icon-btn { margin-left: auto; width: 32px; height: 32px; }
   /* T30 · breadcrumb links were banner-blue on the icy field (blue on blue) —
      now ink, so every crumb reads; the current page stays the strongest */
   #crumbs a { color: var(--ink); text-decoration: none; cursor: pointer; font-weight: 500; }
@@ -265,9 +269,9 @@
   #crumbs > span:last-of-type { color: var(--ink); font-weight: 600; }
 
   main#view { max-width: 1440px; margin: 0 auto;
-    padding: 16px 18px calc(56px + env(safe-area-inset-bottom)); }
+    padding: 12px 18px calc(56px + env(safe-area-inset-bottom)); }
   @media (min-width: 700px) {
-    main#view { padding: 24px 32px calc(64px + env(safe-area-inset-bottom)); }
+    main#view { padding: 14px 32px calc(64px + env(safe-area-inset-bottom)); }
   }
   /* demo mode: keep the floating FAB clear of the last tile */
   .demo-mode main#view { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
@@ -332,13 +336,19 @@
 
   /* ------------------------------------------------- T25 · view heading — a real
      page title + count for month/year views; sort tools ride on the right */
+  /* R13/F16+F17 · ONE compact heading row everywhere: title + count on a single
+     line (left), the tools — filter chips / mode / sort / mini stats — on the
+     same row (right). The count used to be a block under the title: a whole
+     extra row of chrome on every page. */
   .view-head { display: flex; align-items: center; justify-content: space-between;
-    gap: 12px 24px; margin: 8px 0 22px; flex-wrap: wrap; }
+    gap: 8px 24px; margin: 2px 0 12px; flex-wrap: wrap; }
+  .vh-title { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; min-width: 0; }
   .view-head h1 { margin: 0; font-family: var(--serif); font-weight: 600;
-    font-optical-sizing: auto; font-size: 1.65rem; letter-spacing: .01em; line-height: 1.15; }
-  @media (min-width: 700px) { .view-head h1 { font-size: 2rem; } }
-  .vh-count { display: block; margin-top: 5px; font-size: .92rem; color: var(--muted); }
-  .view-head .grid-tools { margin: 0; }
+    font-optical-sizing: auto; font-size: 1.45rem; letter-spacing: .01em; line-height: 1.15; }
+  @media (min-width: 700px) { .view-head h1 { font-size: 1.7rem; } }
+  .vh-count { font-size: .85rem; color: var(--muted); white-space: nowrap; }
+  .view-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .view-tools .filter-bar, .view-tools .grid-tools { margin: 0; }
 
   /* T32 · book cards are Instagram post cards: a white surface, the full-bleed
      cover on top, and the caption in a padded footer — no more small ink text
@@ -466,7 +476,7 @@
 
   /* ---------------------------------------------------------------- group tiles (masonry) */
   .groups { columns: 2; column-gap: 22px;
-    margin-top: 18px; }   /* T23 — headroom so the first label pill clears the sticky topbar */
+    margin-top: 12px; }   /* T23 — headroom so the first label pill clears the sticky topbar */
   /* T42 · very narrow: the masonry collapses to ONE column — group tiles and
      the stats card get the full width, month labels stop clipping
      ("cărți citi…"), and nothing forces a sideways scroll. Must come AFTER the
@@ -529,11 +539,8 @@
   .stat-row .ic { width: 1.15em; height: 1.15em; }
   .stat-label { font-size: .8rem; opacity: .92; }
 
-  /* T48b · the mini stats ride on the read-filter row — the top bar's free
-     space, not the bottom of the masonry */
-  .lib-top { display: flex; align-items: center; justify-content: space-between;
-    gap: 14px; flex-wrap: wrap; margin-bottom: 12px; }
-  .lib-top .filter-bar { margin: 0; }
+  /* T48b/R13 · the mini stats ride the view-head tools row (with the chips) —
+     the top bar's free space, not the bottom of the masonry */
   .stat-tile.mini { display: flex; align-items: center; gap: 18px; padding: 9px 18px;
     width: auto; flex: none; margin: 0 0 0 auto; border-radius: 14px; }
   .stat-tile.mini .stat-title { margin: 0; font-size: 1rem; gap: 7px; }
@@ -610,11 +617,11 @@
      The form is a full page now (same pattern as statistics): crumbs + heading
      with an X button + a centered card. No overlay, no scroll-lock — the page
      scrolls normally, so nothing shifts when it opens or closes. */
-  .form-card { max-width: 640px; margin: 0 auto; }
+  .form-card { max-width: 640px; margin: 0 auto; padding: 16px; }
   #book-form-page { animation: rise .24s ease; }
 
   /* ---------------------------------------------------------------- add/edit form */
-  .cover-row { display: flex; gap: 14px; margin-bottom: 14px; }
+  .cover-row { display: flex; gap: 14px; margin-bottom: 12px; }
   .cover-preview { width: 104px; flex: none; position: relative; cursor: pointer; }
   /* camera badge — the cover image itself is tappable (add + edit) */
   .cover-badge { position: absolute; right: 5px; bottom: 5px; width: 26px; height: 26px;
@@ -637,36 +644,34 @@
   .cover-preview img { width: 104px; aspect-ratio: 2/3; object-fit: cover;
     border-radius: 10px; display: block; }
   .cover-preview .cover-ph { width: 104px; aspect-ratio: 2/3; font-size: 1.8rem; }
-  .cover-actions { flex: 1; min-width: 0; display: flex; flex-direction: column;
-    gap: 8px; justify-content: center; }
-  .cover-actions button { width: 100%; }
-  /* T34 · camera OR gallery — two equal source buttons side by side */
-  .cover-pick { display: flex; gap: 8px; width: 100%; }
-  .cover-pick .secondary { flex: 1; display: inline-flex; align-items: center;
-    justify-content: center; gap: 7px; padding: 10px 8px; font-size: .92rem;
-    white-space: nowrap; }
+  /* R13/F18 · the cover's controls are ICON-ONLY round buttons (the icon IS the
+     label — aria-label + tooltip carry the words); the auto-detect messages and
+     candidates share the column beside the cover, so no space sits idle */
+  .cover-side { flex: 1; min-width: 0; display: flex; flex-direction: column;
+    gap: 10px; justify-content: center; }
+  .cover-actions { display: flex; gap: 10px; align-items: center; }
+  .cover-actions .icon-btn { width: 44px; height: 44px; }
+  .cover-actions .icon-btn.accent { border-color: var(--banner); color: var(--banner); }
 
-  .field { display: block; margin-bottom: 12px; font-size: .86rem; color: var(--muted); }
-  .field input { display: block; width: 100%; margin-top: 4px; padding: 11px 12px;
+  .field { display: block; margin-bottom: 10px; font-size: .86rem; color: var(--muted); }
+  .field input { display: block; width: 100%; margin-top: 4px; padding: 9px 12px;
     border: 1px solid var(--line); border-radius: 12px; font: inherit; font-size: 1rem;
     color: var(--ink); background: var(--card);
     transition: border-color .12s ease, box-shadow .12s ease; }
   .field input:focus { outline: none; border-color: var(--banner);
     box-shadow: 0 0 0 3px rgba(31, 111, 208, .18); }
-  .field-row { display: flex; gap: 10px; }
+  /* R13/F18 · two-field rows everywhere (year + CZU, purchased + read) — every
+     field gets room and the form fits one screen instead of forcing a scroll */
+  .field-row { display: flex; gap: 8px; }
   .field-row .field { flex: 1; min-width: 0; }
-  .field-row .field input { padding: 11px 8px; }
-  @media (max-width: 420px) {
-    /* three-across date inputs get cramped — Year takes a full row */
-    .field-row { flex-wrap: wrap; }
-    .field-row .field:first-child { flex: 1 1 100%; }
-  }
+  .field-row .field input { padding: 9px 8px; }
 
-  .form-actions { display: flex; gap: 10px; margin-top: 16px; align-items: center; }
+  .form-actions { display: flex; gap: 10px; margin-top: 14px; padding-top: 12px;
+    border-top: 1px solid var(--card-line); align-items: center; }
   .form-actions .spacer { flex: 1; }
 
   /* ---------------------------------------------------------------- auto-detect */
-  .auto-box { margin: 2px 0 12px; }
+  .auto-box { margin: 0; }   /* R13/F18 · rides the cover's side column */
   .auto-bar { height: 4px; border-radius: 2px; background: var(--accent-soft); overflow: hidden; }
   .auto-bar > div { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
   .auto-msg { margin: 6px 0 0; font-size: .8rem; color: var(--muted); line-height: 1.4; }
@@ -737,20 +742,20 @@
             <span class="cover-badge" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9a2 2 0 0 1 2-2h1.9l1.5-2.3h7.2L17.1 7H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.8" r="3.3"/></svg></span>
             <button type="button" class="cover-remove" id="btn-cover-remove" data-i18n-aria="removeCoverAria" hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
           </div>
-          <div class="cover-actions">
-            <input type="file" id="cover-input" accept="image/*" capture="environment" hidden>
-            <input type="file" id="gallery-input" accept="image/*" hidden>
-            <div class="cover-pick">
-              <button type="button" class="secondary" id="btn-camera"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9a2 2 0 0 1 2-2h1.9l1.5-2.3h7.2L17.1 7H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.8" r="3.3"/></svg><span data-i18n="cameraBtn">Camera</span></button>
-              <button type="button" class="secondary" id="btn-gallery"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m5 19 5.5-5.5 3 3L17 13l4 4"/></svg><span data-i18n="galleryBtn">Gallery</span></button>
+          <div class="cover-side">
+            <div class="cover-actions">
+              <input type="file" id="cover-input" accept="image/*" capture="environment" hidden>
+              <input type="file" id="gallery-input" accept="image/*" hidden>
+              <button type="button" class="icon-btn" id="btn-camera" data-i18n-aria="cameraBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9a2 2 0 0 1 2-2h1.9l1.5-2.3h7.2L17.1 7H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.8" r="3.3"/></svg></button>
+              <button type="button" class="icon-btn" id="btn-gallery" data-i18n-aria="galleryBtn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m5 19 5.5-5.5 3 3L17 13l4 4"/></svg></button>
+              <button type="button" class="icon-btn accent" id="btn-autodetect" disabled data-i18n-aria="autoDetect"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.8 4.9L19 9.7l-5.2 1.8L12 16.6l-1.8-5.1L5 9.7l5.2-1.8z"/><path d="m18.6 15.2.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9z"/></svg></button>
             </div>
-            <button type="button" class="secondary" id="btn-autodetect" disabled><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 1.8 4.9L19 9.7l-5.2 1.8L12 16.6l-1.8-5.1L5 9.7l5.2-1.8z"/><path d="m18.6 15.2.9 2.4 2.4.9-2.4.9-.9 2.4-.9-2.4-2.4-.9 2.4-.9z"/></svg><span data-i18n="autoDetect">Auto-detect</span></button>
+            <div class="auto-box" id="autodetect-box" hidden>
+              <div class="auto-bar" id="autodetect-bar-wrap"><div id="autodetect-bar"></div></div>
+              <p class="auto-msg" id="autodetect-msg"></p>
+              <div class="candidates" id="autodetect-candidates"></div>
+            </div>
           </div>
-        </div>
-        <div class="auto-box" id="autodetect-box" hidden>
-          <div class="auto-bar" id="autodetect-bar-wrap"><div id="autodetect-bar"></div></div>
-          <p class="auto-msg" id="autodetect-msg"></p>
-          <div class="candidates" id="autodetect-candidates"></div>
         </div>
         <label class="field"><span data-i18n="titleLabel">Title</span>
           <input type="text" id="f-title" autocomplete="off">
@@ -762,6 +767,13 @@
           <label class="field"><span data-i18n="yearLabel">Year</span>
             <input type="number" id="f-year" min="0" max="2100" inputmode="numeric" placeholder="e.g. 1965" data-i18n-ph="yearPh">
           </label>
+          <!-- T26 · CZU — the expert layer: a real-library classification code -->
+          <label class="field"><span data-i18n="czuLabel">CZU</span>
+            <input type="text" id="f-czu" list="czu-list" autocomplete="off" spellcheck="false"
+              placeholder="e.g. 821.135.1" data-i18n-ph="czuPh">
+          </label>
+        </div>
+        <div class="field-row">
           <label class="field"><span data-i18n="purchasedLabel">Purchased</span>
             <input type="date" id="f-purchased">
           </label>
@@ -769,7 +781,6 @@
             <input type="date" id="f-read">
           </label>
         </div>
-        <!-- T26 · CZU — the expert layer: a real-library classification code -->
         <datalist id="czu-list">
           <option value="0"></option><option value="1"></option><option value="2"></option>
           <option value="3"></option><option value="5"></option><option value="6"></option>
@@ -782,10 +793,6 @@
           <option value="821.135.1"></option><option value="821.135.1-31"></option>
           <option value="821.111-312.8"></option>
         </datalist>
-        <label class="field"><span data-i18n="czuLabel">CZU</span>
-          <input type="text" id="f-czu" list="czu-list" autocomplete="off" spellcheck="false"
-            placeholder="e.g. 821.135.1" data-i18n-ph="czuPh">
-        </label>
       <div class="form-actions">
         <button type="button" class="danger" id="btn-delete-book" data-i18n="delete" hidden>Delete</button>
         <span class="spacer"></span>
@@ -1749,11 +1756,6 @@ function bookCard(b) {
   return card;
 }
 
-function renderGrid(view, list) {
-  view.appendChild(gridTools());
-  renderBookBody(view, list);
-}
-
 // ---------------------------------------------------------------- T44 · listing modes
 // How books are presented: grid post-cards (default) / poster-style list rows /
 // 3D carousel (T45). Persisted in prefs (`listMode`); the switcher rides with
@@ -2077,11 +2079,11 @@ async function render3DCarousel(view, list) {
   loading.remove();
 }
 
-// T25 · page heading — a real title + book count for month/year views, with the
-// sort tools riding on the right instead of floating above the grid.
+// R13/F16 · page heading — title + count share ONE line; the tools (filter
+// chips / mode / sort / mini stats) ride the same row on the right.
 function viewHead(title, countText, tools) {
   const head = h('div', 'view-head');
-  const box = h('div');
+  const box = h('div', 'vh-title');
   box.appendChild(h('h1', null, title));
   if (countText) box.appendChild(h('span', 'vh-count', countText));
   head.appendChild(box);
@@ -2218,15 +2220,12 @@ function renderLibrary(view) {
   setCrumbs([]);
   if (!books.length) { renderEmptyLibrary(view); return; }
   const curYear = String(new Date().getFullYear());
-  view.appendChild(viewHead(t('libraryHeading'), booksCountText(books.length)));
-  // T43 · the read/unread filter is a first-class citizen — visible on the
-  // library itself, not buried in the search filter bar.
-  // T48b · the year's mini stats share the row on its right — the masonry no
-  // longer pushes them to the bottom of the page.
-  const top = h('div', 'lib-top');
-  top.appendChild(readFilterBar());
-  top.appendChild(statTile(true));
-  view.appendChild(top);
+  // R13/F17 · ONE heading row: title + count left, the read filter and the
+  // year's mini stats right — the same tools-row pattern as every other view.
+  const tools = h('div', 'view-tools');
+  tools.appendChild(readFilterBar());
+  tools.appendChild(statTile(true));
+  view.appendChild(viewHead(t('libraryHeading'), booksCountText(books.length), tools));
   const shown = books.filter(matchesFilters);
   if (!shown.length) {
     const box = h('div', 'empty');
@@ -2260,8 +2259,8 @@ function renderLibrary(view) {
 
 function renderYear(view, year) {
   setCrumbs([{ label: 'Bibleoteca', hash: '#/' }, { label: year }]);
-  view.appendChild(viewHead(year, booksCountText(yearBooks(year).length)));
-  view.appendChild(readFilterBar());   // T43 — filter visible in every group view
+  // R13/F17 — the read/unread chips ride the heading row (T43: every group view)
+  view.appendChild(viewHead(year, booksCountText(yearBooks(year).length), readFilterBar()));
   // T43b · an empty result is not a dead end: the head + the chips stay, so
   // the user can always switch back (the old early-return hid the bar itself).
   if (!yearBooks(year).length) { view.appendChild(h('p', null, t('noBooksDated', { y: year }))); return; }
@@ -2278,8 +2277,11 @@ function renderMonth(view, year, month) {
   const inMonth = monthBooks(year, month);
   const mName = monthName(month);
   setCrumbs([{ label: 'Bibleoteca', hash: '#/' }, { label: year, hash: '#/year/' + year }, { label: mName }]);
-  view.appendChild(viewHead(mName + ' ' + year, booksCountText(inMonth.length), gridTools()));
-  view.appendChild(readFilterBar());   // T43 — filter visible in every group view
+  // R13/F17 · ONE heading row: title + count left, filter chips + mode + sort right
+  const tools = h('div', 'view-tools');
+  tools.appendChild(readFilterBar());
+  tools.appendChild(gridTools());
+  view.appendChild(viewHead(mName + ' ' + year, booksCountText(inMonth.length), tools));
   if (!inMonth.length) { view.appendChild(h('p', null, t('noBooksIn', { m: mName, y: year }))); return; }   // T43b — chips survive
   renderBookBody(view, inMonth);       // T44 — honours the listing mode
 }
@@ -2297,8 +2299,16 @@ function matchesQuery(b, q) {
 function renderSearch(view, q) {
   setCrumbs([{ label: 'Bibleoteca', hash: '#/' }, { label: q ? t('searchCrumbQ', { q }) : t('searchCrumb') }]);
   if (!q) return;   // F12 — the open search bar is the affordance; no helper text
-  view.appendChild(filterBar());
   const results = books.filter(b => matchesQuery(b, q) && matchesFilters(b));
+  // R13/F20 · search gets the SAME heading row as every view: the query as the
+  // title, the result count beside it, filter chips + mode + sort on the right
+  const tools = h('div', 'view-tools');
+  tools.appendChild(filterBar());
+  tools.appendChild(gridTools());
+  view.appendChild(viewHead(q,
+    results.length + ' ' + (results.length === 1 ? t('resultOne') : t('resultsMany')) +
+    (hasFilters() ? ' · ' + t('filtered') : ''),
+    tools));
   if (!results.length) {
     const box = h('div', 'empty');
     box.appendChild(emptyArt('search'));
@@ -2309,11 +2319,7 @@ function renderSearch(view, q) {
     view.appendChild(box);
     return;
   }
-  view.appendChild(h('p', 'search-count',
-    t('resultsFor', { n: results.length,
-      r: results.length === 1 ? t('resultOne') : t('resultsMany'), q }) +
-    (hasFilters() ? ' · ' + t('filtered') : '')));
-  renderGrid(view, results);
+  renderBookBody(view, results);
 }
 
 function clearSearch() {
@@ -2434,7 +2440,6 @@ function splitBar(read, unread, total) {
 }
 
 function renderStats(view, route) {
-  const scopeLabel = statsScopeLabel(route);
   const list = statsScopeBooks(route);
   setCrumbs([
     { label: 'Bibleoteca', hash: '#/' },
@@ -2442,8 +2447,9 @@ function renderStats(view, route) {
     ...(route.month ? [{ label: monthName(route.month), hash: `#/year/${route.year}/${route.month}` }] : []),
     { label: t('statsTitle') },
   ]);
-  view.appendChild(viewHead(t('statsTitle') + (scopeLabel ? ' · ' + scopeLabel : ''),
-    booksCountText(list.length), headX(() => navigate(navReturn.stats || '#/'))));
+  // R13/F16 · no heading row — the crumbs already say where you are (scope and
+  // all); the X rides the crumb row, so the panels start higher up.
+  $('crumbs').appendChild(headX(() => navigate(navReturn.stats || '#/')));
   if (!list.length) {
     const box = h('div', 'empty');
     box.appendChild(emptyArt('search'));
@@ -2781,9 +2787,10 @@ function applySort(list) { return list.slice().sort(compareBooks(currentSort()))
 function gridTools() {
   const wrap = h('div', 'grid-tools');
   wrap.appendChild(modeSwitch());   // T44 — grid / list / 3D, every mode reachable
-  const label = h('label', 'sort-label');
-  label.appendChild(document.createTextNode(t('sort')));
+  // R13/F17 · no "Sort" text label — the select shows its current value; the
+  // words live in the aria-label and the options themselves.
   const sel = document.createElement('select');
+  sel.setAttribute('aria-label', t('sort'));
   for (const [val, textKey] of SORT_OPTIONS) {
     const opt = document.createElement('option');
     opt.value = val; opt.textContent = t(textKey);
@@ -2791,8 +2798,7 @@ function gridTools() {
   }
   sel.value = SORT_OPTIONS.some(([v]) => v === currentSort()) ? currentSort() : DEFAULT_SORT;
   sel.addEventListener('change', () => { savePrefs({ sort: sel.value }); render(); });
-  label.appendChild(sel);
-  wrap.appendChild(label);
+  wrap.appendChild(sel);
   return wrap;
 }
 
@@ -3032,7 +3038,11 @@ function openBookForm(book) {
 }
 function closeBookForm() {
   formFilledFor = null;                       // discard — the next open refills
-  navigate(navReturn.form || '#/');
+  const r = parseRoute();
+  // R13/F19 · edit ALWAYS returns to its own book detail (deterministic — even
+  // after a reload, when navReturn was never set); add returns to where it was
+  // opened from.
+  navigate(r.name === 'edit' && r.id ? '#/book/' + r.id : (navReturn.form || '#/'));
 }
 
 function renderBookForm(view, route) {
@@ -3053,7 +3063,8 @@ function renderBookForm(view, route) {
     ...(book ? [{ label: book.title || t('untitled'), hash: '#/book/' + book.id }] : []),
     { label: book ? t('editBook') : t('addBook') },
   ]);
-  view.appendChild(viewHead(book ? t('editBook') : t('addBook'), null, headX(closeBookForm)));
+  // R13/F16 · no heading row — the crumbs carry the page name; the X rides them.
+  $('crumbs').appendChild(headX(closeBookForm));
   // refill only when the context changed — typed text survives re-renders
   const fillKey = book ? 'edit:' + book.id : 'add';
   if (formFilledFor !== fillKey) { fillForm(book); formFilledFor = fillKey; }
