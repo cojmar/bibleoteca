@@ -967,6 +967,20 @@ that reads as a **library**, not a flat colour. Fix the layer, not the theme.
     presentation attributes), so each theme draws its empty art in its own
     family. Verified live: papiro library + stats + empty state all green,
     lemn stays brown, `node --check` clean.
+- [x] **F35 — papiro's group backgrounds must belong to the theme** (2026-12-31)
+  - „la papirus trebuie sa mai lucram backgroundul grupelor nu prea e din tema"
+  - Correct: papiro was the ONE theme with no `--card-tex` — its group tiles
+    were flat near-white ivory, generic white cards parked on the papyrus
+    field (lemn gets grain + carved frame, carbon brushed steel + rivets,
+    sticla gloss — papiro had nothing). The card surfaces are now aged
+    PAPER: `--card #fbf7ec → #f8f1de` (warmer cream) + a fine two-direction
+    reed weave (the field's broad weave at sheet scale, ~6% alpha, mismatched
+    periods so it never moirés) + shaded sheet edges (`.13` — the edges carry
+    the card/field separation, both surfaces being warm cream now) + a firmer
+    hairline. One token swap fixes EVERY card surface at once (group tiles,
+    book cards, detail, stats panels, form, popover — they all paint
+    `--card-tex`). Verified live: library + stats — sheets read as papyrus,
+    texture consistent across tiles, no moiré, green + covers still legible.
 
 ## Appendix — v1 spec (archived, verbatim)
 

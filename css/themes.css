@@ -45,7 +45,12 @@
     color-scheme: light;
     --bg-art: url('../assets/themes/papiro.svg');
     --bg: #dcc488; --bg-top: #efe0b0; --bg-bot: #c2a468;   /* mirrors the papyrus asset */
-    --card: #fbf7ec; --card-line: rgba(122, 96, 58, .20);
+    /* F35 · the cards were flat near-white ivory — generic white cards parked
+       on the papyrus field. They are now aged PAPER: a warmer cream + a fine
+       two-direction reed weave (the field's broad weave, at sheet scale) +
+       shaded sheet edges, so a group tile reads as a papyrus sheet, not a
+       card. The weave stays under ~6% alpha: text + covers keep reading. */
+    --card: #f8f1de; --card-line: rgba(122, 96, 58, .20);
     --surface: rgba(251, 247, 236, .85);
     --topbar: rgba(240, 232, 214, .82);
     --ink: #3b3222; --muted: #5f523c;
@@ -67,7 +72,17 @@
     --shadow-2: 0 4px 14px rgba(122, 96, 58, .22);
     --shadow-rgb: 122, 96, 58;
     --ring: rgba(74, 111, 44, .25);
-    --card-frame: inset 0 0 0 1px rgba(122, 96, 58, .14), inset 0 1px 0 rgba(255, 252, 240, .55);
+    --card-frame: inset 0 0 0 1px rgba(122, 96, 58, .19), inset 0 1px 0 rgba(255, 252, 240, .55);
+    /* the sheet: horizontal reed strips crossed by vertical bands (slightly
+       different periods so the weave never moirés) + the sheet's shaded
+       left/right edges — the same recipe lemn uses for its grain panels.
+       The edges carry the card/field separation (both surfaces are warm
+       cream now): the shading does the work the shadow alone can't. */
+    --card-tex: repeating-linear-gradient(0deg, rgba(146, 112, 60, .06) 0 1px, transparent 1px 6px,
+        rgba(255, 250, 236, .38) 6px 7px, transparent 7px 13px),
+      repeating-linear-gradient(90deg, rgba(146, 112, 60, .05) 0 1px, transparent 1px 8px,
+        rgba(255, 250, 236, .32) 8px 9px, transparent 9px 17px),
+      linear-gradient(90deg, rgba(140, 106, 56, .13), transparent 5%, transparent 95%, rgba(140, 106, 56, .13));
   }
   /* R19/R21/R22 · Sticla — WINDOWS-7 GLASS: the chrome is OPAQUE frost (top
      bar, chips, inputs, popover — --topbar/--ctl) and the CARDS are the glass:
