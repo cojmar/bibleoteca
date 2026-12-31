@@ -35,9 +35,12 @@
     --ring: rgba(95, 163, 227, .22);
     --card-frame: inset 0 1px 0 rgba(255, 255, 255, .07);
   }
-  /* T37/R21 · Papiro — PAPYRUS: a woven sheet of reed strips (vertical stalks
-     crossed by horizontal bands) in straw gold, ivory cards, sepia ink,
-     leather-brown accents. */
+  /* T37/R21/F34 · Papiro — PAPYRUS: a woven sheet of reed strips (vertical
+     stalks crossed by horizontal bands) in straw gold, ivory cards, sepia
+     ink, REED-GREEN accents — the fresh papyrus stalk (Egyptian wadj).
+     F34: R21–R24 kept it on leather brown, the SAME family as lemn (the two
+     even shared #8a5a28); every theme now owns one family — green is
+     papiro's, brown lemn's, blue lumina/noapte, teal sticla, gray carbon. */
   html[data-theme="papiro"] {
     color-scheme: light;
     --bg-art: url('../assets/themes/papiro.svg');
@@ -47,13 +50,14 @@
     --topbar: rgba(240, 232, 214, .82);
     --ink: #3b3222; --muted: #5f523c;
     --line: rgba(122, 96, 58, .24);
-    --accent: #a8763e; --accent-2: #c19a5f; --accent-soft: #f0e6d0;
-    --banner: #8a5a28;
-    --primary-a: #7a5a30; --primary-b: #5f4522; --primary-ink: #fbf7ec;
+    --accent: #5c8a3c; --accent-2: #8fb56a; --accent-soft: #e9f0da;
+    --banner: #4a6f2c;
+    --primary-a: #4a6f2c; --primary-b: #365219; --primary-ink: #fbf7ec;
     --badge-bg: #f4edda; --badge-ink: #5a4630; --badge-line: rgba(122, 96, 58, .20);
-    --danger: #b0563f; --danger-soft: #f3e2da; --danger-line: #e0c4b8;
-    --stat-a: #7a5a30; --stat-b: #563d1e; --stat-ink: #fbf7ec;
+    --danger: #b0563f; --danger-soft: #f3e2da; --danger-line: #e0c4b8;   /* terracotta stays — complementary to the reed green now */
+    --stat-a: #5c8a3c; --stat-b: #3d6122; --stat-ink: #fbf7ec;
     --pie-unread: #a5947a;
+    --logo-1: #a9c483; --logo-2: #5c8a3c; --logo-3: #33511c;   /* reed spines, not lumina's blue */
     --wash-1: rgba(255, 250, 235, .50);
     --wash-2: rgba(150, 120, 70, .16);
     --wash-3: rgba(255, 250, 235, .30);
@@ -62,7 +66,7 @@
     --shadow-1: 0 1px 3px rgba(122, 96, 58, .14);
     --shadow-2: 0 4px 14px rgba(122, 96, 58, .22);
     --shadow-rgb: 122, 96, 58;
-    --ring: rgba(138, 90, 40, .25);
+    --ring: rgba(74, 111, 44, .25);
     --card-frame: inset 0 0 0 1px rgba(122, 96, 58, .14), inset 0 1px 0 rgba(255, 252, 240, .55);
   }
   /* R19/R21/R22 · Sticla — WINDOWS-7 GLASS: the chrome is OPAQUE frost (top

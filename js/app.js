@@ -121,24 +121,28 @@ function generatedCover(b, ctx) {
 }
 
 // Empty-state illustrations (hand-drawn SVG scenes, two-tone).
+// F34: the blues were hardcoded (lumina's palette forced onto every theme) —
+// they now ride the theme's own logo/accent tokens, so each theme draws its
+// empty art in its own family. var() goes through the style attribute (it is
+// not reliable inside SVG presentation attributes).
 const ART_LIBRARY = '<svg viewBox="0 0 150 104" fill="none" aria-hidden="true">'
-  + '<rect x="27" y="76" width="76" height="15" rx="3.5" fill="#1b3a5c" opacity=".85"/>'
-  + '<rect x="34" y="61" width="66" height="15" rx="3.5" fill="#2f7fd6" opacity=".9"/>'
-  + '<rect x="30" y="46" width="60" height="15" rx="3.5" fill="#7fb3e3" opacity=".95"/>'
+  + '<rect x="27" y="76" width="76" height="15" rx="3.5" style="fill:var(--logo-3)" opacity=".85"/>'
+  + '<rect x="34" y="61" width="66" height="15" rx="3.5" style="fill:var(--logo-2)" opacity=".9"/>'
+  + '<rect x="30" y="46" width="60" height="15" rx="3.5" style="fill:var(--logo-1)" opacity=".95"/>'
   + '<path d="M42 30c8.5-5.5 19-5.5 26.5 0 7.5-5.5 18-5.5 26.5 0v9.5c-8.5-5.5-19-5.5-26.5 0-7.5-5.5-18-5.5-26.5 0z" fill="#fff" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>'
   + '<path d="M68.5 30v9.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>'
-  + '<path d="m112 22 2.2 5.8 5.8 2.2-5.8 2.2-2.2 5.8-2.2-5.8-5.8-2.2 5.8-2.2z" fill="#4a90e2"/>'
-  + '<circle cx="124" cy="44" r="2.4" fill="#2f7fd6"/>'
-  + '<circle cx="20" cy="52" r="2" fill="#7fb3e3" opacity=".8"/>'
+  + '<path d="m112 22 2.2 5.8 5.8 2.2-5.8 2.2-2.2 5.8-2.2-5.8-5.8-2.2 5.8-2.2z" style="fill:var(--accent)"/>'
+  + '<circle cx="124" cy="44" r="2.4" style="fill:var(--logo-2)"/>'
+  + '<circle cx="20" cy="52" r="2" style="fill:var(--logo-1)" opacity=".8"/>'
   + '</svg>';
 const ART_SEARCH = '<svg viewBox="0 0 150 104" fill="none" aria-hidden="true">'
-  + '<rect x="26" y="52" width="62" height="38" rx="4" fill="#2f7fd6" opacity=".28"/>'
+  + '<rect x="26" y="52" width="62" height="38" rx="4" style="fill:var(--logo-2)" opacity=".28"/>'
   + '<rect x="26" y="52" width="62" height="38" rx="4" stroke="currentColor" stroke-width="2.4"/>'
   + '<path d="M33 52v38" stroke="currentColor" stroke-width="2.4"/>'
   + '<circle cx="84" cy="42" r="24" fill="rgba(255,255,255,.72)" stroke="currentColor" stroke-width="3"/>'
   + '<path d="m101 59 15 15" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>'
-  + '<path d="m84 30 1.8 4.7 4.7 1.8-4.7 1.8L84 43l-1.8-4.7-4.7-1.8 4.7-1.8z" fill="#4a90e2"/>'
-  + '<circle cx="112" cy="26" r="2.2" fill="#2f7fd6"/>'
+  + '<path d="m84 30 1.8 4.7 4.7 1.8-4.7 1.8L84 43l-1.8-4.7-4.7-1.8 4.7-1.8z" style="fill:var(--accent)"/>'
+  + '<circle cx="112" cy="26" r="2.2" style="fill:var(--logo-2)"/>'
   + '</svg>';
 function emptyArt(kind) {
   const wrap = h('div', 'empty-art');

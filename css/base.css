@@ -20,8 +20,8 @@
        swaps the whole set. Six curated themes, user-selectable + persisted
        (never OS-driven, so every device shows the same chosen look):
        biblioteca = icy watercolor blue (default, R21: named Lumina) · noapte = dark reading room ·
-       papiro = warm old-library parchment · sticla = glossy translucent glass ·
-       lemn = plank wood · carbon = forged carbon. */
+       papiro = woven papyrus reed, reed-green accents (F34) · sticla = glossy translucent glass ·
+       lemn = plank wood · carbon = forged carbon. One accent family per theme. */
     --bg: #aecbe6;                 /* field base */
     --bg-top: #d0e2f2;             /* field gradient — light from above */
     --bg-bot: #85a7c9;             /* field gradient — depth below */

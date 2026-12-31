@@ -945,6 +945,28 @@ that reads as a **library**, not a flat colour. Fix the layer, not the theme.
   - The sort select's caret was a hardcoded blue-gray data-URL chevron on
     EVERY theme (near-invisible on the dark ones) — it's now a
     `var(--muted)` caret on a `.select-wrap` ::after, correct on all six.
+- [x] **F34 — the themes must each own a colour family (papiro ≠ lemn)** (2026-12-31)
+  - „temele noatre trebuiau sa fie variate si diferite cumva ai refolosit
+    culori de exemplu papirus si wood au acelasi culori de accent nu e ok"
+  - Correct: papiro wore leather-brown on the same warm family as lemn — the
+    two even shared the exact `#8a5a28` (papiro's `--banner` = lemn's
+    `--accent`) — and papiro still inherited lumina's blue logo spines.
+    Papiro moved to **reed green** (the fresh papyrus stalk, Egyptian
+    *wadj*): `--accent #5c8a3c` / `--banner #4a6f2c`, deep-reed primary +
+    stats gradients (`--stat-a/b #5c8a3c/#3d6122` — the dark end still
+    carries the read identity, the F29 lesson), reed logo spines, green
+    focus ring; danger stays terracotta (now complementary, not a cousin),
+    the straw-gold field / ivory cards / sepia structural lines untouched.
+    Family map, one family per theme: lumina icy blue · noapte dark navy ·
+    sticla teal glass · **papiro reed green** · lemn wood brown · carbon
+    gray — no two themes share an accent family any more.
+  - Same disease, smaller spot: the empty-state illustrations had lumina's
+    blues HARDCODED (`#2f7fd6` / `#7fb3e3` / `#1b3a5c` / `#4a90e2`) — every
+    theme drew them in blue. They now ride the theme's own `--logo-1/2/3` +
+    `--accent` tokens (via `style="fill:var(…)"`; var() is unreliable in SVG
+    presentation attributes), so each theme draws its empty art in its own
+    family. Verified live: papiro library + stats + empty state all green,
+    lemn stays brown, `node --check` clean.
 
 ## Appendix — v1 spec (archived, verbatim)
 
