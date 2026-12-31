@@ -1684,6 +1684,8 @@ function parseRoute() {
     }
     return { name: 'stats' };
   }
+  if (parts[0] === 'add') return { name: 'add' };   // F11 — the add-book form page
+  if (parts[0] === 'edit' && parts[1]) return { name: 'edit', id: parts[1] };   // F11 — edit form page
   if (parts[0] === 'year' && parts[1] && /^\d{4}$/.test(parts[1])) {
     if (parts[2] && /^\d{1,2}$/.test(parts[2])) return { name: 'month', year: parts[1], month: Number(parts[2]) };
     return { name: 'year', year: parts[1] };
