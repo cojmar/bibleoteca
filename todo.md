@@ -701,6 +701,23 @@ that reads as a **library**, not a flat colour. Fix the layer, not the theme.
   - Verified live: tile „Adăugate" + icon, sub-lines „N cărți adăugate",
     singular „1 carte adăugată", no cell overflow, zero console errors.
 
+- [x] **F29 — the pies' 3D reads on every theme** (2026-12-31)
+  - „Culorile la pies trebuie lucrate pe toate temele — nu se distinge partea
+    cilindrică pentru că folosește culori prea asemănătoare, nu dă un efect 3D
+    corect." One material per slice + a 0.95 ambient washed the cylinder flat:
+    the rim looked identical to the top face.
+  - **Two materials per slice** via ExtrudeGeometry's groups (0 = caps, 1 =
+    wall + bevel): the caps keep the slice colour, the cylindrical wall gets a
+    distinctly darker shade derived from it — so it adapts to every theme.
+  - **Lighting reworked** — ambient 0.95 → 0.68 + key light 0.8 → 0.95: the top
+    face stays at its true colour and the curved rim gets a light gradient.
+  - **noapte's `--stat-b`** #1a2c40 → #3d78aa — the old dark-navy read slice
+    nearly vanished into the dark card; **unread opacity** 0.4 → 0.62 so the
+    rim is solid and single-slice pies (a 100% unread year) no longer read flat.
+  - Verified live on biblioteca / noapte / papiro, hero + grid: solid 3D
+    cylinder, rim clearly darker, slices separated + contrasting, no flat or
+    washed-out pies, zero console errors.
+
 ## Appendix — v1 spec (archived, verbatim)
 
 ````markdown

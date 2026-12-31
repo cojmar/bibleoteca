@@ -72,7 +72,7 @@
     --primary-a: #4a8ed0; --primary-b: #3672b2; --primary-ink: #ffffff;
     --badge-bg: #2a3947; --badge-ink: #dce7f1; --badge-line: rgba(255, 255, 255, .14);
     --danger: #e08573; --danger-soft: #3a2a28; --danger-line: #5a3a34;
-    --stat-a: #2c4a68; --stat-b: #1a2c40; --stat-ink: #eaf1f8;
+    --stat-a: #2c4a68; --stat-b: #3d78aa; --stat-ink: #eaf1f8;
     --wash-1: rgba(122, 162, 202, .10);
     --wash-2: rgba(0, 0, 0, .32);
     --wash-3: rgba(122, 162, 202, .06);
@@ -2400,8 +2400,11 @@ async function renderPie3d(box, slices) {
   // the disc read as 3D); only the distance adapts.
   const VIEW_DIR = new three.Vector3(0, 2.6, 3.4).normalize();
   const PIE_R = 1.46;   // bounding radius of the disc + rim + bevel
-  scene.add(new three.AmbientLight(0xffffff, 0.95));
-  const dl = new three.DirectionalLight(0xffffff, 0.8);
+  // R16/F29 · lower ambient + stronger key light: the old 0.95 ambient washed
+  // every surface flat; this keeps the top face at its true colour and paints a
+  // light gradient across the curved rim, so the cylinder reads as solid 3D.
+  scene.add(new three.AmbientLight(0xffffff, 0.68));
+  const dl = new three.DirectionalLight(0xffffff, 0.95);
   dl.position.set(3, 6, 4);
   scene.add(dl);
   const pieGroup = new three.Group();
@@ -2429,10 +2432,18 @@ async function renderPie3d(box, slices) {
       depth: 0.42, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02,
       bevelSegments: 2, curveSegments: 72,
     });
-    const mat = new three.MeshLambertMaterial({
+    // R16/F29 · TWO materials via ExtrudeGeometry's groups (0 = caps, 1 = the
+    // cylindrical wall + bevel): the wall gets a distinctly DARKER shade of the
+    // slice colour, so the rim reads as 3D instead of blending into the top
+    // face. Derived from the slice colour → adapts to every theme.
+    const faceMat = new three.MeshLambertMaterial({
       color: sl.color, transparent: sl.opacity < 1, opacity: sl.opacity,
     });
-    const mesh = new three.Mesh(geo, mat);
+    const sideMat = new three.MeshLambertMaterial({
+      color: new three.Color(sl.color).multiplyScalar(0.6),
+      transparent: sl.opacity < 1, opacity: sl.opacity,
+    });
+    const mesh = new three.Mesh(geo, [faceMat, sideMat]);
     mesh.rotation.x = -Math.PI / 2;
     mesh.position.y = -0.21;   // centre the 0.42-thick pie on the origin
     pieGroup.add(mesh);
@@ -2548,7 +2559,9 @@ function renderStats(view, route) {
     cell.appendChild(box);
     renderPie3d(box, [
       { value: readN, color: readColor, opacity: 1 },
-      { value: unreadN, color: unreadColor, opacity: 0.4 },
+      // R16/F29 · 0.62, not 0.4 — a fainter unread washed out its (darker)
+      // rim, so single-slice pies read flat; muted vs read but solid 3D.
+      { value: unreadN, color: unreadColor, opacity: 0.62 },
     ]).then((ok) => {
       if (!ok && box.isConnected) box.replaceChildren(splitBar(readN, unreadN, readN + unreadN));
     });
@@ -2571,7 +2584,7 @@ function renderStats(view, route) {
   p1.appendChild(pieBox);
   renderPie3d(pieBox, [
     { value: read, color: readColor, opacity: 1 },
-    { value: unread, color: unreadColor, opacity: 0.4 },
+    { value: unread, color: unreadColor, opacity: 0.62 },
   ]).then((ok) => {
     if (!ok && pieBox.isConnected) pieBox.replaceChildren(splitBar(read, unread, list.length));
   });
