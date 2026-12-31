@@ -981,6 +981,22 @@ that reads as a **library**, not a flat colour. Fix the layer, not the theme.
     book cards, detail, stats panels, form, popover — they all paint
     `--card-tex`). Verified live: library + stats — sheets read as papyrus,
     texture consistent across tiles, no moiré, green + covers still legible.
+- [x] **F36 — the pies must speak the theme's colours too** (2026-12-31)
+  - „cumva tu nu folosesti culorile astea cand generati pie charts, avem
+    multe pie charts care au acelasi culori si nu respecta culoarea temei
+    si alea fac parte din tema"
+  - The pies DID read their tokens (creation + `recolorPies` on swap —
+    verified live on four themes), but papiro's `--pie-unread` was
+    #a5947a — a grey-taupe NEUTRAL left over from the brown era: the one
+    off-family colour, stamped on EVERY pie (hero + every year/month
+    cell). Audit of all six themes: only papiro's unread was off-family
+    (the other five unread colours already sit inside their theme's
+    family). Papiro's unread is now the theme's OWN light reed
+    (`--accent-2` #8fb56a): deep-green read + light-reed unread — both
+    colours the theme already owns — still lighter-than-read (the F30
+    rule), so the wedges separate; the split-bar segment + legend dots
+    follow the same token. Verified live: hero pie + the whole pie-cell
+    grid — zero taupe left, both greens on-palette.
 
 ## Appendix — v1 spec (archived, verbatim)
 

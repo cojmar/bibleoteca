@@ -61,7 +61,14 @@
     --badge-bg: #f4edda; --badge-ink: #5a4630; --badge-line: rgba(122, 96, 58, .20);
     --danger: #b0563f; --danger-soft: #f3e2da; --danger-line: #e0c4b8;   /* terracotta stays — complementary to the reed green now */
     --stat-a: #5c8a3c; --stat-b: #3d6122; --stat-ink: #fbf7ec;
-    --pie-unread: #a5947a;
+    /* F36 · the unread slice was #a5947a — a grey-taupe NEUTRAL left over
+       from the brown era, the one off-family colour in every papiro pie
+       (hero + every year/month cell). It is now the theme's OWN light reed
+       (--accent-2): the pies are deep-green read + light-reed unread — both
+       colours the theme already owns, still lighter-than-read (the F30 rule),
+       so the wedges separate. The split-bar segment + legend dot follow the
+       same token. */
+    --pie-unread: #8fb56a;
     --logo-1: #a9c483; --logo-2: #5c8a3c; --logo-3: #33511c;   /* reed spines, not lumina's blue */
     --wash-1: rgba(255, 250, 235, .50);
     --wash-2: rgba(150, 120, 70, .16);
