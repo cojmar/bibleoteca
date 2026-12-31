@@ -1936,7 +1936,7 @@ const STRINGS = {
     months: ['January', 'February', 'March', 'April', 'May', 'June',
       'July', 'August', 'September', 'October', 'November', 'December'],
     switchLang: 'Switch language',
-    themeAria: 'Change theme', themeLibrary: 'Library', themeNight: 'Night', themePaper: 'Parchment',
+    themeAria: 'Change theme', themeLibrary: 'Light', themeNight: 'Night', themePaper: 'Papyrus',
     themeGlass: 'Glass', themeWood: 'Wood', themeIron: 'Iron',
   },
   ro: {
@@ -1995,7 +1995,7 @@ const STRINGS = {
     months: ['Ianuarie', 'Februarie', 'Martie', 'Aprilie', 'Mai', 'Iunie',
       'Iulie', 'August', 'Septembrie', 'Octombrie', 'Noiembrie', 'Decembrie'],
     switchLang: 'Schimbă limba',
-    themeAria: 'Schimbă tema', themeLibrary: 'Bibliotecă', themeNight: 'Noapte', themePaper: 'Pergament',
+    themeAria: 'Schimbă tema', themeLibrary: 'Lumina', themeNight: 'Noapte', themePaper: 'Papirus',
     themeGlass: 'Sticlă', themeWood: 'Lemn', themeIron: 'Fier',
   },
 };
@@ -2004,8 +2004,9 @@ let lang = loadPrefs().lang === 'en' ? 'en' : 'ro';   // T23 — Romanian by def
 
 // T37 · themes — user-selectable + persisted in prefs; NEVER OS-driven, so the
 // chosen look is identical on every device. data-theme on <html> swaps the token set.
-const THEMES = ['biblioteca', 'noapte', 'papiro', 'sticla', 'lemn', 'fier'];
-let theme = THEMES.includes(loadPrefs().theme) ? loadPrefs().theme : 'biblioteca';
+const THEMES = ['lumina', 'noapte', 'papiro', 'sticla', 'lemn', 'fier'];
+let savedTheme = loadPrefs().theme === 'biblioteca' ? 'lumina' : loadPrefs().theme;   // R21: the rename
+let theme = THEMES.includes(savedTheme) ? savedTheme : 'lumina';
 
 function t(key, vars) {
   let s = (STRINGS[lang] && STRINGS[lang][key]) || STRINGS.en[key] || key;

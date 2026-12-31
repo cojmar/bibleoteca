@@ -1,6 +1,7 @@
 /* R19/R20 · the theme system — html[data-theme] swaps the WHOLE token set, so
    every theme is self-sufficient on every device (no OS auto-switching).
-   biblioteca = the :root defaults in base.css. Each theme also owns:
+   lumina = the :root defaults in base.css (R21: the default theme is named
+   Lumina/Light). Each theme also owns:
    --bg-art (its material, an external SVG in assets/themes/),
    --card-tex / --surface-blur (card texture + translucency),
    --card-frame (the inset frame rings on card surfaces). */
@@ -34,12 +35,13 @@
     --ring: rgba(95, 163, 227, .22);
     --card-frame: inset 0 1px 0 rgba(255, 255, 255, .07);
   }
-  /* T37 · Papiro — an old library: warm parchment field, ivory cards, sepia
-     ink, leather-brown accents. */
+  /* T37/R21 · Papiro — PAPYRUS: a woven sheet of reed strips (vertical stalks
+     crossed by horizontal bands) in straw gold, ivory cards, sepia ink,
+     leather-brown accents. */
   html[data-theme="papiro"] {
     color-scheme: light;
     --bg-art: url('../assets/themes/papiro.svg');
-    --bg: #e0d3b4; --bg-top: #ece2ca; --bg-bot: #c9ba92;
+    --bg: #dcc488; --bg-top: #efe0b0; --bg-bot: #c2a468;   /* mirrors the papyrus asset */
     --card: #fbf7ec; --card-line: rgba(122, 96, 58, .20);
     --surface: rgba(251, 247, 236, .85);
     --topbar: rgba(240, 232, 214, .82);
@@ -63,18 +65,18 @@
     --ring: rgba(138, 90, 40, .25);
     --card-frame: inset 0 0 0 1px rgba(122, 96, 58, .14), inset 0 1px 0 rgba(255, 252, 240, .55);
   }
-  /* R19/T51 · Sticla — glossy eye candy: a bright aqua field with colourful
-     washes (a lilac aurora included) for the glass to refract; the card
-     surfaces are translucent white panes — blur + saturate, a white rim and
-     a gloss sheen baked at the top (--card-tex + --surface-blur). */
+  /* R19/R21 · Sticla — glossy eye candy, taken seriously: the panes are nearly
+     clear (16% white) over a bold aurora field, blurred hard (22px + saturate
+     2) so the colour structure reads THROUGH them, with a hard specular rim +
+     a diagonal light sweep — the two cues that read as polished glass. */
   html[data-theme="sticla"] {
     color-scheme: light;
     --bg-art: url('../assets/themes/sticla.svg');
     --bg: #79c2d8; --bg-top: #c9ebf4; --bg-bot: #529cb8;   /* mirrors the aurora asset's field */
-    --card: rgba(255, 255, 255, .30);
-    --card-line: rgba(255, 255, 255, .85);
-    --surface: rgba(255, 255, 255, .55);
-    --topbar: rgba(233, 248, 251, .34);
+    --card: rgba(226, 246, 252, .13);   /* clear cool glass — barely there (R21: the white frost read as acrylic) */
+    --card-line: rgba(255, 255, 255, .55);
+    --surface: rgba(255, 255, 255, .38);
+    --topbar: rgba(233, 248, 251, .22);
     --ink: #143240; --muted: #24485a;
     --line: rgba(20, 50, 64, .20);
     --accent: #0e94b2; --accent-2: #58c3d8; --accent-soft: rgba(255, 255, 255, .58);
@@ -94,12 +96,15 @@
     --shadow-2: 0 4px 14px rgba(14, 62, 82, .20);
     --ring: rgba(10, 127, 156, .22);
     --logo-1: #9fd8e8; --logo-2: #2fa8c4; --logo-3: #14586e;
-    /* the gloss: a specular rim at the very top + a bright sheen fading out —
-       painted on every card, so every pane reads as polished glass */
-    --card-tex: linear-gradient(180deg, rgba(255, 255, 255, .98) 0 2.5px, rgba(255, 255, 255, .50) 4.5%,
-      rgba(255, 255, 255, .16) 26%, rgba(255, 255, 255, .04) 48%, rgba(255, 255, 255, 0) 62%);
-    --card-frame: inset 0 1px 0 rgba(255, 255, 255, .9), inset 0 0 26px rgba(255, 255, 255, .16);
-    --surface-blur: blur(18px) saturate(1.9);
+    /* the gloss (R21): a hard specular rim + a BROAD diagonal light sweep ON
+       the pane, and a directional edge light (bright top-left, dim bottom-
+       right) — reflections, not an all-around neon rim */
+    --card-tex: linear-gradient(180deg, rgba(255, 255, 255, .9) 0 2px, rgba(255, 255, 255, .32) 3.5%,
+        rgba(255, 255, 255, .06) 16%, rgba(255, 255, 255, 0) 38%),
+      linear-gradient(115deg, transparent 24%, rgba(255, 255, 255, .3) 42%, rgba(255, 255, 255, .06) 56%, transparent 70%);
+    --card-frame: inset 1px 1px 0 rgba(255, 255, 255, .6), inset -1px -1px 0 rgba(14, 58, 78, .14),
+      inset 0 0 30px rgba(255, 255, 255, .1);
+    --surface-blur: blur(20px) saturate(1.9);
   }
   /* R19/T52 · Lemn — everything carved from wood: the body is a plank wall
      (dark seams + fine horizontal grain), the cards are lighter pine panels

@@ -841,6 +841,41 @@ that reads as a **library**, not a flat colour. Fix the layer, not the theme.
     biblioteca = none. The group-label pills get a light-from-above gradient
     on every theme.
 
+### Theme round 21 (2026-12-31) — Lumina · clear glass · papyrus
+
+- [x] **T59 — The light theme is named Lumina (EN: Light)** (2026-12-31)
+  - „Tema bibleoteca trebuie numită în 'Lumina', light pe englezește."
+  - The theme key renamed `biblioteca` → `lumina` everywhere (THEMES, the
+    picker, `--bg-art` → `assets/themes/lumina.svg`, prefs) with a migration
+    for the old saved value; the picker names are **Lumina/Light** and
+    **Papirus/Papyrus** (the parchment theme was renamed with T61).
+
+- [x] **T60 — sticla finally reads as GLASS: the clear-glass recipe** (2026-12-31)
+  - „Tema de sticlă tot nu are transparență și tot nu pare a fi de sticlă și
+    tot nu pare glossy." Three rejections, and the diagnosis each time: the
+    WHITE FROST read as acrylic, the blur had no fine structure to chew on,
+    the specular sweep lived on the background instead of the panes, and the
+    opaque covers + solid pills broke the material.
+  - The final recipe: **clear cool-tinted panes** (13% `rgba(226,246,252)` —
+    the white frost is gone), **fine structure in the field** (thin bright
+    streaks at varied angles + small dense orbs — the 20px blur smears them
+    into visible colour bands), a **broad diagonal light sweep ON the panes**
+    + a hard specular top rim, a **directional edge light** (bright top-left,
+    dim bottom-right — not an all-around neon rim), and **ONE material**:
+    the covers at 78% opacity (the field bleeds through them) + translucent
+    label pills (banner color at 66–86% + a 6px blur). Verified: 8.5/10
+    desktop + 8.5–9/10 phone — „reads as glass end to end".
+
+- [x] **T61 — papiro becomes PAPYRUS: a woven reed sheet** (2026-12-31)
+  - „Tema pergament ar trebui să simuleze un papirus, mai trebuie lucrată."
+  - The parchment fibre was replaced by a real papyrus weave: **broad reed
+    stalks** (48px, three straw tones, strong seams + per-stalk fibre)
+    crossed by horizontal bands, all **wobbaled by a displacement filter**
+    (organic, not graph paper), a **second reed pattern at a different scale**
+    overlaid (two repeats beat one — the digital-tiling tell is gone), heavy
+    mottling + six foxing stains, straw-gold field tokens to match.
+    Verified: 7.5/10 — „convincingly woven papyrus".
+
 ## Appendix — v1 spec (archived, verbatim)
 
 ````markdown

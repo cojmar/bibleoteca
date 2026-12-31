@@ -19,7 +19,7 @@
     /* T37/R19 · theme tokens — every color the UI consumes; html[data-theme]
        swaps the whole set. Six curated themes, user-selectable + persisted
        (never OS-driven, so every device shows the same chosen look):
-       biblioteca = icy watercolor blue (default) · noapte = dark reading room ·
+       biblioteca = icy watercolor blue (default, R21: named Lumina) · noapte = dark reading room ·
        papiro = warm old-library parchment · sticla = glossy translucent glass ·
        lemn = plank wood · fier = forged iron. */
     --bg: #aecbe6;                 /* field base */
@@ -59,7 +59,7 @@
     --scrim-soft: rgba(24, 36, 48, .55);
     --sheen: rgba(255, 255, 255, .25);
     --logo-1: #7fb3e3; --logo-2: #2f7fd6; --logo-3: #1b3a5c;
-    --bg-art: url('../assets/themes/biblioteca.svg');   /* the theme's material — external SVG */
+    --bg-art: url('../assets/themes/lumina.svg');   /* the theme's material — external SVG */
     --card-tex: none;       /* texture painted ON card surfaces — grain / sheen */
     --surface-blur: none;   /* backdrop blur for translucent surfaces (glass) */
     --card-frame: none;     /* inset frame rings on card surfaces — carved / riveted / rimmed */
@@ -476,7 +476,14 @@
   /* R20 · sticla — the covers sit UNDER glass: a hint of the aurora field
      bleeds through them, so the whole page reads as one glass surface. */
   html[data-theme="sticla"] .collage img,
-  html[data-theme="sticla"] .collage .gen-cover { opacity: .9; }
+  html[data-theme="sticla"] .collage .gen-cover { opacity: .78; }
+  /* R21 · the label pills share the glass: a translucent banner over a small
+     blur, so the whole surface behaves like ONE material */
+  html[data-theme="sticla"] .group-label {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--banner) 66%, transparent),
+      color-mix(in srgb, var(--banner) 86%, transparent));
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  }
 
   /* T31 · collage = a 6-column subgrid with explicit placement: uniform cover
      sizes and leftover rows centered — 5 books render 3 + a centered pair,
