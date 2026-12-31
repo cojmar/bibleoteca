@@ -797,6 +797,50 @@ that reads as a **library**, not a flat colour. Fix the layer, not the theme.
     boot as before. Verified: every theme at phone AND desktop widths, the
     pies recolor on swap (F31 machinery), zero console errors.
 
+### Theme round 20 (2026-12-31) — the file split + real materials
+
+- [x] **T55 — The single file is split: css/ + js/ + assets/** (2026-12-31)
+  - „Asset-uri cu fișiere externe, nu hardcodări — 1 file deja proiectul
+    crește și nu se mai poate avansa așa."
+  - `index.html` (4078 → 139 lines) is now a skeleton: two stylesheet links +
+    the import map + `<script type="module" src="js/app.js">`. The inline
+    `<style>` split into **`css/base.css`** (tokens, the backdrop recipe,
+    layout + every component) and **`css/themes.css`** (the six
+    `html[data-theme]` blocks — the theme system as its own file); the module
+    moved verbatim to **`js/app.js`** (`node --check` directly). Font URLs
+    rebased to `../fonts/`; `server.js` serves `.css`/`.js`/`.svg` (svg +
+    html revalidate every load — assets change often during styling rounds).
+
+- [x] **T56 — Every theme owns a MATERIAL: external SVG background assets** (2026-12-31)
+  - „Nu avem nici acum background-uri și totul este foarte simplu."
+  - New token **`--bg-art`** — each theme's material is a real SVG file in
+    `assets/themes/` (1600×1000, `background-size: cover`), painted UNDER the
+    paper grain + spine texture + washes + vignette (which now light the
+    material instead of a flat gradient): biblioteca = icy watercolor washes;
+    noapte = navy + lamp glow + dust; papiro = parchment fibre + foxing
+    stains; sticla = the aurora field; lemn = a plank wall (alternating tones,
+    turbulence grain, bevelled seams, knots); fier = brushed iron with a
+    masked-brush forge read. `--planks` is gone — the assets replaced it.
+
+- [x] **T57 — sticla finally reads as GLASS** (2026-12-31)
+  - „Sticla nu prea arată a sticlă, nu vad transparențe la carduri, numai
+    efect de sticlă și eye candy." The old field was too pale for the blur to
+    have anything to chew on — the glass had nothing to refract.
+  - The aurora asset carries bold teal/lilac/cyan orbs (dense cores that
+    survive `blur(18px) saturate(1.9)`) + diagonal light streaks; the field
+    tokens deepened to match; the white wash veils dropped; the topbar is
+    34% transparent; the covers sit at 90% opacity — books UNDER glass, so
+    the whole page reads as one glass surface.
+
+- [x] **T58 — Frames + eye candy on every card surface** (2026-12-31)
+  - „Cu poze cu rame cu transparente când e cazul."
+  - New token **`--card-frame`** (inset rings appended to every card
+    surface's shadow list): sticla = a bright glass rim + inner glow; lemn =
+    a carved double frame (dark inset + light edge); fier = a bevel + four
+    corner rivets painted into `--card-tex`; noapte/papiro = a hairline;
+    biblioteca = none. The group-label pills get a light-from-above gradient
+    on every theme.
+
 ## Appendix — v1 spec (archived, verbatim)
 
 ````markdown

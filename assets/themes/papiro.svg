@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <!-- R20 · papiro — old-library parchment: warm gradient, horizontal fibre
+       noise and two aged stains in the corners. -->
+  <defs>
+    <linearGradient id="pap" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ece2ca"/>
+      <stop offset=".46" stop-color="#e0d3b4"/>
+      <stop offset="1" stop-color="#c9ba92"/>
+    </linearGradient>
+    <filter id="fib" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".012 .05" numOctaves="4" seed="8"/>
+      <feColorMatrix values="0 0 0 0 .45  0 0 0 0 .36  0 0 0 0 .22  0 0 0 .5 0"/>
+    </filter>
+    <radialGradient id="stain"><stop offset="0" stop-color="#b09a6e" stop-opacity=".32"/><stop offset="1" stop-color="#b09a6e" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#pap)"/>
+  <rect width="1600" height="1000" filter="url(#fib)" opacity=".7"/>
+  <!-- foxing: tonal blotches so the sheet reads aged, not woven -->
+  <ellipse cx="700" cy="380" rx="300" ry="200" fill="url(#stain)"/>
+  <ellipse cx="1150" cy="720" rx="260" ry="180" fill="url(#stain)" opacity=".7"/>
+  <ellipse cx="120" cy="80" rx="380" ry="260" fill="url(#stain)"/>
+  <ellipse cx="1520" cy="920" rx="420" ry="280" fill="url(#stain)"/>
+</svg>

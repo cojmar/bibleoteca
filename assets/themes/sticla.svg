@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <!-- R20 · sticla — the aurora glass field, round 2: ambient orbs PLUS small
+       DENSE orbs with hard cores (the backdrop-filter needs distinct colour
+       patches to smear — soft-only orbs blur into uniformity) and brighter
+       light streaks. -->
+  <defs>
+    <linearGradient id="aqua" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c9ebf4"/>
+      <stop offset=".46" stop-color="#79c2d8"/>
+      <stop offset="1" stop-color="#529cb8"/>
+    </linearGradient>
+    <radialGradient id="o1"><stop offset="0" stop-color="#54c8e0" stop-opacity=".65"/><stop offset="1" stop-color="#54c8e0" stop-opacity="0"/></radialGradient>
+    <radialGradient id="o2"><stop offset="0" stop-color="#b9a8ff" stop-opacity=".62"/><stop offset="1" stop-color="#b9a8ff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="o3"><stop offset="0" stop-color="#8fe6df" stop-opacity=".55"/><stop offset="1" stop-color="#8fe6df" stop-opacity="0"/></radialGradient>
+    <radialGradient id="o4"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="o5"><stop offset="0" stop-color="#f2b8d9" stop-opacity=".42"/><stop offset="1" stop-color="#f2b8d9" stop-opacity="0"/></radialGradient>
+    <!-- dense orbs: a hard-ish core that survives the blur -->
+    <radialGradient id="d1"><stop offset="0" stop-color="#2fb9d8" stop-opacity=".85"/><stop offset=".55" stop-color="#2fb9d8" stop-opacity=".5"/><stop offset="1" stop-color="#2fb9d8" stop-opacity="0"/></radialGradient>
+    <radialGradient id="d2"><stop offset="0" stop-color="#a48cff" stop-opacity=".8"/><stop offset=".55" stop-color="#a48cff" stop-opacity=".45"/><stop offset="1" stop-color="#a48cff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="d3"><stop offset="0" stop-color="#6fe0d4" stop-opacity=".8"/><stop offset=".55" stop-color="#6fe0d4" stop-opacity=".45"/><stop offset="1" stop-color="#6fe0d4" stop-opacity="0"/></radialGradient>
+    <radialGradient id="d4"><stop offset="0" stop-color="#ffffff" stop-opacity=".85"/><stop offset=".55" stop-color="#ffffff" stop-opacity=".4"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="streak" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#aqua)"/>
+  <!-- ambient washes -->
+  <ellipse cx="1150" cy="180" rx="560" ry="360" fill="url(#o2)"/>
+  <ellipse cx="380" cy="620" rx="520" ry="340" fill="url(#o1)"/>
+  <ellipse cx="900" cy="820" rx="480" ry="300" fill="url(#o3)"/>
+  <ellipse cx="150" cy="140" rx="420" ry="280" fill="url(#o4)"/>
+  <ellipse cx="1380" cy="760" rx="380" ry="260" fill="url(#o5)"/>
+  <!-- dense orbs — placed where the cards sit, so the glass refracts colour -->
+  <ellipse cx="1050" cy="240" rx="240" ry="180" fill="url(#d2)"/>
+  <ellipse cx="330" cy="330" rx="200" ry="160" fill="url(#d1)"/>
+  <ellipse cx="700" cy="640" rx="220" ry="160" fill="url(#d3)"/>
+  <ellipse cx="1420" cy="420" rx="180" ry="150" fill="url(#d4)"/>
+  <ellipse cx="620" cy="150" rx="150" ry="110" fill="url(#d4)" opacity=".75"/>
+  <!-- diagonal light streaks — the glass reflections -->
+  <g transform="rotate(-24 800 500)">
+    <rect x="-200" y="180" width="2000" height="90" fill="url(#streak)"/>
+    <rect x="-200" y="560" width="2000" height="55" fill="url(#streak)" opacity=".75"/>
+  </g>
+</svg>

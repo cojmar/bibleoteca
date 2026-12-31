@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <!-- R20 · lemn — the plank wall: six planks in alternating tones, two
+       turbulence grain passes (dark fibre + light speck), bevelled seams
+       (dark line + a light edge catching it) and a few knots. -->
+  <defs>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".012 .11" numOctaves="4" seed="3"/>
+      <feColorMatrix values="0 0 0 0 .30  0 0 0 0 .18  0 0 0 0 .07  0 0 0 .55 0"/>
+    </filter>
+    <filter id="grain2" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".02 .3" numOctaves="2" seed="9"/>
+      <feColorMatrix values="0 0 0 0 1  0 0 0 0 .92  0 0 0 0 .78  0 0 0 .3 0"/>
+    </filter>
+  </defs>
+  <rect width="1600" height="1000" fill="#b8905c"/>
+  <!-- alternating plank tones -->
+  <rect y="0" width="1600" height="167" fill="#c49a66"/>
+  <rect y="167" width="1600" height="166" fill="#a8815a" opacity=".35"/>
+  <rect y="333" width="1600" height="167" fill="#c49a66" opacity=".55"/>
+  <rect y="500" width="1600" height="167" fill="#a8815a" opacity=".3"/>
+  <rect y="667" width="1600" height="166" fill="#caa26e" opacity=".5"/>
+  <rect y="833" width="1600" height="167" fill="#9c7748" opacity=".3"/>
+  <rect width="1600" height="1000" filter="url(#grain)" opacity=".55"/>
+  <rect width="1600" height="1000" filter="url(#grain2)" opacity=".18"/>
+  <!-- bevelled seams at every plank boundary -->
+  <g>
+    <rect y="165" width="1600" height="3" fill="#4a2f12" opacity=".55"/>
+    <rect y="168" width="1600" height="2" fill="#f4dcae" opacity=".4"/>
+    <rect y="331" width="1600" height="3" fill="#4a2f12" opacity=".55"/>
+    <rect y="334" width="1600" height="2" fill="#f4dcae" opacity=".4"/>
+    <rect y="498" width="1600" height="3" fill="#4a2f12" opacity=".55"/>
+    <rect y="501" width="1600" height="2" fill="#f4dcae" opacity=".4"/>
+    <rect y="665" width="1600" height="3" fill="#4a2f12" opacity=".55"/>
+    <rect y="668" width="1600" height="2" fill="#f4dcae" opacity=".4"/>
+    <rect y="831" width="1600" height="3" fill="#4a2f12" opacity=".55"/>
+    <rect y="834" width="1600" height="2" fill="#f4dcae" opacity=".4"/>
+  </g>
+  <!-- knots -->
+  <g fill="none" stroke="#5c3a16" opacity=".45">
+    <ellipse cx="420" cy="250" rx="16" ry="10" stroke-width="3"/>
+    <ellipse cx="420" cy="250" rx="7" ry="4" stroke-width="2.5"/>
+    <ellipse cx="1240" cy="590" rx="13" ry="8" stroke-width="2.5"/>
+    <ellipse cx="1240" cy="590" rx="5.5" ry="3" stroke-width="2"/>
+    <ellipse cx="880" cy="920" rx="15" ry="9" stroke-width="3"/>
+    <ellipse cx="880" cy="920" rx="6.5" ry="3.5" stroke-width="2.5"/>
+  </g>
+</svg>

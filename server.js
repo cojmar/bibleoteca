@@ -49,11 +49,13 @@ function serveFile(filePath, res, finish) {
       return;
     }
     const ext = path.extname(filePath).toLowerCase();
+    // HTML + svg revalidate every time (they change often during styling
+    // rounds; both are small and the 304 is cheap), everything else caches.
+    const cc = (ext === '.html' || ext === '.svg') ? 'no-cache' : 'public, max-age=3600';
     res.writeHead(200, {
       'Content-Type': MIME[ext] || 'application/octet-stream',
       'Content-Length': stat.size,
-      // HTML must stay fresh while iterating; assets are immutable per filename.
-      'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=3600',
+      'Cache-Control': cc,
       // Cross-origin isolation: enables SharedArrayBuffer so ONNX Runtime's
       // threaded WASM backend can run. 'credentialless' keeps no-cors external
       // images (Open Library / Google Books covers) loadable without CORP headers.

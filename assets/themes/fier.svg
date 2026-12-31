@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <!-- R20 · fier — forged iron, final: the brush pass is MASKED by a mottle
+       (feComposite "in"), so the machine lines break into patches instead of
+       running unbroken — irregularity wins the gestalt, plus forge blotches,
+       pitting and a broad diagonal sheen. -->
+  <defs>
+    <linearGradient id="iron" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#323941"/>
+      <stop offset=".46" stop-color="#24292f"/>
+      <stop offset="1" stop-color="#15191e"/>
+    </linearGradient>
+    <!-- brush lines, patchy: white streak noise kept only where the mask is -->
+    <filter id="brushMasked" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".004 .38" numOctaves="2" seed="6" result="bn"/>
+      <feColorMatrix in="bn" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .9 0" result="bc"/>
+      <feTurbulence type="fractalNoise" baseFrequency=".016" numOctaves="2" seed="17" result="mn"/>
+      <feColorMatrix in="mn" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.6 -.25" result="mc"/>
+      <feComposite in="bc" in2="mc" operator="in"/>
+    </filter>
+    <filter id="brushDark" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".006 .3" numOctaves="2" seed="14"/>
+      <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .7 0"/>
+    </filter>
+    <filter id="forge" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="3" seed="21"/>
+      <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .7 0"/>
+    </filter>
+    <filter id="pits" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="turbulence" baseFrequency=".14" numOctaves="2" seed="31"/>
+      <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 0"/>
+    </filter>
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset=".36" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#fff" stop-opacity=".15"/>
+      <stop offset=".64" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#iron)"/>
+  <rect width="1600" height="1000" filter="url(#forge)" opacity=".4"/>
+  <rect width="1600" height="1000" filter="url(#brushDark)" opacity=".3"/>
+  <rect width="1600" height="1000" filter="url(#brushMasked)" opacity=".5"/>
+  <rect width="1600" height="1000" filter="url(#pits)" opacity=".14"/>
+  <rect width="1600" height="1000" fill="url(#sheen)"/>
+</svg>
