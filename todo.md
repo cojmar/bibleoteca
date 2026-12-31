@@ -594,6 +594,26 @@ that reads as a **library**, not a flat colour. Fix the layer, not the theme.
     the right — the same pattern as every view. The old filter-bar / count /
     sort rows (three lines of chrome) are gone.
 
+- [x] **F21 — The form page no longer crashes the app** (2026-12-31)
+  - After visiting add/edit, the NEXT render crashed: `view.textContent = ''`
+    detached the form node (it lives inside the old view's card), so
+    `getElementById('book-form')` returned null and `.parentNode` threw —
+    every render after that died, leaving an empty view + a stale breadcrumb
+    (the "empty Add page" and the "X doesn't bring me back").
+  - `render()` now grabs the form reference BEFORE clearing the view and parks
+    it back in `#form-holder`. Verified live: Add → X → library; edit → X /
+    save → the book detail; zero console errors.
+
+- [x] **F22 — The stats button toggles; its X always closes** (2026-12-31)
+  - Pressing stats while already on a stats page re-scoped to the global view
+    AND overwrote `navReturn.stats` with a stats hash — so the X bounced
+    between stats scopes instead of closing ("instead of closing, other stats
+    appear; the X just changes them").
+  - The stats button is now a toggle (on a stats page → back to where stats
+    was opened from), and `navReturn` is only recorded from a DIFFERENT kind
+    of page. Verified live: library ↔ stats; year → scoped stats → X / toggle
+    → the year.
+
 ## Appendix — v1 spec (archived, verbatim)
 
 ````markdown
