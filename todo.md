@@ -614,6 +614,29 @@ that reads as a **library**, not a flat colour. Fix the layer, not the theme.
     of page. Verified live: library ↔ stats; year → scoped stats → X / toggle
     → the year.
 
+### Feedback — Round 14 (2026-12-31)
+
+- [x] **F23 — Statistics: read/unread split everywhere** (2026-12-31)
+  - Per-year / per-month bars split into read + unread; added a second pie
+    (Cumpărate vs Necumpărate). The user rejected the invented "necumpărate"
+    (every book was bought) and asked for the charts to be genuinely 3D +
+    animated in three.js — hence F24.
+
+- [x] **F24 — Statistics reworked: one animated 3D pie + 3D bar charts** (2026-12-31)
+  - **No invented categories.** Every book was bought → the only real split is
+    read vs not-yet-read. Tiles: **Cumpărate (the total) / citite / necitite**;
+    the "Necumpărate" pie is gone.
+  - **ONE animated 3D pie** (read vs unread): ExtrudeGeometry solid sectors
+    (CylinderGeometry wedges were hollow → lumpy edges), swell-in + swing +
+    slow turntable spin. Split-bar fallback without WebGL.
+  - **3D bar charts in three.js** (Pe ani / Pe lună): each column = a
+    BoxGeometry stack, full height = everything bought in that bucket, split
+    read (navy) + not-read-yet (muted); count + label sprites; columns grow in
+    staggered; click drills into the year/month (raycast). Only months that
+    hold books are charted. `stopBar3d()` joins the render cleanup.
+  - Verified live: 14/9/5 tiles, clean 3D pie, 3D year + month columns, zero
+    console errors.
+
 ## Appendix — v1 spec (archived, verbatim)
 
 ````markdown

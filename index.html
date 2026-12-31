@@ -593,6 +593,15 @@
     font-optical-sizing: auto; color: var(--ink); }
   .stat-num-label { font-size: .76rem; color: var(--muted); line-height: 1.3; }
   .pie3d canvas { display: block; width: 100%; height: 210px; }
+  /* R14/F24 · ONE centred pie (read vs unread) + 3D bar-chart columns in
+     three.js; the split bar and the stacked CSS rows are the no-WebGL floor */
+  .stats-panel .pie3d { max-width: 430px; margin-inline: auto; }
+  .bar3d { height: 260px; }
+  .bar3d canvas { display: block; width: 100%; height: 100%; }
+  .bar-fill.split { display: flex; background: none; overflow: hidden; }
+  .bar-seg { height: 100%; }
+  .bar-seg.read { background: linear-gradient(90deg, var(--stat-a), var(--stat-b)); }
+  .bar-seg.unread { background: color-mix(in srgb, var(--ink) 22%, transparent); }
 
   /* ---------------------------------------------------------------- detail card */
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px;
@@ -2352,15 +2361,24 @@ function statsScopeLabel(route) {
   if (route.year) return route.year;
   return '';
 }
-function statBarRow(label, count, max, onClick) {
+// R13/F23 · a STACKED bar — the read part and the unread part of one bucket,
+// so the per-year / per-month panels tell the read-vs-unread story, not just
+// the totals. Bar length = the bucket total; the two colours split it.
+function statBarRowSplit(label, read, unread, max, onClick) {
+  const total = read + unread;
   const row = h('div', 'bar-row' + (onClick ? ' clickable' : ''));
   row.appendChild(h('span', 'bar-label', label));
   const track = h('div', 'bar-track');
-  const fill = h('div', 'bar-fill');
-  fill.style.width = (max ? Math.max(count > 0 ? 3 : 0, Math.round((count / max) * 100)) : 0) + '%';
+  const fill = h('div', 'bar-fill split');
+  fill.style.width = (max ? Math.max(total > 0 ? 3 : 0, Math.round((total / max) * 100)) : 0) + '%';
+  const sr = h('div', 'bar-seg read');
+  sr.style.width = total ? (read / total) * 100 + '%' : '0%';
+  const su = h('div', 'bar-seg unread');
+  su.style.width = total ? (unread / total) * 100 + '%' : '0%';
+  fill.append(sr, su);
   track.appendChild(fill);
   row.appendChild(track);
-  row.appendChild(h('b', 'bar-count', String(count)));
+  row.appendChild(h('b', 'bar-count', String(total)));
   if (onClick) {
     row.tabIndex = 0;
     row.setAttribute('role', 'link');
@@ -2370,15 +2388,27 @@ function statBarRow(label, count, max, onClick) {
   return row;
 }
 
+// R13/F23 · the read/unread colour key, shared by the pie and the bar panels
+function readUnreadLegend(read, unread, total) {
+  const pct = (n) => (total ? Math.round((n / total) * 100) : 0) + '%';
+  const legend = h('div', 'stats-legend');
+  const lr = h('span');
+  lr.appendChild(h('i', 'legend-dot read'));
+  lr.appendChild(document.createTextNode(read + ' ' + t('statsReadWord') + ' · ' + pct(read)));
+  const lu = h('span');
+  lu.appendChild(h('i', 'legend-dot unread'));
+  lu.appendChild(document.createTextNode(unread + ' ' + t('statsUnreadWord') + ' · ' + pct(unread)));
+  legend.append(lr, lu);
+  return legend;
+}
+
 // F10 · a real 3D pie chart — extruded wedge meshes seen from above, on the
 // same lazy three.js as the carousel. Returns true when the canvas is live;
 // false means "use the fallback" (the 2D split bar).
-let c3pie = null;
+let c3pies = [];   // live pie-chart renderers — stopped on every re-render
 function stopPie3d() {
-  if (!c3pie) return;
-  if (c3pie.cleanup) c3pie.cleanup();
-  c3pie.renderer.dispose();
-  c3pie = null;
+  for (const p of c3pies) { if (p.cleanup) p.cleanup(); p.renderer.dispose(); }
+  c3pies = [];
 }
 async function renderPie3d(box, slices) {
   let three;
@@ -2392,23 +2422,41 @@ async function renderPie3d(box, slices) {
   } catch (e) { return false; }   // no WebGL — the split bar is the graceful floor
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   const scene = new three.Scene();
-  const camera = new three.PerspectiveCamera(36, 16 / 9, 0.1, 50);
-  camera.position.set(0, 2.7, 3.3);
-  camera.lookAt(0, -0.1, 0);
-  scene.add(new three.AmbientLight(0xffffff, 0.9));
-  const dl = new three.DirectionalLight(0xffffff, 0.85);
+  const camera = new three.PerspectiveCamera(34, 16 / 9, 0.1, 50);
+  // R13/F23 · pulled back and centred on the disc so the WHOLE pie (top face,
+  // rim and all) sits inside the frustum with room to spare — the old framing
+  // clipped the rim, which is what made it read as a lumpy, half-cut shape.
+  camera.position.set(0, 2.6, 3.4);
+  camera.lookAt(0, 0, 0);
+  scene.add(new three.AmbientLight(0xffffff, 0.95));
+  const dl = new three.DirectionalLight(0xffffff, 0.8);
   dl.position.set(3, 6, 4);
   scene.add(dl);
+  const pieGroup = new three.Group();
+  scene.add(pieGroup);
   const total = slices.reduce((s, x) => s + x.value, 0);
   let a0 = 0;
   for (const sl of slices) {
     if (!sl.value) continue;
     const len = (sl.value / total) * Math.PI * 2;
-    const geo = new three.CylinderGeometry(1.55, 1.55, 0.5, 72, 1, false, a0, len);
+    // R13/F23 · a SOLID sector via ExtrudeGeometry (CylinderGeometry wedges had
+    // no radial faces — hollow, lumpy edges). A tiny bevel lets the rim catch
+    // the light. Laid flat, thickness up.
+    const shape = new three.Shape();
+    shape.moveTo(0, 0);
+    shape.absarc(0, 0, 1.4, a0, a0 + len, false);
+    shape.lineTo(0, 0);
+    const geo = new three.ExtrudeGeometry(shape, {
+      depth: 0.42, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02,
+      bevelSegments: 2, curveSegments: 72,
+    });
     const mat = new three.MeshLambertMaterial({
       color: sl.color, transparent: sl.opacity < 1, opacity: sl.opacity,
     });
-    scene.add(new three.Mesh(geo, mat));
+    const mesh = new three.Mesh(geo, mat);
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.position.y = -0.21;   // centre the 0.42-thick pie on the origin
+    pieGroup.add(mesh);
     a0 += len;
   }
   const sizeIt = () => {
@@ -2419,10 +2467,27 @@ async function renderPie3d(box, slices) {
     camera.updateProjectionMatrix();
   };
   sizeIt();
-  const onResize = () => { if (c3pie && c3pie.renderer === renderer) sizeIt(); };
+  const onResize = () => sizeIt();
   window.addEventListener('resize', onResize);
-  renderer.render(scene, camera);
-  c3pie = { renderer, cleanup: () => window.removeEventListener('resize', onResize) };
+  // R14/F24 · ANIMATED — the pie swells in, swings into place, then keeps a
+  // slow turntable spin so the 3D reads as 3D. The loop dies on the next render.
+  const t0 = performance.now();
+  let raf = 0;
+  const tick = () => {
+    const t = performance.now() - t0;
+    const p = Math.min(1, t / 850);
+    const e = 1 - Math.pow(1 - p, 3);                 // easeOutCubic
+    pieGroup.scale.setScalar(Math.max(0.001, e));
+    pieGroup.rotation.y = (1 - e) * -0.9 + t * 0.0001;
+    renderer.render(scene, camera);
+    raf = requestAnimationFrame(tick);
+  };
+  tick();
+  const settle = setTimeout(() => {   // throttled-raf safety net: land at full size
+    pieGroup.scale.setScalar(1);
+    renderer.render(scene, camera);
+  }, 1000);
+  c3pies.push({ renderer, cleanup: () => { clearTimeout(settle); window.removeEventListener('resize', onResize); cancelAnimationFrame(raf); } });
   return true;
 }
 
@@ -2437,6 +2502,154 @@ function splitBar(read, unread, total) {
   segU.style.width = total ? (unread / total) * 100 + '%' : '0%';
   bar.append(segR, segU);
   return bar;
+}
+
+// R14/F24 · the 3D bar charts (per year / per month). Each column is one
+// bucket: its FULL height = everything bought in that bucket, split into the
+// read part (bottom, banner navy) and the not-read-yet part (top, muted). The
+// columns grow in staggered; click one to drill into that year/month.
+let c3bars = [];
+function stopBar3d() {
+  for (const b of c3bars) { if (b.cleanup) b.cleanup(); b.renderer.dispose(); }
+  c3bars = [];
+}
+
+// a canvas-texture sprite — bucket labels + counts live in the 3D scene so they
+// stay glued to their column at any angle
+function makeTextSprite(three, text, color, px) {
+  const c = document.createElement('canvas');
+  const ctx = c.getContext('2d');
+  const font = `600 ${px}px Inter, system-ui, sans-serif`;
+  ctx.font = font;
+  const w = Math.ceil(ctx.measureText(text).width) + 14;
+  const hh = px + 14;
+  c.width = w; c.height = hh;
+  ctx.font = font;
+  ctx.fillStyle = color;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, w / 2, hh / 2);
+  const tex = new three.CanvasTexture(c);
+  const sp = new three.Sprite(new three.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+  sp.scale.set(w / 95, hh / 95, 1);
+  return sp;
+}
+
+// buckets: [{ label, read, unread, total, onClick }]; colors: { read, unread, ink }
+async function renderBar3d(box, buckets, colors) {
+  let three;
+  try { three = await loadThree(); } catch (e) { return false; }
+  if (!box.isConnected) return false;
+  const canvas = document.createElement('canvas');
+  box.appendChild(canvas);
+  let renderer;
+  try { renderer = new three.WebGLRenderer({ canvas, antialias: true, alpha: true }); }
+  catch (e) { return false; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  const scene = new three.Scene();
+  const n = buckets.length;
+  const maxTotal = Math.max(1, ...buckets.map(b => b.total));
+  const BAR = 0.62, GAP = 0.42, MAXH = 3.1;
+  const span = n * BAR + (n - 1) * GAP;
+  const camera = new three.PerspectiveCamera(38, 16 / 9, 0.1, 100);
+  // R14 · an elevated vantage is what makes the columns read as 3D boxes (tops
+  // and sides catch the light); the distance tracks the row so nothing clips.
+  const dist = Math.max(6, span * 0.9 + 4);
+  camera.position.set(span * 0.04, MAXH * 1.2, dist);
+  camera.lookAt(0, MAXH * 0.45, 0);
+  scene.add(new three.AmbientLight(0xffffff, 0.9));
+  const dl = new three.DirectionalLight(0xffffff, 0.75);
+  dl.position.set(4, 9, 6);
+  scene.add(dl);
+  const matR = new three.MeshLambertMaterial({ color: colors.read });
+  const matU = new three.MeshLambertMaterial({ color: colors.unread, transparent: true, opacity: 0.5 });
+  const groups = [];
+  buckets.forEach((b, i) => {
+    const x = -span / 2 + BAR / 2 + i * (BAR + GAP);
+    const g = new three.Group();
+    g.position.x = x;
+    g.userData.bucket = b;
+    const hR = (b.read / maxTotal) * MAXH;
+    const hU = (b.unread / maxTotal) * MAXH;
+    if (hR > 0.001) {
+      const m = new three.Mesh(new three.BoxGeometry(BAR, hR, BAR), matR);
+      m.position.y = hR / 2;
+      g.add(m);
+    }
+    if (hU > 0.001) {
+      const m = new three.Mesh(new three.BoxGeometry(BAR, hU, BAR), matU);
+      m.position.y = hR + hU / 2;
+      g.add(m);
+    }
+    scene.add(g);
+    groups.push(g);
+    // count above the column + the bucket label under the floor — added to the
+    // scene (never to the scaled group) so they stay readable while it grows
+    if (b.total > 0) {
+      const cnt = makeTextSprite(three, String(b.total), colors.ink, 30);
+      cnt.position.set(x, hR + hU + 0.36, 0);
+      scene.add(cnt);
+    }
+    // full month names get their 3-letter form so neighbours never collide
+    const lab0 = String(b.label);
+    const lab = makeTextSprite(three, lab0.length > 5 ? lab0.slice(0, 3) : lab0, colors.ink, 22);
+    lab.position.set(x, -0.36, 0);
+    scene.add(lab);
+  });
+  const sizeIt = () => {
+    const w = canvas.clientWidth || box.clientWidth || 420;
+    const hh = canvas.clientHeight || 260;
+    renderer.setSize(w, hh, false);
+    camera.aspect = w / hh;
+    camera.updateProjectionMatrix();
+  };
+  sizeIt();
+  const onResize = () => sizeIt();
+  window.addEventListener('resize', onResize);
+  const onClick = (e) => {
+    const r = canvas.getBoundingClientRect();
+    const ray = new three.Raycaster();
+    ray.setFromCamera(new three.Vector2(
+      ((e.clientX - r.left) / r.width) * 2 - 1,
+      -((e.clientY - r.top) / r.height) * 2 + 1), camera);
+    const hits = ray.intersectObjects(groups, true);
+    if (!hits.length) return;
+    let o = hits[0].object;
+    while (o && !o.userData.bucket) o = o.parent;
+    if (o && o.userData.bucket.onClick) o.userData.bucket.onClick();
+  };
+  canvas.addEventListener('click', onClick);
+  canvas.style.cursor = 'pointer';
+  // grow-in, staggered per column
+  const t0 = performance.now();
+  let raf = 0;
+  const DUR = 620, STAG = 70;
+  const tick = () => {
+    const t = performance.now() - t0;
+    let done = true;
+    groups.forEach((g, i) => {
+      const p = Math.min(1, Math.max(0, (t - i * STAG) / DUR));
+      if (p < 1) done = false;
+      g.scale.y = Math.max(0.001, 1 - Math.pow(1 - p, 3));
+    });
+    renderer.render(scene, camera);
+    if (!done) raf = requestAnimationFrame(tick);
+  };
+  tick();
+  // safety net — if requestAnimationFrame is throttled (background tab, headless),
+  // commit the grown state anyway so a column is never left flat
+  const settle = setTimeout(() => {
+    groups.forEach(g => { g.scale.y = 1; });
+    renderer.render(scene, camera);
+  }, DUR + STAG * Math.max(0, n - 1) + 150);
+  c3bars.push({ renderer, cleanup: () => {
+    clearTimeout(settle);
+    window.removeEventListener('resize', onResize);
+    canvas.removeEventListener('click', onClick);
+    cancelAnimationFrame(raf);
+  } });
+  window.__bar3d = { camera, groups, canvas, three };   // debug/testing hook
+  return true;
 }
 
 function renderStats(view, route) {
@@ -2460,10 +2673,9 @@ function renderStats(view, route) {
 
   const read = list.filter(b => b.readOn).length;
   const unread = list.length - read;
-  const purchased = list.filter(b => b.purchasedOn).length;
-  const pct = (n) => Math.round((n / list.length) * 100);
 
-  // ---- F10 · the overview at a glance
+  // ---- F10/R14 · the overview at a glance. Every book was bought, so the
+  // only real split is read vs not-yet-read — "Cumpărate" IS the total.
   const p0 = h('section', 'stats-panel');
   p0.appendChild(h('h3', 'stats-panel-title', t('statsOverview')));
   const grid = h('div', 'stats-grid');
@@ -2474,67 +2686,94 @@ function renderStats(view, route) {
     d.appendChild(h('span', 'stat-num-label', label));
     return d;
   };
-  grid.appendChild(tile('book', list.length, t('statsTotal')));
+  grid.appendChild(tile('bag', list.length, t('statsPurchased')));
   grid.appendChild(tile('check', read, t('statsReadWord')));
   grid.appendChild(tile('bookOpen', unread, t('statsUnreadWord')));
-  grid.appendChild(tile('bag', purchased, t('statsPurchased')));
   p0.appendChild(grid);
   view.appendChild(p0);
 
-  // ---- read vs unread: 3D pie chart, split-bar fallback
+  const css = getComputedStyle(document.documentElement);
+  const readColor = (css.getPropertyValue('--stat-b') || '#33689f').trim();
+  const unreadColor = (css.getPropertyValue('--muted') || '#2e4257').trim();
+  const inkColor = (css.getPropertyValue('--ink') || '#22384e').trim();
+  const chartColors = { read: readColor, unread: unreadColor, ink: inkColor };
+
+  // ---- R14/F24 · ONE animated 3D pie — read vs unread. There is no
+  // "unpurchased": every book in the library was bought.
   const p1 = h('section', 'stats-panel');
   p1.appendChild(h('h3', 'stats-panel-title', t('statsReadVs')));
   const pieBox = h('div', 'pie3d');
   p1.appendChild(pieBox);
-  const css = getComputedStyle(document.documentElement);
   renderPie3d(pieBox, [
-    { value: read, color: (css.getPropertyValue('--stat-b') || '#33689f').trim(), opacity: 1 },
-    { value: unread, color: (css.getPropertyValue('--muted') || '#2e4257').trim(), opacity: 0.4 },
+    { value: read, color: readColor, opacity: 1 },
+    { value: unread, color: unreadColor, opacity: 0.4 },
   ]).then((ok) => {
     if (!ok && pieBox.isConnected) pieBox.replaceChildren(splitBar(read, unread, list.length));
   });
-  const legend = h('div', 'stats-legend');
-  const lr = h('span');
-  lr.appendChild(h('i', 'legend-dot read'));
-  lr.appendChild(document.createTextNode(read + ' ' + t('statsReadWord') + ' · ' + pct(read) + '%'));
-  const lu = h('span');
-  lu.appendChild(h('i', 'legend-dot unread'));
-  lu.appendChild(document.createTextNode(unread + ' ' + t('statsUnreadWord') + ' · ' + pct(unread) + '%'));
-  legend.append(lr, lu);
-  p1.appendChild(legend);
+  p1.appendChild(readUnreadLegend(read, unread, list.length));
   view.appendChild(p1);
 
-  // ---- per year (all-time scope only — a single year needs no chart)
+  // ---- per year (all-time scope only): 3D columns — each column is all the
+  // books bought in that year, split read (bottom) + not-read-yet (top)
   if (!route.year) {
     const byYear = new Map();
     for (const b of list) {
       const k = groupKeyOf(b);
-      if (k) byYear.set(k.year, (byYear.get(k.year) || 0) + 1);
+      if (!k) continue;
+      const e = byYear.get(k.year) || { read: 0, unread: 0 };
+      if (b.readOn) e.read++; else e.unread++;
+      byYear.set(k.year, e);
     }
     const years = [...byYear.keys()].sort().reverse();
-    const maxY = Math.max(1, ...byYear.values());
+    const buckets = years.map(y => {
+      const e = byYear.get(y);
+      return { label: y, read: e.read, unread: e.unread, total: e.read + e.unread,
+        onClick: () => navigate('#/year/' + y) };
+    });
     const p2 = h('section', 'stats-panel');
     p2.appendChild(h('h3', 'stats-panel-title', t('statsPerYear')));
-    for (const y of years) p2.appendChild(statBarRow(y, byYear.get(y), maxY, () => navigate('#/year/' + y)));
+    const barBox = h('div', 'bar3d');
+    p2.appendChild(barBox);
+    renderBar3d(barBox, buckets, chartColors).then((ok) => {
+      if (!ok && barBox.isConnected) {
+        const max = Math.max(1, ...buckets.map(b => b.total));
+        barBox.replaceWith(...buckets.map(b =>
+          statBarRowSplit(b.label, b.read, b.unread, max, b.onClick)));
+      }
+    });
+    p2.appendChild(readUnreadLegend(read, unread, list.length));
     view.appendChild(p2);
   }
 
   // ---- per month of the scope's year (or the current year, all time)
   if (!route.month) {
     const mYear = route.year || String(new Date().getFullYear());
-    const mCounts = new Array(13).fill(0);
+    const mRead = new Array(13).fill(0);
+    const mUnread = new Array(13).fill(0);
     for (const b of list) {
       const k = groupKeyOf(b);
-      if (k && k.year === mYear) mCounts[Number(k.month)]++;
+      if (k && k.year === mYear) { if (b.readOn) mRead[Number(k.month)]++; else mUnread[Number(k.month)]++; }
     }
-    if (mCounts.some((n, i) => i > 0 && n > 0)) {
-      const maxM = Math.max(1, ...mCounts.slice(1));
+    const mTotal = mRead.map((r, i) => r + mUnread[i]);
+    if (mTotal.some((n, i) => i > 0 && n > 0)) {
+      const buckets = [];
+      for (let m = 12; m >= 1; m--) {
+        if (!mTotal[m]) continue;   // R14 · only the months that actually hold books
+        buckets.push({ label: monthName(m), read: mRead[m], unread: mUnread[m], total: mTotal[m],
+          onClick: () => navigate('#/year/' + mYear + '/' + m) });
+      }
       const p3 = h('section', 'stats-panel');
       p3.appendChild(h('h3', 'stats-panel-title', t('statsPerMonth', { y: mYear })));
-      for (let m = 12; m >= 1; m--) {
-        p3.appendChild(statBarRow(monthName(m), mCounts[m], maxM,
-          () => navigate('#/year/' + mYear + '/' + m)));
-      }
+      const barBox = h('div', 'bar3d');
+      p3.appendChild(barBox);
+      renderBar3d(barBox, buckets, chartColors).then((ok) => {
+        if (!ok && barBox.isConnected) {
+          const max = Math.max(1, ...buckets.map(b => b.total));
+          barBox.replaceWith(...buckets.map(b =>
+            statBarRowSplit(b.label, b.read, b.unread, max, b.onClick)));
+        }
+      });
+      p3.appendChild(readUnreadLegend(read, unread, list.length));
       view.appendChild(p3);
     }
   }
@@ -2605,7 +2844,7 @@ const STRINGS = {
     searchCrumb: 'Search', searchCrumbQ: 'Search “{q}”',
     statsTitle: 'Statistics', statsReadVs: 'Read vs unread', statsPerYear: 'Per year',
     statsPerMonth: 'Per month · {y}', statsReadWord: 'read', statsUnreadWord: 'unread',
-    statsOverview: 'Overview', statsTotal: 'Books', statsPurchased: 'Purchased',
+    statsOverview: 'Overview', statsTotal: 'Books', statsPurchased: 'Purchased', statsNotPurchased: 'Not purchased',
     statsEmpty: 'Add a book and your statistics will appear here.',
     autoMetaNone: 'No match found — the details stay as you typed them.',
     shareAria: 'Share these books', shareCaption: 'My reading collection — Bibleoteca',
@@ -2663,7 +2902,7 @@ const STRINGS = {
     searchCrumb: 'Căutare', searchCrumbQ: 'Căutare „{q}”',
     statsTitle: 'Statistici', statsReadVs: 'Citite vs necitite', statsPerYear: 'Pe ani',
     statsPerMonth: 'Pe lună · {y}', statsReadWord: 'citite', statsUnreadWord: 'necitite',
-    statsOverview: 'Sumar', statsTotal: 'Cărți', statsPurchased: 'Cumpărate',
+    statsOverview: 'Sumar', statsTotal: 'Cărți', statsPurchased: 'Cumpărate', statsNotPurchased: 'Necumpărate',
     statsEmpty: 'Adaugă o carte și statisticile apar aici.',
     autoMetaNone: 'Niciun rezultat — datele rămân cele scrise de tine.',
     shareAria: 'Partajează cărțile', shareCaption: 'Colecția mea de lectură — Bibleoteca',
@@ -2953,6 +3192,7 @@ function render() {
   applyI18n();   // T23 — static labels always match the persisted language (guards stale-cache mixes)
   stopCarousel3d();   // T45 — kill any live 3D loop before the view is rebuilt
   stopPie3d();        // F10 — same for the stats pie chart
+  stopBar3d();        // R14 — same for the stats 3D bar charts
   const route = parseRoute();
   const curHash = location.hash || '#/';
   // remember the previous view, so the X of a full-page view can go back to it
