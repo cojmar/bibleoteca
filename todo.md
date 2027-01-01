@@ -1111,6 +1111,16 @@ that reads as a **library**, not a flat colour. Fix the layer, not the theme.
     merg toate la ea; edit rămâne determinist pe detaliul propriu al cărții.
     Verificat: lună → stats → add → cancel/save → lună; lună → add → stats
     → X → lună; edit → X → detalii.
+- [x] **F46 — spațierea dintre carduri/elemente la jumătate** (2027-01-01)
+  - „spatierea intre carduri grupe si orice elemnte este mlt prea mare ar
+    trebuii sa fie la jumatate adica trebuie sa exite o spatiere dar e prea
+    mare acum"
+  - Between-element spacing halved across the board: `.groups`
+    column-gap 22→11px + margin-top 12→6px, `.group-tile` margin-bottom
+    26→13px, `.grid` gap 18/16→9/8px, `.view-head` margin-bottom 12→6px,
+    `.book-list` gap 10→5px, `.stats-panel` margin-bottom 16→8px. The cards
+    keep their air — just half of it (screenshot-verified: tighter rhythm,
+    nothing touching, still comfortable).
 
 ## Appendix — v1 spec (archived, verbatim)
 

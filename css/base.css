@@ -365,7 +365,7 @@
 
   /* ---------------------------------------------------------------- cover grid */
   /* T25 — the grid uses the desktop width: up to 5 columns on wide screens */
-  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px 16px; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px 8px; }   /* F46 · was 18px 16px */
   @media (min-width: 600px) { .grid { grid-template-columns: repeat(3, 1fr); } }
   @media (min-width: 1024px) { .grid { grid-template-columns: repeat(4, 1fr); } }
   @media (min-width: 1400px) { .grid { grid-template-columns: repeat(5, 1fr); } }
@@ -377,7 +377,7 @@
      same row (right). The count used to be a block under the title: a whole
      extra row of chrome on every page. */
   .view-head { display: flex; align-items: center; justify-content: space-between;
-    gap: 8px 24px; margin: 2px 0 12px; flex-wrap: wrap; }
+    gap: 8px 24px; margin: 2px 0 6px; flex-wrap: wrap; }   /* F46 · was 0 12px */
   .vh-title { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; min-width: 0; }
   .view-head h1 { margin: 0; font-family: var(--serif); font-weight: 600;
     font-optical-sizing: auto; font-size: 1.45rem; letter-spacing: .01em; line-height: 1.15; }
@@ -471,7 +471,7 @@
   /* ------------------------------------------------- T44 · list mode — the
      poster-style reading list as a live view: straight thumbnail + title +
      author/year + read-check, hairline-separated rows on white cards. */
-  .book-list { display: flex; flex-direction: column; gap: 10px; }
+  .book-list { display: flex; flex-direction: column; gap: 5px; }   /* F46 · was 10px */
   .book-row { display: flex; align-items: center; gap: 14px; width: 100%;
     text-align: left; background-color: var(--card); background-image: var(--card-tex);
     border: 1px solid var(--card-line);
@@ -515,8 +515,11 @@
     padding: 60px 0; }
 
   /* ---------------------------------------------------------------- group tiles (masonry) */
-  .groups { columns: 2; column-gap: 22px;
-    margin-top: 12px; }   /* T23 — headroom so the first label pill clears the sticky topbar */
+  /* F46 · the between-element spacing was halved across the board — the
+     masonry gutters (22/26px) read as vast on a phone; the tiles still have
+     air, just half of it. */
+  .groups { columns: 2; column-gap: 11px;
+    margin-top: 6px; }   /* T23 — headroom so the first label pill clears the sticky topbar */
   /* T42 · very narrow: the masonry collapses to ONE column — group tiles and
      the stats card get the full width, month labels stop clipping
      ("cărți citi…"), and nothing forces a sideways scroll. Must come AFTER the
@@ -528,7 +531,7 @@
      the per-theme --card-tex (wood grain, glass gloss, brushed steel) paints
      ON the card colour, and --surface-blur makes the glass theme translucent. */
   .group-tile { position: relative; display: block; width: 100%; break-inside: avoid;
-    margin-bottom: 26px; border: 1px solid var(--card-line);
+    margin-bottom: 13px; border: 1px solid var(--card-line);   /* F46 · was 26px */
     background-color: var(--card); background-image: var(--card-tex);
     border-radius: 18px; padding: 11px; text-align: left; cursor: pointer;
     -webkit-backdrop-filter: var(--surface-blur); backdrop-filter: var(--surface-blur);
@@ -607,7 +610,7 @@
   /* ---------------------------------------------------------------- T47 · statistics view */
   .stats-panel { background-color: var(--card); background-image: var(--card-tex);
     border: 1px solid var(--line); border-radius: 18px;
-    box-shadow: var(--shadow-1), var(--card-frame); padding: 18px; margin-bottom: 16px;
+    box-shadow: var(--shadow-1), var(--card-frame); padding: 18px; margin-bottom: 8px;   /* F46 · margin was 16px */
     -webkit-backdrop-filter: var(--surface-blur); backdrop-filter: var(--surface-blur); }
   .stats-panel-title { font-family: var(--serif); font-weight: 600; font-size: 1.06rem;
     color: var(--ink); margin-bottom: 14px; }
