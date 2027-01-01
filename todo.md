@@ -1086,6 +1086,17 @@ that reads as a **library**, not a flat colour. Fix the layer, not the theme.
     space. `.cover-preview { align-self: flex-start }` keeps the slot
     placeholder-sized: the badge + the F13 remove-X anchor the photo/
     placeholder corner, and `.cover-side` keeps its own stretch + centering.
+- [x] **F44 — Enter în titlu/autor rulează auto-detect, nu save** (2027-01-01)
+  - „daca completez titlul sau editorul si dau enter nu ar trebuii sa salveze
+    cartea ar trebuii sa faca autodetect"
+  - Enter in the title/author fields used to submit the form (save) — those
+    two fields are the detect's food, so Enter now means „find the book":
+    keydown Enter → preventDefault + runAutoDetect (isComposing-guarded for
+    IMEs), and a running detect is not re-triggered (the disabled-button
+    guard). The save stays the check button; Enter from the remaining fields
+    (year, CZU, dates) still submits. Verified: title+Enter → 4 Hobbit
+    candidates, no save; author+Enter → the 27-shelf; year+Enter → saves +
+    navigates; the edit form → detect, no save.
 
 ## Appendix — v1 spec (archived, verbatim)
 

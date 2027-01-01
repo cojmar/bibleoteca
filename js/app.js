@@ -2909,10 +2909,13 @@ async function autoFromMeta(title, author) {
 }
 
 async function runAutoDetect() {
+  const btn = $('btn-autodetect');
+  // F44 · a running detect is not re-triggered (Enter spam); the disabled
+  // state also covers the empty form (nothing to detect).
+  if (btn.disabled) return;
   const title = $('f-title').value.trim();
   const author = $('f-author').value.trim();
   if (!coverDraft && !title && !author) return;
-  const btn = $('btn-autodetect');
   btn.disabled = true;
   try {
     if (coverDraft) await autoFromCover();
@@ -2930,6 +2933,18 @@ $('btn-autodetect').addEventListener('click', runAutoDetect);
 // T49 · typing a title/author enables the button even without a photo
 $('f-title').addEventListener('input', updateAutoBtnState);
 $('f-author').addEventListener('input', updateAutoBtnState);
+// F44 · Enter in the title/author fields runs the AUTO-DETECT — those two
+// fields are the detect's food, so Enter means "find the book", not "save
+// it". The save stays the check button (and Enter from the remaining fields
+// — year, CZU, dates — still submits the form). isComposing: an IME's
+// confirmation Enter must not fire a second detect.
+for (const id of ['f-title', 'f-author']) {
+  $(id).addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || e.isComposing) return;
+    e.preventDefault();
+    runAutoDetect();
+  });
+}
 if (NO_MODEL) $('btn-autodetect').hidden = true;   // ?nomodel: hide the OCR feature
 
 // Diagnostic helper (DevTools / agent testing): runs the full pipeline on a
