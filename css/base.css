@@ -679,7 +679,13 @@
 
   /* ---------------------------------------------------------------- add/edit form */
   .cover-row { display: flex; gap: 14px; margin-bottom: 12px; }
-  .cover-preview { width: 104px; flex: none; position: relative; cursor: pointer; }
+  .cover-preview { width: 104px; flex: none; position: relative; cursor: pointer;
+    /* F43 · the slot must NOT stretch to the cover-row's height — when the
+       candidates list grows the right column, a stretched slot pushed the
+       camera badge (absolute, bottom) far below the 156px placeholder, an
+       orphan button in empty space. align-self keeps it placeholder-sized;
+       .cover-side keeps its own stretch + centering. */
+    align-self: flex-start; }
   /* camera badge — the cover image itself is tappable (add + edit) */
   .cover-badge { position: absolute; right: 5px; bottom: 5px; width: 26px; height: 26px;
     border-radius: 50%; background: var(--scrim); color: #fff;

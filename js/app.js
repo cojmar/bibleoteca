@@ -733,6 +733,84 @@ async function searchGoogleBooks(q, max = 5) {
     .filter(b => b.title);
 }
 
+// F42 · the shelf's covers + years. OL has neither for most Romanian works
+// (the work-cover edge answers empty, the editions carry no cover_i) —
+// Google Books' inauthor: index does, when its anonymous quota allows (it
+// 429s from server IPs; a residential browser gets through). The helpers
+// below are the merge: a GB volume enriches the OL shelf entry with the
+// same work, matched by title.
+const normTitle = s => stripDiacritics(String(s || '').toLowerCase())
+  .replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+
+async function googleBooksByAuthor(author) {
+  const url = 'https://www.googleapis.com/books/v1/volumes?q=inauthor:' +
+    encodeURIComponent(author) + '&maxResults=40&printType=books';
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Google Books HTTP ${res.status}`);
+  const data = await res.json();
+  const map = new Map();
+  for (const it of (data.items || [])) {
+    const vi = it.volumeInfo || {};
+    if (!vi.title) continue;
+    let cover = vi.imageLinks && (vi.imageLinks.thumbnail || vi.imageLinks.smallThumbnail);
+    if (cover) cover = cover.replace(/^http:\/\//, 'https://');
+    const key = normTitle(vi.title);
+    if (key && !map.has(key)) {
+      map.set(key, {
+        cover: cover || null,
+        year: vi.publishedDate ? String(vi.publishedDate).slice(0, 4) : null,
+      });
+    }
+  }
+  return map;
+}
+
+// exact title first; a conservative prefix match catches the subtitle cases
+// ("Baltagul" vs "Baltagul: ed.") — one side must start with the other and
+// the shorter side must carry real words (≥ 5 chars), so nothing mis-fires.
+function gbMatch(map, title) {
+  const key = normTitle(title);
+  if (map.has(key)) return map.get(key);
+  for (const [k, v] of map) {
+    if (k.length >= 5 && key.length >= 5 && (k.startsWith(key) || key.startsWith(k))) return v;
+  }
+  return null;
+}
+
+function enrichShelf(shelf, map) {
+  for (const b of shelf) {
+    const hit = gbMatch(map, b.title);
+    if (hit) {
+      if (!b.cover) b.cover = hit.cover;
+      if (!b.year) b.year = hit.year;
+    }
+  }
+  return shelf;
+}
+
+// F42 · the OL author_key index carries the first-publish YEARS the
+// works.json lacks — same host, no quota games, so years show even when
+// Google Books 429s. Title-matched exactly like the GB map.
+async function olAuthorYears(key) {
+  const url = 'https://openlibrary.org/search.json?author_key=' + key +
+    '&limit=40&fields=title,first_publish_year,cover_i';
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Open Library search HTTP ${res.status}`);
+  const data = await res.json();
+  const map = new Map();
+  for (const d of (data.docs || [])) {
+    if (!d.title) continue;
+    const k = normTitle(d.title);
+    if (k && !map.has(k)) {
+      map.set(k, {
+        cover: d.cover_i ? `https://covers.openlibrary.org/b/id/${d.cover_i}-M.jpg` : null,
+        year: d.first_publish_year ? String(d.first_publish_year) : null,
+      });
+    }
+  }
+  return map;
+}
+
 // F41 · an author-only query is a SHELF request, not a full-text search:
 // q="<author>" buries the author's own books under the books ABOUT him (for
 // Sadoveanu, 10 of the top 12 full-text hits are monographs by other
@@ -740,8 +818,14 @@ async function searchGoogleBooks(q, max = 5) {
 // whole shelf to pick from. OL keeps duplicate author records: the richest
 // name-match wins. Year/cover stay null when OL has none — the candidate row
 // degrades gracefully (placeholder thumb, no year), and applyMatch only
-// fills what the match carries.
+// fills what the match carries. F42: Google Books runs ALONGSIDE the OL
+// fetches and enriches the shelf with covers + years by title; its failure
+// (429) just means "no enrichment", never a blocked shelf.
 async function searchAuthorShelf(author) {
+  const gbPromise = googleBooksByAuthor(author).catch(e => {
+    console.debug('[bibleoteca] shelf cover source unavailable', e);
+    return null;
+  });
   const auRes = await fetch('https://openlibrary.org/search/authors.json?q=' +
     encodeURIComponent(author) + '&limit=8');
   if (!auRes.ok) throw new Error(`Open Library authors HTTP ${auRes.status}`);
@@ -751,11 +835,11 @@ async function searchAuthorShelf(author) {
   const matches = (auData.docs || [])
     .filter(d => { const n = norm(d.name); return n && (n === qn || n.includes(qn) || qn.includes(n)); })
     .sort((a, b) => (b.work_count || 0) - (a.work_count || 0));
-  if (!matches.length) return [];
+  if (!matches.length) { await gbPromise; return []; }
   const wRes = await fetch('https://openlibrary.org/authors/' + matches[0].key + '/works.json');
   if (!wRes.ok) throw new Error(`Open Library works HTTP ${wRes.status}`);
   const wData = await wRes.json();
-  return (wData.entries || [])
+  const shelf = (wData.entries || [])
     .filter(e => e.title)
     .map(e => ({
       title: e.title,
@@ -765,6 +849,15 @@ async function searchAuthorShelf(author) {
         ? `https://covers.openlibrary.org/b/id/${e.covers[0]}-M.jpg` : null,
       subjects: [], langs: [],
     }));
+  const gbMap = await gbPromise;
+  // F42 · enrich: OL author_key years first (reliable), then GB covers
+  const yearMap = await olAuthorYears(matches[0].key).catch(e => {
+    console.debug('[bibleoteca] shelf year source unavailable', e);
+    return null;
+  });
+  if (yearMap) enrichShelf(shelf, yearMap);
+  if (gbMap) enrichShelf(shelf, gbMap);
+  return shelf;
 }
 
 // F14 · CZU from the API metadata — a small expert layer. Subjects/categories
@@ -3159,6 +3252,7 @@ window.BIBLEOTECA = {
   loadThree, get three() { return THREE; }, shareGroups,
   buildSharePoster, shareLibrary, shareFileName,
   runOcr, extractTitleAuthor, findBooks, resolveCandidates,
+  searchAuthorShelf, googleBooksByAuthor, gbMatch, enrichShelf, olAuthorYears,
   drawResized, enhanceCanvas, ensureModel, startModelLoad,
   render, navigate, parseRoute, openBookForm, closeBookForm,
   czuFromMeta, statsScopeBooks, renderPie3d,

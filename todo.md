@@ -1067,6 +1067,25 @@ that reads as a **library**, not a flat colour. Fix the layer, not the theme.
     already were) revalidate every load (`no-cache` + Last-Modified → 304);
     a stale cached app.js was the „I don't see the fix" trap during
     feedback rounds. node_modules + the model stay at `max-age=3600`.
+- [x] **F42 — the shelf's covers + years actually load** (2027-01-01)
+  - „e bine dar copertile nu se incarca totimpu e un bug acolo"
+  - OL has no covers (nor years) for most Romanian works — the work-cover
+    edge answers empty and the editions carry no cover_i. The shelf is now
+    enriched from TWO sources, title-matched (`normTitle` — diacritic- and
+    case-free): the **OL `author_key` search** (the first-publish YEARS —
+    same host, no quota games) and **Google Books `inauthor:`** (the COVERS
+    + years — it runs ALONGSIDE the OL fetches, and its anonymous 429 just
+    means „no enrichment", never a blocked shelf). Exact title first, then
+    a conservative prefix match (≥5 chars); a book's own cover/year always
+    wins. Verified: 25/27 Sadoveanu titles got years; the covers land from
+    a residential IP (GB 429s from the server).
+- [x] **F43 — the camera badge stopped floating in space** (2027-01-01, found while testing F42)
+  - The cover slot stretched to the cover-row's height (plain flex stretch),
+    so when the candidates list grew, the absolute camera badge (bottom: 5px)
+    landed far below the 156px placeholder — an orphaned button in empty
+    space. `.cover-preview { align-self: flex-start }` keeps the slot
+    placeholder-sized: the badge + the F13 remove-X anchor the photo/
+    placeholder corner, and `.cover-side` keeps its own stretch + centering.
 
 ## Appendix — v1 spec (archived, verbatim)
 
