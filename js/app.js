@@ -1872,7 +1872,7 @@ function renderStats(view, route) {
   ]);
   // R13/F16 · no heading row — the crumbs already say where you are (scope and
   // all); the X rides the crumb row, so the panels start higher up.
-  $('crumbs').appendChild(headX(() => navigate(navReturn.stats || '#/')));
+  $('crumbs').appendChild(headX(() => navigate(navReturn || '#/')));
   if (!list.length) {
     const box = h('div', 'empty');
     box.appendChild(emptyArt('search'));
@@ -2436,10 +2436,15 @@ function renderBookDetail(view, id) {
   view.appendChild(card);
 }
 
-// F8/F11 · where the full-page views (statistics, the form) return to — the
-// exact view you were on when you entered them.
+// F8/F11/F45 · where the full-page views (statistics, the form) return to —
+// the LIBRARY view you were on when you entered them. ONE target for both:
+// stats and add/edit are independent full-page views, so any X from them
+// (the stats crumb X, the stats-button toggle, the form cancel, save) goes
+// back to the library — never sideways into the other full-page view (a
+// stats → add → X hop used to land back inside stats, bouncing the two).
 let lastRouteHash = '#/';
-const navReturn = { stats: '#/', form: '#/' };
+let navReturn = '#/';
+const FULLPAGE = { stats: 1, add: 1, edit: 1 };
 
 function render() {
   applyI18n();   // T23 — static labels always match the persisted language (guards stale-cache mixes)
@@ -2447,13 +2452,12 @@ function render() {
   stopPie3d();        // F10 — same for the stats pie chart
   const route = parseRoute();
   const curHash = location.hash || '#/';
-  // remember the previous view, so the X of a full-page view can go back to it
-  // — R13 · but only from a DIFFERENT kind of page: a stats→stats or form→form
-  // re-scope must not overwrite the true "where I came from" (that made the X
-  // bounce between stats scopes instead of closing).
+  // remember the previous LIBRARY view, so any full-page X can go back to it
+  // — F45 · recorded only when coming FROM a library view: a stats→add or
+  // add→stats hop keeps the true „where I was in the library" (that hop used
+  // to make the two views bounce between each other instead of closing).
   const prevName = parseRoute(lastRouteHash).name;
-  if (route.name === 'stats' && lastRouteHash !== curHash && prevName !== 'stats') navReturn.stats = lastRouteHash;
-  if ((route.name === 'add' || route.name === 'edit') && lastRouteHash !== curHash && prevName !== 'add' && prevName !== 'edit') navReturn.form = lastRouteHash;
+  if (FULLPAGE[route.name] && lastRouteHash !== curHash && !FULLPAGE[prevName]) navReturn = lastRouteHash;
   const view = $('view');
   const holder = $('form-holder');
   // F11/R13 · the form node lives inside the old view's card between form
@@ -2539,9 +2543,9 @@ function closeBookForm() {
   formFilledFor = null;                       // discard — the next open refills
   const r = parseRoute();
   // R13/F19 · edit ALWAYS returns to its own book detail (deterministic — even
-  // after a reload, when navReturn was never set); add returns to where it was
-  // opened from.
-  navigate(r.name === 'edit' && r.id ? '#/book/' + r.id : (navReturn.form || '#/'));
+  // after a reload, when navReturn was never set); add returns to the library
+  // view it was opened from (F45 — even when it was opened via the stats page).
+  navigate(r.name === 'edit' && r.id ? '#/book/' + r.id : (navReturn || '#/'));
 }
 
 function renderBookForm(view, route) {
@@ -2647,10 +2651,11 @@ document.addEventListener('keydown', (e) => {
 // current navigation (F9): a month view → that month, a year → that year.
 $('btn-stats').addEventListener('click', () => {
   const r = parseRoute();
-  // R13 · the stats button is a toggle: already on a stats page → it closes
-  // back to the view stats was opened from (navReturn), instead of re-scoping
-  // to the global stats and stranding the X between scopes.
-  if (r.name === 'stats') { navigate(navReturn.stats || '#/'); return; }
+  // R13/F45 · the stats button is a toggle: already on a stats page → it
+  // closes back to the library view stats was opened from (navReturn),
+  // instead of re-scoping to the global stats and stranding the X between
+  // scopes.
+  if (r.name === 'stats') { navigate(navReturn || '#/'); return; }
   let hash = '#/stats';
   if (r.name === 'month') hash = `#/stats/${r.year}/${r.month}`;
   else if (r.name === 'year') hash = `#/stats/${r.year}`;
@@ -2713,12 +2718,13 @@ $('book-form').addEventListener('submit', (e) => {
   };
   if (editingId) updateBook(editingId, data);
   else addBook(data);
-  // F11 · the form is a page: reset it for the next open, then go back to the
-  // view we came from (an edit returns to its detail; an add returns to where
-  // it was opened from — the new book is right there).
+  // F11/F45 · the form is a page: reset it for the next open, then go back to
+  // the library view we came from (an edit returns to its detail — navReturn
+  // holds it; an add returns to where it was opened from, the new book right
+  // there).
   formFilledFor = null;
   fillForm(null);
-  navigate(navReturn.form || '#/');
+  navigate(navReturn || '#/');
 });
 
 $('btn-delete-book').addEventListener('click', () => {

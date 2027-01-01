@@ -1097,6 +1097,20 @@ that reads as a **library**, not a flat colour. Fix the layer, not the theme.
     (year, CZU, dates) still submits. Verified: title+Enter → 4 Hobbit
     candidates, no save; author+Enter → the 27-shelf; year+Enter → saves +
     navigates; the edit form → detect, no save.
+- [x] **F45 — stats și add/edit sunt independente; orice X intoarce la bibliotecă** (2027-01-01)
+  - „avem un buf daca suntem in stats si dam add dupa can dinchidem nu ne
+    intoarce unde eram, imi face swithc intre add si stats" · „stats si
+    add/edit sunt chesti independente orice X din ele intoarce la bibleoteca"
+  - `navReturn` era PER-TIP (`{stats, form}`) și ținea minte orice pagină
+    non-same-kind — stats → add scria `navReturn.form = stats`, deci X-ul
+    (și save-ul) formularului se întorcea ÎN stats; cele două page-uri full-
+    page se loveau una pe alta. Acum e **O țintă**: `navReturn` = ultima
+    vedere din bibliotecă (nu stats/add/edit), înregistrată doar când intri
+    într-o pagină full-page DINTR-O vedere din bibliotecă. X-ul din crumbs
+    al stats, toggle-ul butonului stats, cancel-ul formularului și save-ul
+    merg toate la ea; edit rămâne determinist pe detaliul propriu al cărții.
+    Verificat: lună → stats → add → cancel/save → lună; lună → add → stats
+    → X → lună; edit → X → detalii.
 
 ## Appendix — v1 spec (archived, verbatim)
 
