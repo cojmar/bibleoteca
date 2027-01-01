@@ -1011,7 +1011,7 @@ that reads as a **library**, not a flat colour. Fix the layer, not the theme.
     Verified live (right-edge zoom): lumina blue · sticla teal · lemn wood
     brown · papiro reed green — each bar matches its theme.
 
-### Feedback — Round 26 (2027-01-01) — the form's icon toolbar · the phantom scrollbar · F40
+### Feedback — Round 26 (2027-01-01) — the icon pass · the phantom scrollbar · the full shelf
 
 - [x] **F38 — the add/edit actions are icon buttons at the TOP of the card** (2027-01-01)
   - „meniul de edit/add are butoane cu texte nu cu icoane, butoanele de save
@@ -1026,13 +1026,6 @@ that reads as a **library**, not a flat colour. Fix the layer, not the theme.
     (saveBook / saveChanges) through its `data-i18n-aria` key. The crumb X is
     gone from the form page — the card's cancel IS the close control, next to
     the form it closes instead of far above it.
-- [x] **F40 — the book detail's Edit / Delete are icon buttons too** (2027-01-01)
-  - „as vrea ca butonul de edit si delete sa nu ma scrie pe ele edit si delete
-    sa aibe icoane"
-  - The detail page's text buttons joined the same icon language: round 44px
-    icon-only buttons — pencil (filled accent, the primary action) + trash
-    (danger tint); the words live in the aria-label + tooltip. New
-    `ICONS.edit` / `ICONS.trash` strokes (same trash as the form toolbar).
 - [x] **F39 — no more scrollbar (and flicker) on pages with nothing to scroll** (2027-01-01)
   - „exista un bug cand schimb temele, uneori imi apare o bara de scroll
     verticala desi nu am ce sa derulez pe vertical si clipeste"
@@ -1046,6 +1039,34 @@ that reads as a **library**, not a flat colour. Fix the layer, not the theme.
     (`main:has(> .empty)`, centered) — at any viewport, safe area or demo
     padding; a viewHead above it takes what it needs first. The old calc stays
     as the no-`:has()` fallback.
+- [x] **F40 — the book detail's Edit / Delete are icon buttons too** (2027-01-01)
+  - „as vrea ca butonul de edit si delete sa nu ma scrie pe ele edit si delete
+    sa aibe icoane"
+  - The detail page's text buttons joined the same icon language: round 44px
+    icon-only buttons — pencil (filled accent, the primary action) + trash
+    (danger tint); the words live in the aria-label + tooltip. New
+    `ICONS.edit` / `ICONS.trash` strokes (same trash as the form toolbar).
+- [x] **F41 — auto-detect offers the whole shelf, not two** (2027-01-01)
+  - „dacă căutăm după titlu sau autor, ar trebui să apară toate opțiunile
+    posibile — acum apar doar 2 … la autor ar trebuii să pot să aleg din
+    toate cărțile autorului, nu numai două câte apar acum"
+  - An author-only query is a SHELF request, not a full-text search:
+    `searchAuthorShelf()` resolves the Open Library author record
+    (`search/authors.json` → the richest name-match wins, OL keeps
+    duplicates) and lists their WORKS (`/authors/<key>/works.json`) — 27
+    Sadoveanu titles, because full-text q buries the shelf under the books
+    ABOUT him (10 of the top 12 hits are monographs by other authors). No
+    author record → the generic chain falls back (12 results for an
+    author-only q). BOTH ambiguous branches (cover + no-cover) offer every
+    candidate above the 0.5 confidence cutoff — best first — instead of
+    `slice(0, 2)`; the list is height-capped (46vh, scrollable, themed
+    `--scroll` bar) so the form stays usable. The ambiguous message
+    dropped its „two / Două" wording. Title queries still cap at 5 — they
+    resolve to editions of ONE book.
+  - server.js: the app's own files (`js/app.js`, `css/*.css` — html/svg
+    already were) revalidate every load (`no-cache` + Last-Modified → 304);
+    a stale cached app.js was the „I don't see the fix" trap during
+    feedback rounds. node_modules + the model stay at `max-age=3600`.
 
 ## Appendix — v1 spec (archived, verbatim)
 

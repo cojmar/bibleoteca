@@ -692,9 +692,9 @@ function extractTitleAuthor(regions, W, H) {
 }
 
 // ---------------------------------------------------------------- book APIs
-async function searchOpenLibrary(q) {
+async function searchOpenLibrary(q, limit = 5) {
   const url = 'https://openlibrary.org/search.json?q=' + encodeURIComponent(q) +
-    '&limit=5&fields=key,title,author_name,first_publish_year,cover_i,subject,language';
+    '&limit=' + limit + '&fields=key,title,author_name,first_publish_year,cover_i,subject,language';
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Open Library HTTP ${res.status}`);
   const data = await res.json();
@@ -710,9 +710,9 @@ async function searchOpenLibrary(q) {
     }));
 }
 
-async function searchGoogleBooks(q) {
+async function searchGoogleBooks(q, max = 5) {
   const url = 'https://www.googleapis.com/books/v1/volumes?q=' + encodeURIComponent(q) +
-    '&maxResults=5&printType=books';
+    '&maxResults=' + max + '&printType=books';
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Google Books HTTP ${res.status}`);
   const data = await res.json();
@@ -731,6 +731,40 @@ async function searchGoogleBooks(q) {
       };
     })
     .filter(b => b.title);
+}
+
+// F41 · an author-only query is a SHELF request, not a full-text search:
+// q="<author>" buries the author's own books under the books ABOUT him (for
+// Sadoveanu, 10 of the top 12 full-text hits are monographs by other
+// authors). Resolve the author record instead, then list their WORKS — the
+// whole shelf to pick from. OL keeps duplicate author records: the richest
+// name-match wins. Year/cover stay null when OL has none — the candidate row
+// degrades gracefully (placeholder thumb, no year), and applyMatch only
+// fills what the match carries.
+async function searchAuthorShelf(author) {
+  const auRes = await fetch('https://openlibrary.org/search/authors.json?q=' +
+    encodeURIComponent(author) + '&limit=8');
+  if (!auRes.ok) throw new Error(`Open Library authors HTTP ${auRes.status}`);
+  const auData = await auRes.json();
+  const norm = s => stripDiacritics(String(s || '').toLowerCase()).replace(/\s+/g, ' ').trim();
+  const qn = norm(author);
+  const matches = (auData.docs || [])
+    .filter(d => { const n = norm(d.name); return n && (n === qn || n.includes(qn) || qn.includes(n)); })
+    .sort((a, b) => (b.work_count || 0) - (a.work_count || 0));
+  if (!matches.length) return [];
+  const wRes = await fetch('https://openlibrary.org/authors/' + matches[0].key + '/works.json');
+  if (!wRes.ok) throw new Error(`Open Library works HTTP ${wRes.status}`);
+  const wData = await wRes.json();
+  return (wData.entries || [])
+    .filter(e => e.title)
+    .map(e => ({
+      title: e.title,
+      author: matches[0].name,
+      year: e.first_publish_date ? String(e.first_publish_date).slice(0, 4) : null,
+      cover: e.covers && e.covers.length
+        ? `https://covers.openlibrary.org/b/id/${e.covers[0]}-M.jpg` : null,
+      subjects: [], langs: [],
+    }));
 }
 
 // F14 · CZU from the API metadata — a small expert layer. Subjects/categories
@@ -801,7 +835,24 @@ function buildQueries(title, author) {
 
 // Open Library first with its full fallback chain, then Google Books with the same chain
 async function findBooks(title, author) {
+  // F41 · author-only = the author's SHELF: resolve the author record and
+  // list their works — full-text q buries the shelf under books ABOUT him.
+  if (!title && author) {
+    try {
+      const shelf = await searchAuthorShelf(author);
+      if (shelf.length) {
+        return { books: shelf.map(b => ({
+          ...b, czu: b.czu || czuFromMeta(b.subjects, b.categories, b.langs),
+        })), provider: 'Open Library' };
+      }
+    } catch (e) { console.debug('[bibleoteca] author shelf failed', e); }
+    // no author record or a failed fetch → fall through to the generic chain
+  }
   const queries = buildQueries(title, author);
+  // F41 · an author-only query is a SHELF request — the user wants to pick
+  // from the author's books, so the providers are asked for many more
+  // results; a title query still resolves to editions of ONE book (5).
+  const limit = title ? 5 : 12;
   const providers = [
     { name: 'Open Library', fn: searchOpenLibrary },
     { name: 'Google Books', fn: searchGoogleBooks },
@@ -809,10 +860,10 @@ async function findBooks(title, author) {
   for (const provider of providers) {
     for (const q of queries) {
       try {
-        const found = await provider.fn(q);
+        const found = await provider.fn(q, limit);
         if (found.length) {
           // F14 · every candidate carries a suggested CZU shelf mark (may be null)
-          return { books: found.slice(0, 5).map(b => ({
+          return { books: found.slice(0, limit).map(b => ({
             ...b, czu: b.czu || czuFromMeta(b.subjects, b.categories, b.langs),
           })), provider: provider.name };
         }
@@ -1936,7 +1987,7 @@ const STRINGS = {
     ocrRetry: 'Poor OCR — retrying with contrast boost…',
     ocrNoText: 'No readable text on the cover — fill the fields by hand.',
     ocrSearching: 'Searching for the book…', ocrModel: 'Loading OCR model… {p}%',
-    ocrMatched: 'Matched: {t}', ocrAmbiguous: 'Two close matches — pick one:',
+    ocrMatched: 'Matched: {t}', ocrAmbiguous: 'Close matches — pick one:',
     ocrFromCover: 'Read from cover: “{t}”{by} — no API match.',
     ocrUnavailable: 'Auto-detect unavailable — fill the fields by hand.',
     byAuthor: ' by {a}',
@@ -1995,7 +2046,7 @@ const STRINGS = {
     ocrRetry: 'OCR slab — reîncerc cu boost de contrast…',
     ocrNoText: 'Niciun text lizibil pe copertă — completează câmpurile manual.',
     ocrSearching: 'Caut cartea…', ocrModel: 'Se încarcă modelul OCR… {p}%',
-    ocrMatched: 'Potrivit: {t}', ocrAmbiguous: 'Două potriviri apropiate — alege una:',
+    ocrMatched: 'Potrivit: {t}', ocrAmbiguous: 'Potriviri apropiate — alege una:',
     ocrFromCover: 'Citit din copertă: „{t}”{by} — nicio potrivire în API.',
     ocrUnavailable: 'Detectarea nu e disponibilă — completează câmpurile manual.',
     byAuthor: ' de {a}',
@@ -2729,7 +2780,7 @@ async function autoFromCover() {
       applyMatch(resolved.scored[0]);
       setAutoMsg(t('ocrMatched', { t: resolved.scored[0].title || title }));
     } else if (resolved.kind === 'ambiguous') {
-      showAutoCandidates(resolved.scored.slice(0, 2));
+      showAutoCandidates(resolved.scored.filter(b => b.score >= 0.5));
       $('autodetect-msg').textContent = t('ocrAmbiguous');
     } else {
       // No API match: still pre-fill from the cover text
@@ -2755,7 +2806,9 @@ async function autoFromMeta(title, author) {
     applyMatch(b);
     setAutoMsg(t('ocrMatched', { t: b.title || title }));
   } else if (resolved.kind === 'ambiguous') {
-    showAutoCandidates(resolved.scored.slice(0, 2));
+    // F41 · ALL the real matches above the 0.5 confidence cutoff — an
+    // author-only query lists the author's whole shelf, best first.
+    showAutoCandidates(resolved.scored.filter(b => b.score >= 0.5));
     $('autodetect-msg').textContent = t('ocrAmbiguous');
   } else {
     setAutoMsg(t('autoMetaNone'));

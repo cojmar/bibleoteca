@@ -740,7 +740,10 @@
   .auto-bar { height: 4px; border-radius: 2px; background: var(--accent-soft); overflow: hidden; }
   .auto-bar > div { height: 100%; width: 0; background: var(--accent); transition: width .2s; }
   .auto-msg { margin: 6px 0 0; font-size: .8rem; color: var(--muted); line-height: 1.4; }
-  .candidates { display: grid; gap: 8px; margin-top: 8px; }
+  /* F41 · the candidate list can hold a whole author shelf — cap its height so
+     the form stays usable; the themed scrollbar (--scroll) takes over the rest */
+  .candidates { display: grid; gap: 8px; margin-top: 8px;
+    max-height: 46vh; overflow-y: auto; padding-right: 4px; }
   .candidate { display: flex; gap: 10px; align-items: center; border: 1px solid var(--line);
     border-radius: 10px; padding: 8px; cursor: pointer; background: var(--ctl);
     text-align: left; font: inherit; color: inherit; width: 100%;

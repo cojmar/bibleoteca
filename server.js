@@ -40,7 +40,13 @@ const MIME = {
   '.woff': 'font/woff',
 };
 
-function serveFile(filePath, res, finish) {
+// The app's OWN files revalidate every time — they change during feedback
+// rounds, and a stale app.js/css is the „I don't see the fix" bug (the
+// browser would otherwise serve them from cache for an hour). Vendored deps
+// (node_modules) and the model files stay cached: they never change.
+const APP_REVALIDATE = new Set(['/js/app.js', '/css/base.css', '/css/themes.css']);
+
+function serveFile(filePath, req, res, finish) {
   fs.stat(filePath, (err, stat) => {
     if (err || !stat.isFile()) {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -49,19 +55,29 @@ function serveFile(filePath, res, finish) {
       return;
     }
     const ext = path.extname(filePath).toLowerCase();
-    // HTML + svg revalidate every time (they change often during styling
-    // rounds; both are small and the 304 is cheap), everything else caches.
-    const cc = (ext === '.html' || ext === '.svg') ? 'no-cache' : 'public, max-age=3600';
-    res.writeHead(200, {
+    const rel = '/' + path.relative(ROOT, filePath).split(path.sep).join('/');
+    const revalidate = ext === '.html' || ext === '.svg' || APP_REVALIDATE.has(rel);
+    const lm = stat.mtime.toUTCString();
+    const headers = {
       'Content-Type': MIME[ext] || 'application/octet-stream',
       'Content-Length': stat.size,
-      'Cache-Control': cc,
+      'Cache-Control': revalidate ? 'no-cache' : 'public, max-age=3600',
+      // the validator that makes `no-cache` cheap: an unchanged file answers
+      // 304 instead of re-downloading (matters for the ~1 MB bundles)
+      'Last-Modified': lm,
       // Cross-origin isolation: enables SharedArrayBuffer so ONNX Runtime's
       // threaded WASM backend can run. 'credentialless' keeps no-cors external
       // images (Open Library / Google Books covers) loadable without CORP headers.
       'Cross-Origin-Opener-Policy': 'same-origin',
       'Cross-Origin-Embedder-Policy': 'credentialless',
-    });
+    };
+    if (revalidate && req.headers['if-modified-since'] === lm) {
+      res.writeHead(304, headers);
+      res.end();
+      finish(304, 0);
+      return;
+    }
+    res.writeHead(200, headers);
     const stream = fs.createReadStream(filePath);
     stream.on('error', (e) => {
       console.error('[bibleoteca] stream error:', e.message);
@@ -98,7 +114,7 @@ const server = http.createServer((req, res) => {
   }
 
   fs.stat(filePath, (err, stat) => {
-    serveFile(err || !stat.isDirectory() ? filePath : path.join(filePath, 'index.html'), res, finish);
+    serveFile(err || !stat.isDirectory() ? filePath : path.join(filePath, 'index.html'), req, res, finish);
   });
 });
 
