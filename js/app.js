@@ -72,6 +72,9 @@ const ICONS = {
   check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
   cube: '<path d="M12 3 3.5 7.5v9L12 21l8.5-4.5v-9z"/><path d="m3.5 7.5 8.5 4.5 8.5-4.5M12 12v9"/>',
   bag: '<path d="M6.2 8.2h11.6l-1 11.6a1.8 1.8 0 0 1-1.8 1.7H9a1.8 1.8 0 0 1-1.8-1.7z"/><path d="M9.2 8.2V6.4a2.8 2.8 0 0 1 5.6 0v1.8"/>',
+  /* R26/F40 · the detail page's edit + delete joined the icon language */
+  edit: '<path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>',
+  trash: '<path d="M4.5 7.2h15"/><path d="M9.6 7.2V5.6a1.5 1.5 0 0 1 1.5-1.5h1.8a1.5 1.5 0 0 1 1.5 1.5v1.6"/><path d="m6.4 7.2.8 11.4a1.9 1.9 0 0 0 1.9 1.8h5.8a1.9 1.9 0 0 0 1.9-1.8l.8-11.4"/><path d="M10.1 10.6v6.2M13.9 10.6v6.2"/>',
 };
 function icon(name) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -2265,9 +2268,19 @@ function renderBookDetail(view, id) {
   if (b.readOn) facts.push(t('readFact') + ' ' + b.readOn);
   if (facts.length) meta.appendChild(h('p', 'muted small', facts.join(' · ')));
   const row = h('div', 'btn-row');
-  const edit = h('button', 'primary', t('edit'));
+  // R26/F40 · edit + delete are icon-only round buttons — the same language
+  // as the form's toolbar and the top bar: the icon IS the label, the words
+  // live in the aria-label + tooltip. Edit is the filled accent, delete the
+  // danger-tinted one — the hierarchy the text buttons had, round.
+  const edit = h('button', 'icon-btn primary');
+  edit.appendChild(icon('edit'));
+  edit.setAttribute('aria-label', t('edit'));
+  edit.title = t('edit');
   edit.onclick = () => openBookForm(b);
-  const del = h('button', 'danger', t('delete'));
+  const del = h('button', 'icon-btn danger');
+  del.appendChild(icon('trash'));
+  del.setAttribute('aria-label', t('delete'));
+  del.title = t('delete');
   del.onclick = () => {
     if (!confirm(t('deleteQ', { t: b.title || t('untitled') }))) return;
     deleteBook(b.id);

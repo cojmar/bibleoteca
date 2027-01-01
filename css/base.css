@@ -666,6 +666,9 @@
   .detail .meta .muted { color: var(--muted); margin: 0 0 8px; }
   .detail .meta .small { font-size: .85rem; }
   .btn-row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  /* R26/F40 · the detail's actions are icon-only round buttons (the same
+     language as the form's toolbar) — 44px touch targets, no text padding */
+  .btn-row .icon-btn { width: 44px; height: 44px; padding: 0; }
 
   /* ---------------------------------------------------------------- F11 · add/edit form page
      The form is a full page now (same pattern as statistics): crumbs + heading
