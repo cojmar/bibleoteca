@@ -1011,6 +1011,35 @@ that reads as a **library**, not a flat colour. Fix the layer, not the theme.
     Verified live (right-edge zoom): lumina blue · sticla teal · lemn wood
     brown · papiro reed green — each bar matches its theme.
 
+### Feedback — Round 26 (2027-01-01) — the form's icon toolbar · the phantom scrollbar
+
+- [x] **F38 — the add/edit actions are icon buttons at the TOP of the card** (2027-01-01)
+  - „meniul de edit/add are butoane cu texte nu cu icoane, butoanele de save
+    cancel ar trebui sa fie icoane si ar trebui amplasate in partea de sus,
+    trebuie sa arate mult mai frumos"
+  - Save / cancel / delete were text buttons in a row at the BOTTOM of the
+    form — now icon-only round buttons (44px) in a toolbar at the TOP of the
+    card: delete (trash, danger tint) parked left, cancel (X) neutral, save
+    (check) the one filled accent; a hairline separates them from the fields —
+    the same icon language as the top bar and the cover's controls. The words
+    live in the aria-label + tooltip (T27); save's label follows the mode
+    (saveBook / saveChanges) through its `data-i18n-aria` key. The crumb X is
+    gone from the form page — the card's cancel IS the close control, next to
+    the form it closes instead of far above it.
+- [x] **F39 — no more scrollbar (and flicker) on pages with nothing to scroll** (2027-01-01)
+  - „exista un bug cand schimb temele, uneori imi apare o bara de scroll
+    verticala desi nu am ce sa derulez pe vertical si clipeste"
+  - The empty state's `min-height: calc(100dvh - 160px)` was a GUESS at the
+    chrome height; the real stack (topbar 65 + safe-area, main's paddings
+    12/56 — 104 in demo mode) made the „nothing to scroll" page overflow by a
+    few px — a scrollbar appeared (and a theme switch, which forces a style
+    flush, is when it showed up / flickered). The page is now a real column:
+    `body { min-height: 100dvh }` + `main#view { flex: 1 0 auto }` + an
+    `.empty` state that flexes into EXACTLY the remaining space
+    (`main:has(> .empty)`, centered) — at any viewport, safe area or demo
+    padding; a viewHead above it takes what it needs first. The old calc stays
+    as the no-`:has()` fallback.
+
 ## Appendix — v1 spec (archived, verbatim)
 
 ````markdown

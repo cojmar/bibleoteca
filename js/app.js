@@ -2405,13 +2405,19 @@ function renderBookForm(view, route) {
     ...(book ? [{ label: book.title || t('untitled'), hash: '#/book/' + book.id }] : []),
     { label: book ? t('editBook') : t('addBook') },
   ]);
-  // R13/F16 · no heading row — the crumbs carry the page name; the X rides them.
-  $('crumbs').appendChild(headX(closeBookForm));
+  // R26/F38 · no heading row and no crumb X either — the card's own top toolbar
+  // (delete · cancel · save) carries the close control, next to the form it
+  // closes instead of far above it on the crumb row.
   // refill only when the context changed — typed text survives re-renders
   const fillKey = book ? 'edit:' + book.id : 'add';
   if (formFilledFor !== fillKey) { fillForm(book); formFilledFor = fillKey; }
   editingId = book ? book.id : null;
-  $('btn-save').textContent = book ? t('saveChanges') : t('saveBook');
+  // R26/F38 · save is icon-only — the words live in the aria-label + tooltip,
+  // and the dataset key keeps them in sync across language switches.
+  const sb = $('btn-save');
+  sb.dataset.i18nAria = book ? 'saveChanges' : 'saveBook';
+  sb.setAttribute('aria-label', t(book ? 'saveChanges' : 'saveBook'));
+  sb.title = t(book ? 'saveChanges' : 'saveBook');
   const card = h('div', 'card form-card');
   card.id = 'book-form-page';
   card.appendChild($('book-form'));   // move the persistent form node in

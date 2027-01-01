@@ -62,6 +62,16 @@
      survives re-renders with all its state, listeners and typed text. -->
 <div id="form-holder" hidden>
   <form id="book-form" novalidate>
+        <!-- R26/F38 · the form's actions ride the TOP of the card — icon-only
+             round buttons, the same language as the top bar and the cover's
+             controls; the words live in the aria-label + tooltip. Delete parks
+             left (danger), cancel is neutral, save is the one filled accent. -->
+        <div class="form-top">
+          <button type="button" class="icon-btn danger" id="btn-delete-book" data-i18n-aria="delete" hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7.2h15"/><path d="M9.6 7.2V5.6a1.5 1.5 0 0 1 1.5-1.5h1.8a1.5 1.5 0 0 1 1.5 1.5v1.6"/><path d="m6.4 7.2.8 11.4a1.9 1.9 0 0 0 1.9 1.8h5.8a1.9 1.9 0 0 0 1.9-1.8l.8-11.4"/><path d="M10.1 10.6v6.2M13.9 10.6v6.2"/></svg></button>
+          <span class="spacer"></span>
+          <button type="button" class="icon-btn" id="btn-cancel" data-i18n-aria="cancel"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+          <button type="submit" class="icon-btn primary" id="btn-save" data-i18n-aria="saveBook"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></button>
+        </div>
         <div class="cover-row">
           <div class="cover-preview" id="cover-preview-slot" data-i18n-aria="coverSlotAria">
             <img id="cover-preview" alt="Cover preview" data-i18n-alt="coverPreviewAlt" hidden>
@@ -120,12 +130,6 @@
           <option value="821.135.1"></option><option value="821.135.1-31"></option>
           <option value="821.111-312.8"></option>
         </datalist>
-      <div class="form-actions">
-        <button type="button" class="danger" id="btn-delete-book" data-i18n="delete" hidden>Delete</button>
-        <span class="spacer"></span>
-        <button type="button" class="secondary" id="btn-cancel" data-i18n="cancel">Cancel</button>
-        <button type="submit" class="primary" id="btn-save">Save book</button>
-      </div>
   </form>
 </div>
 

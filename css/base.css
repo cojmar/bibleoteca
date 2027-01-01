@@ -89,6 +89,9 @@
     scrollbar-color: var(--scroll) transparent; }
   body { margin: 0; font-family: var(--serif);   /* R13/F15 · the whole site speaks the serif — Fraunces everywhere, not just the headings */
     color: var(--ink);
+    /* R26/F39 · the page is AT LEAST the viewport — short content (an empty
+       library) can never fall short of it and grow a scrollbar of its own. */
+    min-height: 100dvh;
     -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
     /* R20 · the material system: paper grain (topmost) + bookshelf-spine texture
        + lighting washes + vignette — all painted over the theme's MATERIAL, an
@@ -333,6 +336,26 @@
 
   .empty { text-align: center; padding: 56px 20px; min-height: calc(100dvh - 160px);
     display: flex; flex-direction: column; justify-content: center; }
+  /* R26/F39 · the min-height above was a GUESS at the chrome height — the real
+     stack is topbar (65 + safe-area) + main's paddings (12 + 56, 104 in demo
+     mode), so a page with NOTHING to scroll could still overflow by a few px
+     and grow a scrollbar (flickering on theme switches, which force a style
+     flush). The page holding an empty state now becomes a real column: body ≥
+     100dvh, main#view grows to eat the rest, and the .empty state flexes into
+     EXACTLY what is left — centered, never overflowing, at any viewport / safe
+     area / demo padding (a viewHead above it takes what it needs first).
+     SCOPED to :has(.empty) on purpose — an unscoped flex body blew up on the
+     OTHER pages: a flex item's automatic minimum size let the date inputs'
+     intrinsic min-width widen the whole layout (418px on a 390 viewport, plus
+     a phantom 61px of scroll height). Scoped, every other page keeps the
+     classic block layout byte-for-byte. The calc above stays as the no-:has()
+     fallback. */
+  @supports selector(:has(*)) {
+    body:has(#view > .empty) { display: flex; flex-direction: column; min-height: 100dvh; }
+    body:has(#view > .empty) > main#view { flex: 1 0 auto; min-width: 0;
+      display: flex; flex-direction: column; }
+    body:has(#view > .empty) > main#view > .empty { flex: 1; min-height: 0; }
+  }
   .empty-art { display: block; width: min(220px, 62%); margin: 0 auto 14px;
     color: var(--ink); animation: float 3.2s ease-in-out infinite; }
   .empty-art svg { display: block; width: 100%; height: auto; }
@@ -697,9 +720,17 @@
   .field-row .field { flex: 1; min-width: 0; }
   .field-row .field input { padding: 9px 8px; }
 
-  .form-actions { display: flex; gap: 10px; margin-top: 14px; padding-top: 12px;
-    border-top: 1px solid var(--card-line); align-items: center; }
-  .form-actions .spacer { flex: 1; }
+  /* R26/F38 · the form's actions ride the TOP of the card — icon-only round
+     buttons (the icon IS the label; the aria-label + tooltip carry the words),
+     the same language as the top bar and the cover's controls. Delete parks
+     left in danger tint, cancel is neutral, save is the one filled accent —
+     44px touch targets, a hairline separating them from the fields. */
+  .form-top { display: flex; align-items: center; gap: 10px;
+    margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--card-line); }
+  .form-top .spacer { flex: 1; }
+  .form-top .icon-btn { width: 44px; height: 44px; padding: 0; }
+  .icon-btn.danger { color: var(--danger); border-color: var(--danger-line); }
+  .icon-btn.danger:hover { background: var(--danger-soft); border-color: var(--danger); }
 
   /* ---------------------------------------------------------------- auto-detect */
   .auto-box { margin: 0; }   /* R13/F18 · rides the cover's side column */
